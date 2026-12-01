@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { Database, type Tx } from '../../shared/database/database.js';
 import { ledgerEvents, memories } from '../../shared/database/schema.js';
 import { ConcurrentWriteError, MemoryRepository, type MemoryQuery } from '../application/ports.js';
@@ -103,9 +104,16 @@ async function writeProjection(tx: Tx, memory: Memory): Promise<void> {
     });
     return;
   }
+  // An embedding describes the content it was computed from; a content change discards it.
+  const keepIfSameContent = (column: AnyPgColumn) =>
+    sql`CASE WHEN ${memories.content} = ${s.content} THEN ${column} ELSE NULL END`;
   const updated = await tx
     .update(memories)
-    .set(fields)
+    .set({
+      ...fields,
+      embedding: keepIfSameContent(memories.embedding),
+      embeddingModel: keepIfSameContent(memories.embeddingModel),
+    })
     .where(
       and(
         eq(memories.id, s.id),

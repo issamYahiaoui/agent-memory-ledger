@@ -15,6 +15,13 @@
       "when": 1796124226296,
       "tag": "0001_policy_decisions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796127639317,
+      "tag": "0002_auth_and_embeddings",
+      "breakpoints": true
     }
   ]
 }

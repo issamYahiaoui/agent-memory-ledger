@@ -18,7 +18,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-/** pgvector column without a fixed dimension; the retrieval context (M3) chooses the embedder. */
+/** pgvector column without a fixed dimension: the configured embedder decides it. */
 const vector = customType<{ data: number[]; driverData: string }>({
   dataType: () => 'vector',
   toDriver: (value) => `[${value.join(',')}]`,
@@ -43,7 +43,10 @@ export const memories = pgTable(
     version: integer('version').notNull(),
     createdAt: timestamptz('created_at').notNull(),
     updatedAt: timestamptz('updated_at').notNull(),
+    /** Embedding of `content`, cleared whenever the content changes; filled lazily by recall. */
     embedding: vector('embedding'),
+    /** The embedder that produced `embedding`; a different configured embedder re-embeds. */
+    embeddingModel: text('embedding_model'),
   },
   (t) => [index('memories_tenant_subject_status_idx').on(t.tenantId, t.subjectId, t.status)],
 );
@@ -90,5 +93,24 @@ export const policyDecisions = pgTable(
   (t) => [
     uniqueIndex('policy_decisions_decision_id_key').on(t.decisionId),
     index('policy_decisions_tenant_subject_position_idx').on(t.tenantId, t.subjectId, t.position),
+  ],
+);
+
+/** Per-tenant API keys. Only the SHA-256 of a key is stored. */
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    id: uuid('id').primaryKey(),
+    tenantId: text('tenant_id').notNull(),
+    name: text('name').notNull(),
+    /** The first characters of the key, to tell keys apart without revealing them. */
+    prefix: text('prefix').notNull(),
+    keyHash: text('key_hash').notNull(),
+    createdAt: timestamptz('created_at').notNull(),
+    revokedAt: timestamptz('revoked_at'),
+  },
+  (t) => [
+    uniqueIndex('api_keys_key_hash_key').on(t.keyHash),
+    index('api_keys_tenant_idx').on(t.tenantId),
   ],
 );
