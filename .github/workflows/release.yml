@@ -1,0 +1,38 @@
+name: Release
+
+# Cuts a release after CI passes on main: semantic-release derives the version from the
+# conventional commits, writes CHANGELOG.md, tags and publishes a GitHub Release.
+# Registry publishing is disabled (`npmPublish: false`) while the repository is private.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha }}
+      # semantic-release 26 requires Node 26.13 or later; the service itself targets Node 22.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          npx --yes
+          -p semantic-release@26.0.1
+          -p @semantic-release/changelog@7.0.0
+          -p @semantic-release/git@11.0.1
+          semantic-release
