@@ -11,7 +11,9 @@ A memory service for agents where every write records why it happened and every 
 docker compose up --build
 curl -s -X POST localhost:3000/memories -H 'content-type: application/json' -H 'x-tenant-id: acme' \
   -d '{"subjectId":"user-1","content":"Prefers metric units","importance":0.8,"reason":"stated by the user"}'
-curl -s "localhost:3000/memories?subjectId=user-1" -H 'x-tenant-id: acme'
+curl -s -X POST localhost:3000/conversations -H 'content-type: application/json' -H 'x-tenant-id: acme' \
+  -d '{"subjectId":"user-1","turns":[{"role":"user","content":"I like green tea in the morning."}]}'
+curl -s "localhost:3000/decisions?subjectId=user-1" -H 'x-tenant-id: acme'
 ```
 
 Compose starts Postgres with pgvector, applies the Drizzle migrations and starts the API on port
@@ -25,6 +27,8 @@ Compose starts Postgres with pgvector, applies the Drizzle migrations and starts
 | `GET` | `/memories?subjectId=…&includeInactive=false` | Memories about one subject, newest first. |
 | `GET` | `/memories/:id` | One memory. |
 | `GET` | `/memories/:id/events` | The ledger entries of one memory, oldest first. |
+| `POST` | `/conversations` | Extract facts from conversation turns and run each through the write policy. Returns one decision per fact. |
+| `GET` | `/decisions?subjectId=…` | The decision ledger for one subject, oldest first: inputs, verdict, reason, memories touched. |
 | `GET` | `/health` | Database reachability. |
 
 The tenant comes from the `x-tenant-id` header and is trusted as given. Per-tenant API keys
@@ -36,6 +40,35 @@ Each memory is an event-sourced aggregate. Every change is an immutable event in
 `ledger_events` table, carrying who decided it and why; Postgres rejects updates and deletes on
 that table. The `memories` table is a projection written in the same transaction, and replaying
 a memory's events rebuilds it exactly. See [ADR 0001](docs/adr/0001-event-sourced-memory-ledger.md).
+
+```mermaid
+flowchart LR
+  T[conversation turns] --> X[FactExtractor<br/>LLM via @nestjs/ai, or heuristic]
+  X -- candidate facts --> C[FactComparator<br/>similarity + relation]
+  C --> P{decide}
+  P -- add / update / merge / contradiction --> M[(ledger_events<br/>+ memories)]
+  P -- every decision, rejections too --> D[(policy_decisions)]
+```
+
+`POST /conversations` extracts candidate facts, compares each with the subject's active
+memories and lets the write policy decide: a duplicate is rejected, a refinement updates the
+memory, a complement is merged into it, a contradiction is added and both memories are marked,
+anything else is added. Each decision is stored with everything it saw (candidate, source turn,
+every comparison with its similarity and relation) and the reason, in the same transaction as
+the memory events it caused; those events carry its `decisionId`. See
+[ADR 0005](docs/adr/0005-write-policy-and-decision-ledger.md).
+
+Extraction uses an LLM when `LLM_API_KEY` and `LLM_MODEL` are set (any OpenAI-compatible
+endpoint, via `LLM_BASE_URL`); otherwise a deterministic heuristic keeps first-person user
+statements.
+
+## When not to use this
+
+- The default comparator is lexical. It catches duplicates, refinements and negations that
+  share words, but not paraphrases or value changes with few shared words: "lives in Paris" then
+  "lives in Lyon" are both kept, with no contradiction marked. An embedding comparator is planned.
+- Merged content is the two statements joined, not rewritten.
+- Not yet for production: tenants come from a trusted header until per-tenant API keys land (M3).
 
 ## Development
 
