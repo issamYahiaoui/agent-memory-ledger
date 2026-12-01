@@ -5,6 +5,48 @@ A memory service for agents where every write records why it happened and every 
 > [!NOTE]
 > Under construction. See `SPEC.md` for what is being built and `ROADMAP.md` for progress.
 
+## Quickstart
+
+```sh
+docker compose up --build
+curl -s -X POST localhost:3000/memories -H 'content-type: application/json' -H 'x-tenant-id: acme' \
+  -d '{"subjectId":"user-1","content":"Prefers metric units","importance":0.8,"reason":"stated by the user"}'
+curl -s "localhost:3000/memories?subjectId=user-1" -H 'x-tenant-id: acme'
+```
+
+Compose starts Postgres with pgvector, applies the Prisma migrations and starts the API on port
+3000.
+
+## API so far
+
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/memories` | Record a memory with the reason for writing it. |
+| `GET` | `/memories?subjectId=…&includeInactive=false` | Memories about one subject, newest first. |
+| `GET` | `/memories/:id` | One memory. |
+| `GET` | `/memories/:id/events` | The ledger entries of one memory, oldest first. |
+| `GET` | `/health` | Database reachability. |
+
+The tenant comes from the `x-tenant-id` header and is trusted as given. Per-tenant API keys
+arrive in M3; do not expose the service before then.
+
+## How it works
+
+Each memory is an event-sourced aggregate. Every change is an immutable event in the
+`ledger_events` table, carrying who decided it and why; Postgres rejects updates and deletes on
+that table. The `memories` table is a projection written in the same transaction, and replaying
+a memory's events rebuilds it exactly. See [ADR 0001](docs/adr/0001-event-sourced-memory-ledger.md).
+
+## Development
+
+```sh
+pnpm install
+make lint typecheck test-unit   # no database needed
+make db migrate test-e2e        # Postgres in Docker, then integration and e2e tests
+```
+
+Decisions are recorded in [`docs/adr/`](docs/adr/).
+
 <!-- SERIES:START -->
 ## Part of a series
 
