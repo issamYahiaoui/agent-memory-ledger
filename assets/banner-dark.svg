@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Ledger: a memory service for agents where every write records why it happened and every recall shows its score.">
+  <title>Ledger</title>
+  <rect width="1280" height="320" rx="24" fill="#0d1117" stroke="#30363d"/>
+  <g transform="translate(96 88) scale(6)" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/>
+    <path d="M9 3v18"/>
+    <path d="M12 8h4"/>
+    <path d="M12 12h4"/>
+    <path d="M12 16h2"/>
+  </g>
+  <text x="304" y="150" fill="#f3f4f6" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="72" font-weight="700">Ledger</text>
+  <text x="306" y="200" fill="#9ca3af" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26">A memory service for agents where every write records why it happened</text>
+  <text x="306" y="236" fill="#9ca3af" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26">and every recall shows its score.</text>
+  <rect x="306" y="262" width="96" height="6" rx="3" fill="#f59e0b"/>
+</svg>
