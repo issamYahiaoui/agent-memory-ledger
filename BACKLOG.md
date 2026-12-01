@@ -3,7 +3,7 @@
 Ranked; one item per session, top first. Each item is delivered with tests and docs, then ticked.
 New ideas go at the bottom.
 
-- [ ] **Publish the measured LongMemEval number.** Run the Eval workflow (it needs the Hugging Face
+- [x] **Publish the measured LongMemEval number.** Run the Eval workflow (it needs the Hugging Face
       download, which CI has), commit `eval/results/longmemeval.{json,md}` and regenerate the
       README table. _Why:_ the headline metric is still "not measured yet". _Done when:_ the README
       shows session recall_all@5 and recall_any@5 with the commit and date, `make stats-check`
