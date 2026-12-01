@@ -1,0 +1,9 @@
+# Loaded by grafana/otel-lgtm in the compose `obs` profile.
+apiVersion: 1
+
+providers:
+  - name: Ledger
+    type: file
+    options:
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/ledger
+      foldersFromFilesStructure: false

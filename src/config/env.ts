@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+/** Every setting the service reads, validated once at startup by `@nestjs/config`. */
+export const envSchema = z
+  .object({
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    /** Any OpenAI-compatible endpoint (contract C4): a provider, a gateway or llm-replay-proxy. */
+    LLM_BASE_URL: z.url().default('https://api.openai.com/v1'),
+    /** Without a key, extraction runs on the deterministic heuristic extractor. */
+    LLM_API_KEY: z.string().min(1).optional(),
+    LLM_MODEL: z.string().min(1).optional(),
+    /** Embeddings use the same endpoint and key; without both, the hashing embedder is used. */
+    EMBEDDING_MODEL: z.string().min(1).optional(),
+    /** Optional prices in USD per million tokens, for the cost metric. */
+    LLM_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
+    LLM_PRICE_OUTPUT: z.coerce.number().nonnegative().optional(),
+    EMBEDDING_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
+    POLICY_MIN_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
+    /** Recall score = similarity, recency and importance, each times its weight. */
+    RECALL_WEIGHT_SIMILARITY: z.coerce.number().min(0).max(1).default(0.6),
+    RECALL_WEIGHT_RECENCY: z.coerce.number().min(0).max(1).default(0.2),
+    RECALL_WEIGHT_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
+    /** Days after which a memory's recency factor has halved. */
+    RECALL_HALF_LIFE_DAYS: z.coerce.number().positive().default(30),
+    /** A key registered at startup for BOOTSTRAP_TENANT_ID (compose, demo deployments). */
+    BOOTSTRAP_API_KEY: z
+      .string()
+      .regex(/^lk_[A-Za-z0-9_-]{43}$/, 'must be lk_ followed by 43 base64url characters')
+      .optional(),
+    BOOTSTRAP_TENANT_ID: z.string().min(1).default('demo'),
+    /**
+     * Signs forget confirmation tokens. Without it a random secret is drawn at startup: tokens
+     * then do not survive a restart and are not shared between instances.
+     */
+    FORGET_CONFIRMATION_SECRET: z.string().min(32).optional(),
+  })
+  .refine((env) => env.LLM_API_KEY === undefined || env.LLM_MODEL !== undefined, {
+    error: 'LLM_MODEL is required when LLM_API_KEY is set',
+    path: ['LLM_MODEL'],
+  });
+
+export type Env = z.infer<typeof envSchema>;

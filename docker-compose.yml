@@ -1,0 +1,74 @@
+# `docker compose up` brings up Postgres (with pgvector), applies migrations, then starts the API
+# on :3000 and the inspector on :3001.
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+      POSTGRES_DB: ledger
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ledger -d ledger']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://ledger:ledger@db:5432/ledger
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: postgresql://ledger:ledger@db:5432/ledger
+      PORT: '3000'
+      # Telemetry is off unless set; `make obs` sets it to the lgtm service of the obs profile.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      # A fixed key for local use only, so `docker compose up` works without a manual step.
+      BOOTSTRAP_TENANT_ID: demo
+      BOOTSTRAP_API_KEY: lk_local-development-key-for-compose-only-0000
+    ports:
+      - '3000:3000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  inspector:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      LEDGER_API_URL: http://api:3000
+      LEDGER_API_KEY: lk_local-development-key-for-compose-only-0000
+    ports:
+      - '3001:3001'
+    depends_on:
+      - api
+
+  # `make obs`: Grafana, Tempo, Loki and Prometheus in one image, with the Ledger dashboard.
+  lgtm:
+    image: grafana/otel-lgtm:0.41.2
+    profiles: [obs]
+    ports:
+      - '3002:3000'
+      - '4318:4318'
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/ledger/ledger.json
+    volumes:
+      - ./ops/grafana/ledger.json:/otel-lgtm/grafana/conf/provisioning/dashboards/ledger/ledger.json:ro
+      - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ledger.yaml:ro
+
+volumes:
+  db-data:

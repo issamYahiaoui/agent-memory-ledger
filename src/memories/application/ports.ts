@@ -1,0 +1,85 @@
+import type { Memory, MemorySnapshot, MemoryStatus } from '../domain/memory.js';
+import type { MemoryEvent } from '../domain/memory-events.js';
+import type { MemoryId, SubjectId, TenantId } from '../domain/value-objects.js';
+
+export interface MemoryQuery {
+  readonly tenantId: TenantId;
+  readonly subjectId: SubjectId;
+  readonly statuses: readonly MemoryStatus[];
+}
+
+/** One subject a tenant holds memories about. */
+export interface SubjectSummary {
+  readonly subjectId: SubjectId;
+  readonly activeMemories: number;
+  readonly totalMemories: number;
+  readonly lastUpdatedAt: Date;
+}
+
+/**
+ * Persistence for memory aggregates. Saving appends the aggregates' uncommitted events to the
+ * ledger and refreshes the read projection in one transaction.
+ */
+export abstract class MemoryRepository {
+  abstract findById(tenantId: TenantId, id: MemoryId): Promise<Memory | null>;
+  abstract list(query: MemoryQuery): Promise<MemorySnapshot[]>;
+  abstract history(tenantId: TenantId, id: MemoryId): Promise<MemoryEvent[]>;
+  /** Every subject of the tenant, most recently updated first. */
+  abstract subjects(tenantId: TenantId): Promise<SubjectSummary[]>;
+  /** Throws `ConcurrentWriteError` if another writer appended to one of these streams first. */
+  abstract save(...memories: Memory[]): Promise<void>;
+}
+
+export abstract class Clock {
+  abstract now(): Date;
+}
+
+export abstract class IdGenerator {
+  abstract next(): string;
+}
+
+export class ConcurrentWriteError extends Error {
+  readonly code = 'concurrent_write';
+
+  constructor(memoryId: string) {
+    super(`Memory ${memoryId} was changed by another writer; reload and retry`);
+    this.name = 'ConcurrentWriteError';
+  }
+}
+
+export class MemoryNotFoundError extends Error {
+  readonly code = 'memory_not_found';
+
+  constructor(memoryId: string) {
+    super(`Memory ${memoryId} not found`);
+    this.name = 'MemoryNotFoundError';
+  }
+}
+
+/** What a forget confirmation is bound to: one memory, at one version, of one tenant. */
+export interface ForgetIntent {
+  readonly tenantId: TenantId;
+  readonly memoryId: MemoryId;
+  readonly version: number;
+}
+
+/**
+ * Issues and checks the token that confirms a destructive forget. A token only confirms the
+ * exact memory version it was issued for, so a memory that changed after the preview cannot be
+ * forgotten with it. Swappable: HMAC by default, `agent-tool-confirm` as an optional adapter.
+ */
+export abstract class ForgetConfirmation {
+  abstract issue(intent: ForgetIntent, expiresAt: Date): string;
+  abstract verify(token: string, intent: ForgetIntent, now: Date): boolean;
+}
+
+export class InvalidConfirmationError extends Error {
+  readonly code = 'invalid_confirmation';
+
+  constructor() {
+    super(
+      'The confirmation token is invalid, expired, or was issued for another memory or version; request a new preview',
+    );
+    this.name = 'InvalidConfirmationError';
+  }
+}
