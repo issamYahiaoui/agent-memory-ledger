@@ -23,11 +23,13 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.97",
     "@nestjs/ai": "0.0.2",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/resilience": "^0.0.3",
     "ai": "^7.0.186",
     "drizzle-orm": "0.45.4",
     "pg": "^8.23.1",
