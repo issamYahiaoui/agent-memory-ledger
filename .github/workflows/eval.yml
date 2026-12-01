@@ -2,7 +2,8 @@ name: Eval
 
 # Recall on LongMemEval_S (a stable subset, see src/eval/longmemeval) with the deterministic
 # hashing embedder, so it needs no API key. Runs when retrieval or the eval changes, weekly, and
-# on demand; the JSON results and the per-question report are uploaded as an artifact.
+# on demand; the JSON results and the per-question report are uploaded as an artifact. To
+# publish a run: download the artifact into eval/results/, then `make stats-render` and commit.
 on:
   pull_request:
     paths: ['src/retrieval/**', 'src/eval/**', 'src/memories/**', '.github/workflows/eval.yml']
@@ -36,7 +37,11 @@ jobs:
       DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledger
       LONGMEMEVAL_PER_TYPE: ${{ inputs.per_type || '10' }}
     steps:
+      # Check out the pull request's head, not GitHub's merge commit, so the commit recorded in
+      # eval/results/longmemeval.json exists on the branch and can be committed with the result.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
