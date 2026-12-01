@@ -52,12 +52,44 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build:client
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test:cov
       - run: pnpm db:migrate
       - run: pnpm test:e2e
+
+  inspector:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger
+          POSTGRES_DB: ledger
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledger -d ledger"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledger
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build && pnpm db:migrate
+      - run: pnpm build:client && pnpm build:web
+      - run: pnpm --filter @agent-memory-ledger/inspector exec playwright install --with-deps chromium
+      - name: Inspector end-to-end (API and inspector started by Playwright)
+        run: pnpm --filter @agent-memory-ledger/inspector test:e2e
 
   docker:
     runs-on: ubuntu-latest
@@ -77,3 +109,10 @@ jobs:
           context: .
           target: migrate
           push: false
+      - name: Build inspector image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          push: false
+          tags: agent-memory-ledger-inspector:ci

@@ -1,4 +1,5 @@
-# `docker compose up` brings up Postgres (with pgvector), applies migrations, then starts the API.
+# `docker compose up` brings up Postgres (with pgvector), applies migrations, then starts the API
+# on :3000 and the inspector on :3001.
 services:
   db:
     image: pgvector/pgvector:0.8.7-pg17
@@ -41,6 +42,18 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  inspector:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment:
+      LEDGER_API_URL: http://api:3000
+      LEDGER_API_KEY: lk_local-development-key-for-compose-only-0000
+    ports:
+      - '3001:3001'
+    depends_on:
+      - api
 
 volumes:
   db-data:
