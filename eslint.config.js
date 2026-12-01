@@ -3,13 +3,22 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['**/dist/', 'coverage/', 'src/generated/', '**/node_modules/'] },
+  {
+    ignores: [
+      '**/dist/',
+      'coverage/',
+      'src/generated/',
+      '**/node_modules/',
+      'web/.next/',
+      'web/next-env.d.ts',
+    ],
+  },
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['eslint.config.js', 'commitlint.config.js'] },
+        projectService: { allowDefaultProject: ['eslint.config.js', 'commitlint.config.js', 'web/postcss.config.mjs'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },

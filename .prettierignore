@@ -8,3 +8,5 @@ SPEC.md
 ROADMAP.md
 README.md
 drizzle/meta/
+web/.next/
+web/next-env.d.ts

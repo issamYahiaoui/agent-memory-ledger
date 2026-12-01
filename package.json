@@ -16,13 +16,14 @@
     "db:migrate": "node --env-file-if-exists=.env dist/shared/database/migrate.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint . --fix",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @agent-memory-ledger/inspector typecheck",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
     "db:generate": "drizzle-kit generate",
     "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js",
-    "build:client": "pnpm --filter @agent-memory-ledger/client build"
+    "build:client": "pnpm --filter @agent-memory-ledger/client build",
+    "build:web": "pnpm --filter @agent-memory-ledger/inspector build"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.97",
