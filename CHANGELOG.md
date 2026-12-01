@@ -1,3 +1,34 @@
+# 1.0.0 (2026-12-01)
+
+### Bug Fixes
+
+* **build:** keep test helpers out of the production build ([788b85a](https://github.com/issamYahiaoui/agent-memory-ledger/commit/788b85abe4e79b01470c687ae5b73564a229cc2b))
+
+### Features
+
+* **api:** expose POST /conversations and GET /decisions ([51ea074](https://github.com/issamYahiaoui/agent-memory-ledger/commit/51ea074ba196814e1c5770bcf757ff71f0eee970))
+* **auth:** authenticate every request with a per-tenant API key ([0e18b22](https://github.com/issamYahiaoui/agent-memory-ledger/commit/0e18b22fd16c4583f3e06f7907e670b6b1c3bf1e))
+* **client:** add a typed TypeScript client that validates every response with Zod ([634df4b](https://github.com/issamYahiaoui/agent-memory-ledger/commit/634df4bed925fd942e0c0b7060bf4659f04202fa))
+* **db:** add api_keys, record the embedding model and drop stale embeddings on content change ([6cbcf7c](https://github.com/issamYahiaoui/agent-memory-ledger/commit/6cbcf7c5645cd81ae9e1835de727e091d6af87fa))
+* **db:** add Prisma schema and migration with pgvector and append-only ledger ([7f97ffb](https://github.com/issamYahiaoui/agent-memory-ledger/commit/7f97ffbd85d5870b9e0e3adcf7fe431d97ad454f))
+* **demo:** add a seed script that tells a short story through every policy branch ([66210c3](https://github.com/issamYahiaoui/agent-memory-ledger/commit/66210c3849cadb1cd974ff9bc320b18b69750614))
+* **eval:** measure recall on LongMemEval_S with the official retrieval metrics and a per-question report ([e66ba96](https://github.com/issamYahiaoui/agent-memory-ledger/commit/e66ba9655ec8cdd8dc30a6896250a471365fef79))
+* **extraction:** extract candidate facts through an LLM port with @nestjs/ai and a heuristic fake ([efeda10](https://github.com/issamYahiaoui/agent-memory-ledger/commit/efeda10a84b1c70ed97cd154f6faab522a10e728))
+* **inspector:** add the Next.js inspector: memories per subject, decision timeline, recall playground with score bars ([7785328](https://github.com/issamYahiaoui/agent-memory-ledger/commit/7785328c53acab62c6188e875b6a60331ea1feb0))
+* **mcp:** serve remember, recall and forget over Streamable HTTP with @nestjs/mcp ([b0f3450](https://github.com/issamYahiaoui/agent-memory-ledger/commit/b0f3450f75eebcaf52ef3a0ad40d4eb7511ffda0))
+* **memories:** add memory aggregate, value objects and ledger events ([0f405fc](https://github.com/issamYahiaoui/agent-memory-ledger/commit/0f405fcc322e703ae920a574c13706b40676f6ee))
+* **memories:** add Prisma repository, HTTP API and module wiring ([212a73a](https://github.com/issamYahiaoui/agent-memory-ledger/commit/212a73ae28b9f8840ebd1035557d0d4279cd5b07))
+* **memories:** add repository port, use cases and in-memory fake ([b347077](https://github.com/issamYahiaoui/agent-memory-ledger/commit/b34707731c2336618046d48a9239a9f521388bdf))
+* **memories:** forget a memory in two steps with an HMAC confirmation token bound to its version ([c0c21d6](https://github.com/issamYahiaoui/agent-memory-ledger/commit/c0c21d6924a56aac9fe42c60f86fa218b44a08ee))
+* **memories:** list a tenant's subjects with memory counts for the inspector ([64f693a](https://github.com/issamYahiaoui/agent-memory-ledger/commit/64f693a4b16dd320a6b7a8704c3db51d728a2f34))
+* **ops:** add the obs compose profile with grafana/otel-lgtm and the Ledger dashboard (ADR 0009) ([3d3e22d](https://github.com/issamYahiaoui/agent-memory-ledger/commit/3d3e22d77310c488e0bcbbb05997651ad7aea89b))
+* **policy:** add a deterministic lexical fact comparator ([5dd3ef0](https://github.com/issamYahiaoui/agent-memory-ledger/commit/5dd3ef0f6d99abbb86794d457e137fc644443e36))
+* **policy:** add the write policy and the decision record to the domain ([372acd9](https://github.com/issamYahiaoui/agent-memory-ledger/commit/372acd9091cf76642c733fd982e42272827b0630))
+* **policy:** apply decisions to memories and record them in an append-only ledger ([6fe22f2](https://github.com/issamYahiaoui/agent-memory-ledger/commit/6fe22f2b10991e78aa7ce0230b7ebaa4500d476e))
+* **policy:** remember a stated fact through the write policy ([95f48c2](https://github.com/issamYahiaoui/agent-memory-ledger/commit/95f48c27e1040f37b7c85e3724f31b109455d2b7))
+* **retrieval:** recall with similarity, recency decay and importance, and a score breakdown ([952e8cd](https://github.com/issamYahiaoui/agent-memory-ledger/commit/952e8cdb47cebca60a21b6990d042d4ca1b5009f))
+* **telemetry:** export traces, metrics and JSON logs over OTLP with the GenAI conventions v0.1.0 ([dc78eba](https://github.com/issamYahiaoui/agent-memory-ledger/commit/dc78eba80a0af496248381da5b7663e0e0aab389))
+
 # Changelog
 
 All notable changes are recorded here by semantic-release from the conventional commits merged
