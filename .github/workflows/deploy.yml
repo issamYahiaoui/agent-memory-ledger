@@ -1,0 +1,115 @@
+name: Deploy
+
+# Deploys the release to Cloudflare after the Release workflow succeeds on main: the API as a
+# Cloudflare Container (deploy/api), the inspector on Workers through OpenNext (web/). Then it
+# smoke-tests both live URLs and fails loudly, noting the failure on the release. Skipped with a
+# notice when the Cloudflare secrets are not set. Nothing is ever deployed from a laptop.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      LEDGER_DEMO_API_KEY: ${{ secrets.LEDGER_DEMO_API_KEY }}
+      FORGET_CONFIRMATION_SECRET: ${{ secrets.FORGET_CONFIRMATION_SECRET }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DATABASE_URL LEDGER_DEMO_API_KEY FORGET_CONFIRMATION_SECRET; do
+            [ -z "${!name}" ] && missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice title=Deploy skipped::Missing secrets:$missing (NEON_DATABASE_URL for DATABASE_URL). Set them to deploy to Cloudflare."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+        if: steps.secrets.outputs.skip != 'true'
+      - uses: actions/setup-node@v7
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.secrets.outputs.skip != 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Migrate the Neon database
+        if: steps.secrets.outputs.skip != 'true'
+        run: pnpm build && pnpm db:migrate
+      - name: Deploy the API container
+        id: api
+        if: steps.secrets.outputs.skip != 'true'
+        working-directory: deploy/api
+        run: |
+          printf '{"DATABASE_URL":"%s","BOOTSTRAP_API_KEY":"%s","FORGET_CONFIRMATION_SECRET":"%s"}' \
+            "$DATABASE_URL" "$LEDGER_DEMO_API_KEY" "$FORGET_CONFIRMATION_SECRET" > /tmp/api-secrets.json
+          pnpm exec wrangler deploy | tee /tmp/api-deploy.log
+          pnpm exec wrangler secret bulk /tmp/api-secrets.json
+          rm /tmp/api-secrets.json
+          echo "url=$(grep -o 'https://[^ ]*workers.dev' /tmp/api-deploy.log | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Deploy the inspector
+        id: inspector
+        if: steps.secrets.outputs.skip != 'true'
+        working-directory: web
+        env:
+          LEDGER_API_URL: ${{ steps.api.outputs.url }}
+        run: |
+          mkdir -p public && cp ../docs/walkthrough.mp4 public/walkthrough.mp4
+          pnpm --filter @agent-memory-ledger/client build
+          pnpm exec opennextjs-cloudflare build
+          pnpm exec wrangler deploy --var "LEDGER_API_URL:$LEDGER_API_URL" | tee /tmp/web-deploy.log
+          printf '{"LEDGER_API_KEY":"%s"}' "$LEDGER_DEMO_API_KEY" > /tmp/web-secrets.json
+          pnpm exec wrangler secret bulk /tmp/web-secrets.json
+          rm /tmp/web-secrets.json
+          echo "url=$(grep -o 'https://[^ ]*workers.dev' /tmp/web-deploy.log | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Smoke test
+        if: steps.secrets.outputs.skip != 'true'
+        env:
+          API_URL: ${{ steps.api.outputs.url }}
+          WEB_URL: ${{ steps.inspector.outputs.url }}
+        run: |
+          set -e
+          # A cold container takes a while to start: retry for up to three minutes.
+          for i in $(seq 1 36); do
+            curl -fsS "$API_URL/health" | grep -q '"ok"' && break
+            [ "$i" = 36 ] && { echo "::error::API health check failed at $API_URL"; exit 1; }
+            sleep 5
+          done
+          curl -fsS -X POST "$API_URL/recall" -H 'content-type: application/json' \
+            -H "authorization: Bearer $LEDGER_DEMO_API_KEY" \
+            -d '{"subjectId":"smoke","query":"tea"}' | grep -q '"embedder"'
+          status=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/memories?subjectId=smoke")
+          [ "$status" = 401 ] || { echo "::error::expected 401 without a key, got $status"; exit 1; }
+          curl -fsS "$WEB_URL/memories" | grep -q 'Ledger'
+          echo "### Live" >> "$GITHUB_STEP_SUMMARY"
+          echo "- API: $API_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Inspector: $WEB_URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report a failed smoke test on the release
+        if: failure() && steps.secrets.outputs.skip != 'true'
+        run: |
+          tag=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          [ -z "$tag" ] && exit 0
+          notes=$(gh release view "$tag" --json body --jq .body)
+          gh release edit "$tag" --notes "$(printf '> [!WARNING]\n> Deploy or smoke test failed: %s\n\n%s' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$notes")"

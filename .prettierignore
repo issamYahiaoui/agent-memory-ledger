@@ -13,3 +13,10 @@ web/next-env.d.ts
 eval/data/
 web/test-results/
 web/playwright-report/
+.stats/
+bench/results.json
+eval/results/
+stats/
+web/.open-next/
+web/.wrangler/
+deploy/api/.wrangler/

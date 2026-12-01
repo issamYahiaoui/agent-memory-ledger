@@ -1,0 +1,23 @@
+// The Ledger API on Cloudflare Containers: this Worker forwards every request to one container
+// built from the repository's Dockerfile (runtime target). Deployed only by
+// .github/workflows/deploy.yml; never from a laptop or an agent session.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "agent-memory-ledger-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "LedgerApi",
+      "image": "../../Dockerfile",
+      "image_build_context": "../..",
+      "instance_type": "basic",
+      "max_instances": 2,
+    },
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "LEDGER_API", "class_name": "LedgerApi" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerApi"] }],
+}
