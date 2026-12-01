@@ -30,6 +30,7 @@ Compose starts Postgres with pgvector, applies the Drizzle migrations and starts
 | `GET` | `/memories/:id/events` | The ledger entries of one memory, oldest first. |
 | `POST` | `/conversations` | Extract facts from conversation turns and run each through the write policy. Returns one decision per fact. |
 | `GET` | `/decisions?subjectId=…` | The decision ledger for one subject, oldest first: inputs, verdict, reason, memories touched. |
+| `POST` | `/memories/:id/forget` | Without `confirmationToken`: a preview and a token. With it: erase the content, keep the ledger entry and reason. |
 | `POST` | `/recall` | The memories that best answer a query, each with its score and score breakdown. |
 | `GET` | `/health` | Database reachability. No key needed. |
 
@@ -52,6 +53,42 @@ A recall result looks like this (abridged):
     }
   }]
 }
+```
+
+## MCP
+
+`/mcp` serves three tools over Streamable HTTP: `remember` (through the write policy, returns the
+decision and its reason), `recall` (with the score breakdown) and `forget` (destructive: the first
+call returns a preview and a confirmation token, the second call with the token forgets). Any MCP
+client that speaks Streamable HTTP and can send a header works, for example:
+
+```json
+{
+  "mcpServers": {
+    "ledger": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer lk_local-development-key-for-compose-only-0000" }
+    }
+  }
+}
+```
+
+`test/mcp.e2e-spec.ts` drives the tools with the official MCP TypeScript client. See
+[ADR 0008](docs/adr/0008-mcp-tools-and-confirmed-forget.md).
+
+## Typed client
+
+`packages/client` is a dependency-light (Zod only) client for the HTTP API that validates every
+response:
+
+```ts
+import { LedgerClient } from '@agent-memory-ledger/client';
+
+const ledger = new LedgerClient({ baseUrl: 'http://localhost:3000', apiKey: process.env.LEDGER_KEY! });
+await ledger.ingestConversation('user-1', [{ role: 'user', content: 'I like green tea.' }]);
+const { results } = await ledger.recall({ subjectId: 'user-1', query: 'tea' });
+console.log(results.map((r) => [r.memory.content, r.score, r.breakdown]));
 ```
 
 ## How it works
