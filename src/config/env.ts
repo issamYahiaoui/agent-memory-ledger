@@ -12,6 +12,10 @@ export const envSchema = z
     LLM_MODEL: z.string().min(1).optional(),
     /** Embeddings use the same endpoint and key; without both, the hashing embedder is used. */
     EMBEDDING_MODEL: z.string().min(1).optional(),
+    /** Optional prices in USD per million tokens, for the cost metric. */
+    LLM_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
+    LLM_PRICE_OUTPUT: z.coerce.number().nonnegative().optional(),
+    EMBEDDING_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
     POLICY_MIN_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
     /** Recall score = similarity, recency and importance, each times its weight. */
     RECALL_WEIGHT_SIMILARITY: z.coerce.number().min(0).max(1).default(0.6),

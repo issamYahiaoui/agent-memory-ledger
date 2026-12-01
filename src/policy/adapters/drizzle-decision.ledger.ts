@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { recordDecision } from '../../telemetry/metrics.js';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { commitInTransaction } from '../../memories/adapters/drizzle-memory.repository.js';
@@ -44,6 +45,7 @@ export class DrizzleDecisionLedger extends DecisionLedger {
     await commitInTransaction(this.database, memories, async (tx) => {
       await tx.insert(policyDecisions).values(toRow(decision));
     });
+    recordDecision(decision.kind);
   }
 
   async list(tenantId: TenantId, subjectId: SubjectId): Promise<PolicyDecision[]> {

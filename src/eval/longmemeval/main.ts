@@ -15,7 +15,7 @@ import { Recall } from '../../retrieval/application/recall.js';
 import { loadQuestions, selectSubset } from './dataset.js';
 import { renderReport } from './report.js';
 import { evaluateQuestion, summarise } from './run-eval.js';
-import { emitEvaluationResults } from './telemetry.js';
+import { emitEvaluationResults } from '../../telemetry/evaluation.js';
 
 const env = z
   .object({
@@ -71,5 +71,12 @@ await writeFile(
   `${JSON.stringify({ meta, summary, questions: results }, null, 2)}\n`,
 );
 await writeFile(`${env.LONGMEMEVAL_OUT}/longmemeval.md`, renderReport(meta, summary, results));
-await emitEvaluationResults(summary, commit);
+emitEvaluationResults(
+  Object.entries(summary.session).map(([name, value]) => ({
+    name: `longmemeval.session.${name}`,
+    value,
+    explanation: `${summary.questions} questions, embedder ${summary.embedder}`,
+  })),
+  commit,
+);
 console.log(JSON.stringify(summary.session, null, 2));

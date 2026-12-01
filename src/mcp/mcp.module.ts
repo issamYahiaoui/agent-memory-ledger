@@ -7,6 +7,7 @@ import { PolicyModule } from '../policy/policy.module.js';
 import { RetrievalModule } from '../retrieval/retrieval.module.js';
 import { LedgerTools } from './ledger.tools.js';
 import { McpErrorInterceptor } from './mcp-error.interceptor.js';
+import { McpTelemetryInterceptor } from './mcp-telemetry.interceptor.js';
 
 const { version } = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
@@ -33,6 +34,12 @@ forget is destructive and takes two calls: the first returns a confirmation toke
     PolicyModule,
     RetrievalModule,
   ],
-  providers: [LedgerTools, { provide: APP_INTERCEPTOR, useClass: McpErrorInterceptor }],
+  providers: [
+    LedgerTools,
+    // Registered in this order, the telemetry interceptor wraps the error mapping and sees the
+    // error the client gets.
+    { provide: APP_INTERCEPTOR, useClass: McpTelemetryInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: McpErrorInterceptor },
+  ],
 })
 export class LedgerMcpModule {}

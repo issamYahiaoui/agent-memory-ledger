@@ -29,4 +29,4 @@ RUN pnpm install --frozen-lockfile --prod --ignore-scripts --filter agent-memory
 COPY --from=build /app/dist ./dist
 USER node
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+CMD ["node", "--import", "./dist/telemetry/instrument.js", "dist/main.js"]
