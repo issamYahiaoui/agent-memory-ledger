@@ -23,7 +23,8 @@
     "db:generate": "drizzle-kit generate",
     "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js",
     "build:client": "pnpm --filter @agent-memory-ledger/client build",
-    "build:web": "pnpm --filter @agent-memory-ledger/inspector build"
+    "build:web": "pnpm --filter @agent-memory-ledger/inspector build",
+    "eval:longmemeval": "node --env-file-if-exists=.env dist/eval/longmemeval/main.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.97",

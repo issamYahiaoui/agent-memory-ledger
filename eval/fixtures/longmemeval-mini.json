@@ -1,0 +1,135 @@
+[
+  {
+    "question_id": "mini_001",
+    "question_type": "single-session-user",
+    "question": "What breed is my dog?",
+    "answer": "A beagle",
+    "question_date": "2023/05/30 (Tue) 10:00",
+    "haystack_session_ids": ["sharegpt_a1", "answer_mini_001", "sharegpt_a2"],
+    "haystack_dates": [
+      "2023/05/01 (Mon) 09:00",
+      "2023/05/02 (Tue) 09:00",
+      "2023/05/03 (Wed) 09:00"
+    ],
+    "haystack_sessions": [
+      [
+        {
+          "role": "user",
+          "content": "Can you suggest a pasta recipe with mushrooms?"
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        },
+        {
+          "role": "user",
+          "content": "How long should I boil the pasta?"
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ],
+      [
+        {
+          "role": "user",
+          "content": "I just adopted a dog last week."
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        },
+        {
+          "role": "user",
+          "content": "My dog is a beagle called Biscuit.",
+          "has_answer": true
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ],
+      [
+        {
+          "role": "user",
+          "content": "What is a good stretching routine for runners?"
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ]
+    ],
+    "answer_session_ids": ["answer_mini_001"]
+  },
+  {
+    "question_id": "mini_002",
+    "question_type": "knowledge-update",
+    "question": "Which city do I live in now?",
+    "answer": "Lyon",
+    "haystack_session_ids": ["answer_mini_002_a", "sharegpt_b1", "answer_mini_002_b"],
+    "haystack_sessions": [
+      [
+        {
+          "role": "user",
+          "content": "I live in Paris and work in a bakery.",
+          "has_answer": true
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ],
+      [
+        {
+          "role": "user",
+          "content": "Help me plan a trip to Japan in spring."
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ],
+      [
+        {
+          "role": "user",
+          "content": "I moved, I live in Lyon now.",
+          "has_answer": true
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        },
+        {
+          "role": "user",
+          "content": "The new city is quieter."
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ]
+    ],
+    "answer_session_ids": ["answer_mini_002_a", "answer_mini_002_b"]
+  },
+  {
+    "question_id": "mini_003_abs",
+    "question_type": "single-session-user",
+    "question": "What is my cat called?",
+    "answer": "Not mentioned",
+    "haystack_session_ids": ["sharegpt_c1"],
+    "haystack_sessions": [
+      [
+        {
+          "role": "user",
+          "content": "Tell me about cats."
+        },
+        {
+          "role": "assistant",
+          "content": "Noted, thanks for sharing."
+        }
+      ]
+    ],
+    "answer_session_ids": []
+  }
+]

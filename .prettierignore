@@ -10,3 +10,4 @@ README.md
 drizzle/meta/
 web/.next/
 web/next-env.d.ts
+eval/data/

@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval
 
 install:
 	pnpm install
@@ -36,3 +36,16 @@ up:
 
 down:
 	docker compose down
+
+# LongMemEval (Wu et al., ICLR 2025), the cleaned release. About 280 MB, not committed.
+LONGMEMEVAL_URL ?= https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json
+
+eval-data: eval/data/longmemeval_s_cleaned.json
+
+eval/data/longmemeval_s_cleaned.json:
+	mkdir -p eval/data
+	curl -fL --retry 3 -o $@ $(LONGMEMEVAL_URL)
+
+# Recall on a stable LongMemEval_S subset (LONGMEMEVAL_PER_TYPE questions per type, default 10).
+eval: build eval-data
+	pnpm eval:longmemeval

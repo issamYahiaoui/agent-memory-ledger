@@ -1,0 +1,57 @@
+name: Eval
+
+# Recall on LongMemEval_S (a stable subset, see src/eval/longmemeval) with the deterministic
+# hashing embedder, so it needs no API key. Runs when retrieval or the eval changes, weekly, and
+# on demand; the JSON results and the per-question report are uploaded as an artifact.
+on:
+  pull_request:
+    paths: ['src/retrieval/**', 'src/eval/**', 'src/memories/**', '.github/workflows/eval.yml']
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      per_type:
+        description: Questions per question type
+        default: '10'
+
+permissions:
+  contents: read
+
+jobs:
+  longmemeval:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger
+          POSTGRES_DB: ledger
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledger -d ledger"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledger
+      LONGMEMEVAL_PER_TYPE: ${{ inputs.per_type || '10' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/cache@v5
+        with:
+          path: eval/data
+          key: longmemeval-s-cleaned-v1
+      - run: pnpm install --frozen-lockfile
+      - run: make eval-data
+      - run: pnpm build && pnpm db:migrate
+      - run: pnpm eval:longmemeval
+      - run: cat eval/results/longmemeval.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: longmemeval-results
+          path: eval/results/
