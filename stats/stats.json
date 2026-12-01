@@ -1,9 +1,9 @@
 {
   "loc": {
-    "source": 5936,
+    "source": 5950,
     "tests": 2246,
     "languages": {
-      "TypeScript": 5836,
+      "TypeScript": 5850,
       "CSS": 89,
       "JavaScript": 11
     }

@@ -1,12 +1,16 @@
 // `make stats` regenerates stats/stats.json and the README "By the numbers" table from scc,
 // Vitest, package.json, Docker, bench/results.json and eval/results/longmemeval.json.
 // `make stats-check` (CI) fails when the counts or the README table are out of date.
+// `make stats-render` refreshes only the deterministic counts (lines of code, dependencies, unit
+// tests and their coverage) and rewrites the README table, keeping the recorded timings, coverage and image size:
+// for publishing a result file produced elsewhere (the Eval workflow) without re-timing anything.
 // Runs on Node 22 directly (type stripping); no dependencies.
 import { execFileSync, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 
 const CHECK = process.argv.includes('--check');
+const RENDER = process.argv.includes('--render');
 const STATS_FILE = 'stats/stats.json';
 const START = '<!-- STATS:START -->';
 const END = '<!-- STATS:END -->';
@@ -149,6 +153,21 @@ function collect(): Stats {
       commit: commit(),
       date: new Date().toISOString().slice(0, 10),
     },
+  };
+}
+
+/** The recorded stats with the counts that do not depend on the machine measured again. */
+function refreshCounts(): Stats {
+  if (previous === null) throw new Error(`${STATS_FILE} is missing: run make stats`);
+  const loc = linesOfCode();
+  if (loc === null) throw new Error('scc is not installed; it is needed to count lines of code');
+  return {
+    ...previous,
+    loc,
+    tests: { ...previous.tests, unit: vitest(null).tests },
+    coveragePct: json<{ total: { lines: { pct: number } } }>('coverage/coverage-summary.json').total
+      .lines.pct,
+    dependencies: dependencies(),
   };
 }
 
@@ -309,7 +328,7 @@ if (CHECK) {
   }
   console.log('By the numbers is up to date.');
 } else {
-  const stats = collect();
+  const stats = RENDER ? refreshCounts() : collect();
   mkdirSync('stats', { recursive: true });
   writeFileSync(STATS_FILE, `${JSON.stringify(stats, null, 2)}\n`);
   writeFileSync('README.md', replaceBlock(readFileSync('README.md', 'utf8'), render(stats)));

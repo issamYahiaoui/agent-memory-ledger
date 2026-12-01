@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check demo demo-seed
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check stats-render demo demo-seed
 
 install:
 	pnpm install
@@ -65,6 +65,11 @@ stats:
 # Fails when the README table or the measured counts are out of date.
 stats-check:
 	node scripts/stats.ts --check
+
+# Rewrites the README table from the committed result files, re-counting only lines of code,
+# dependencies and unit tests (needs scc). Use after copying in a result from the Eval workflow.
+stats-render:
+	node scripts/stats.ts --render
 
 # Regenerates assets/demo.gif, assets/demo.png and docs/walkthrough.mp4 from the running stack
 # (`docker compose up`): seeds the story, then records the inspector with Playwright.
