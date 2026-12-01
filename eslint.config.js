@@ -18,7 +18,13 @@ export default defineConfig(
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['eslint.config.js', 'commitlint.config.js', 'web/postcss.config.mjs'] },
+        projectService: {
+          allowDefaultProject: [
+            'eslint.config.js',
+            'commitlint.config.js',
+            'web/postcss.config.mjs',
+          ],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },
