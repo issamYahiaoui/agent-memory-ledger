@@ -24,7 +24,8 @@
     "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js",
     "build:client": "pnpm --filter @agent-memory-ledger/client build",
     "build:web": "pnpm --filter @agent-memory-ledger/inspector build",
-    "eval:longmemeval": "node --env-file-if-exists=.env --import ./dist/telemetry/instrument.js dist/eval/longmemeval/main.js"
+    "eval:longmemeval": "node --env-file-if-exists=.env --import ./dist/telemetry/instrument.js dist/eval/longmemeval/main.js",
+    "bench": "node --env-file-if-exists=.env dist/bench/main.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.97",

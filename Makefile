@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check
 
 install:
 	pnpm install
@@ -53,3 +53,15 @@ eval: build eval-data
 # Everything plus Grafana on http://localhost:3002 (admin/admin), dashboard "Ledger".
 obs:
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 docker compose --profile obs up --build
+
+# Recall latency at 10k and 100k memories and decision shares; writes bench/results.json.
+bench: build
+	pnpm bench
+
+# Regenerates stats/stats.json and the README "By the numbers" table (needs scc on PATH).
+stats:
+	node scripts/stats.ts
+
+# Fails when the README table or the measured counts are out of date.
+stats-check:
+	node scripts/stats.ts --check

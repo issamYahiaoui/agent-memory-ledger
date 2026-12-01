@@ -23,6 +23,7 @@ export default defineConfig(
             'eslint.config.js',
             'commitlint.config.js',
             'web/postcss.config.mjs',
+            'scripts/*.mjs',
           ],
         },
         tsconfigRootDir: import.meta.dirname,
