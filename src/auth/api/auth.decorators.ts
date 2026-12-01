@@ -6,8 +6,9 @@ import type { TenantId } from '../../memories/domain/value-objects.js';
 /** Marks a route that needs no API key (health checks). */
 export const Public = Reflector.createDecorator<boolean>({ transform: () => true });
 
-/** What the API key guard attaches to an authenticated request. */
-export interface AuthenticatedRequest extends Request {
+/** What the API key guard reads from a request, and the tenant it attaches once authenticated. */
+export interface AuthenticatedRequest {
+  headers: Request['headers'];
   tenantId?: TenantId;
 }
 
@@ -20,3 +21,11 @@ export const CurrentTenant = createParamDecorator((_: unknown, ctx: ExecutionCon
   }
   return tenantId;
 });
+
+/** The tenant of an MCP tool call, attached to its request by the API key guard. */
+export function mcpTenant(request: AuthenticatedRequest | undefined): TenantId {
+  if (request?.tenantId === undefined) {
+    throw new Error('MCP call without API key authentication');
+  }
+  return request.tenantId;
+}

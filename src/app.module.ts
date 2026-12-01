@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.js';
 import { ExtractionModule } from './extraction/extraction.module.js';
 import { HealthController } from './health.controller.js';
+import { LedgerMcpModule } from './mcp/mcp.module.js';
 import { MemoriesModule } from './memories/memories.module.js';
 import { PolicyModule } from './policy/policy.module.js';
 import { RetrievalModule } from './retrieval/retrieval.module.js';
@@ -20,6 +21,7 @@ import { SharedModule } from './shared/shared.module.js';
     PolicyModule,
     ExtractionModule,
     RetrievalModule,
+    LedgerMcpModule,
   ],
   controllers: [HealthController],
 })
