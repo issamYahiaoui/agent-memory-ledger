@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check demo
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check demo demo-seed
 
 install:
 	pnpm install
@@ -68,7 +68,10 @@ stats-check:
 
 # Regenerates assets/demo.gif, assets/demo.png and docs/walkthrough.mp4 from the running stack
 # (`docker compose up`): seeds the story, then records the inspector with Playwright.
-demo:
+demo: demo-seed
+	node demo/record.ts
+
+# Sends the demo story (four short conversations about "ada") to the running stack.
+demo-seed:
 	pnpm build:client
 	LEDGER_API_KEY=lk_local-development-key-for-compose-only-0000 node demo/seed.ts
-	node demo/record.ts

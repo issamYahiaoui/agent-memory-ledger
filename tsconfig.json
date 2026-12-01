@@ -30,6 +30,7 @@
     "vitest.config.ts",
     "vitest.config.e2e.ts",
     "eslint.config.js",
-    "demo"
+    "demo",
+    "scripts"
   ]
 }

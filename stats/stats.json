@@ -1,0 +1,23 @@
+{
+  "loc": null,
+  "tests": {
+    "unit": 122,
+    "integration": 41
+  },
+  "coveragePct": 59.4,
+  "wallSeconds": {
+    "unit": 3.3,
+    "integration": 10.3
+  },
+  "dependencies": {
+    "service": 28,
+    "client": 1,
+    "inspector": 10
+  },
+  "imageMb": null,
+  "measuredOn": {
+    "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz × 4",
+    "commit": "ff45da4",
+    "date": "2026-12-01"
+  }
+}
