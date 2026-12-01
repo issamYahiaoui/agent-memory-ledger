@@ -1,13 +1,21 @@
 {
-  "loc": null,
+  "loc": {
+    "source": 5936,
+    "tests": 2246,
+    "languages": {
+      "TypeScript": 5836,
+      "CSS": 89,
+      "JavaScript": 11
+    }
+  },
   "tests": {
     "unit": 122,
     "integration": 41
   },
   "coveragePct": 59.4,
   "wallSeconds": {
-    "unit": 3.3,
-    "integration": 10.3
+    "unit": 3.2,
+    "integration": 9.2
   },
   "dependencies": {
     "service": 28,
@@ -17,7 +25,7 @@
   "imageMb": null,
   "measuredOn": {
     "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz × 4",
-    "commit": "ff45da4",
+    "commit": "83fb320",
     "date": "2026-12-01"
   }
 }
