@@ -7,6 +7,7 @@ import { LexicalFactComparator } from './adapters/lexical-fact.comparator.js';
 import { DecisionsController } from './api/decisions.controller.js';
 import { ApplyPolicy, ListDecisions } from './application/apply-policy.js';
 import { DecisionLedger, FactComparator, POLICY_SETTINGS } from './application/ports.js';
+import { RememberFact } from './application/remember-fact.js';
 import type { PolicySettings } from './domain/policy.js';
 
 /** Bounded context `policy`: decides add, update, merge, reject or contradiction, and records why. */
@@ -16,6 +17,7 @@ import type { PolicySettings } from './domain/policy.js';
   providers: [
     ApplyPolicy,
     ListDecisions,
+    RememberFact,
     { provide: FactComparator, useFactory: () => new LexicalFactComparator() },
     { provide: DecisionLedger, useClass: DrizzleDecisionLedger },
     {
@@ -26,6 +28,6 @@ import type { PolicySettings } from './domain/policy.js';
       }),
     },
   ],
-  exports: [ApplyPolicy],
+  exports: [ApplyPolicy, RememberFact, ListDecisions],
 })
 export class PolicyModule {}
