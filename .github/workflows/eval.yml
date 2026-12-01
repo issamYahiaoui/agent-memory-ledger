@@ -56,6 +56,12 @@ jobs:
       - run: pnpm build && pnpm db:migrate
       - run: pnpm eval:longmemeval
       - run: cat eval/results/longmemeval.md >> "$GITHUB_STEP_SUMMARY"
+      # The same files in the job log, readable through the API where the artifact store is not.
+      - name: Print the results
+        run: |
+          echo '::group::longmemeval.json'
+          cat eval/results/longmemeval.json
+          echo '::endgroup::'
       - uses: actions/upload-artifact@v7
         with:
           name: longmemeval-results
