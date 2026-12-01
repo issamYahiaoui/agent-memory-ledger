@@ -25,6 +25,11 @@ export const envSchema = z
       .regex(/^lk_[A-Za-z0-9_-]{43}$/, 'must be lk_ followed by 43 base64url characters')
       .optional(),
     BOOTSTRAP_TENANT_ID: z.string().min(1).default('demo'),
+    /**
+     * Signs forget confirmation tokens. Without it a random secret is drawn at startup: tokens
+     * then do not survive a restart and are not shared between instances.
+     */
+    FORGET_CONFIRMATION_SECRET: z.string().min(32).optional(),
   })
   .refine((env) => env.LLM_API_KEY === undefined || env.LLM_MODEL !== undefined, {
     error: 'LLM_MODEL is required when LLM_API_KEY is set',

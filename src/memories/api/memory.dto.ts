@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ForgetMemoryResult } from '../application/forget-memory.js';
 import type { MemorySnapshot } from '../domain/memory.js';
 import type { MemoryEvent } from '../domain/memory-events.js';
 
@@ -20,6 +21,33 @@ export const listMemoriesQuery = z.object({
 export type ListMemoriesQuery = z.infer<typeof listMemoriesQuery>;
 
 export const memoryIdParam = z.uuid();
+
+export const forgetMemoryBody = z.object({
+  reason: z.string().min(1),
+  /** Omit to get a preview and a token; send the token back to forget. */
+  confirmationToken: z.string().min(1).optional(),
+});
+export type ForgetMemoryBody = z.infer<typeof forgetMemoryBody>;
+
+export type ForgetMemoryResponse =
+  | {
+      status: 'confirmation_required';
+      memory: MemoryResponse;
+      confirmationToken: string;
+      expiresAt: string;
+    }
+  | { status: 'forgotten'; memory: MemoryResponse };
+
+export function toForgetResponse(r: ForgetMemoryResult): ForgetMemoryResponse {
+  return r.status === 'forgotten'
+    ? { status: r.status, memory: toMemoryResponse(r.memory) }
+    : {
+        status: r.status,
+        memory: toMemoryResponse(r.memory),
+        confirmationToken: r.confirmationToken,
+        expiresAt: r.expiresAt.toISOString(),
+      };
+}
 
 export interface MemoryResponse {
   id: string;

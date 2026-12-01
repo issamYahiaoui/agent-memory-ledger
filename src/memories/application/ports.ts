@@ -45,3 +45,31 @@ export class MemoryNotFoundError extends Error {
     this.name = 'MemoryNotFoundError';
   }
 }
+
+/** What a forget confirmation is bound to: one memory, at one version, of one tenant. */
+export interface ForgetIntent {
+  readonly tenantId: TenantId;
+  readonly memoryId: MemoryId;
+  readonly version: number;
+}
+
+/**
+ * Issues and checks the token that confirms a destructive forget. A token only confirms the
+ * exact memory version it was issued for, so a memory that changed after the preview cannot be
+ * forgotten with it. Swappable: HMAC by default, `agent-tool-confirm` as an optional adapter.
+ */
+export abstract class ForgetConfirmation {
+  abstract issue(intent: ForgetIntent, expiresAt: Date): string;
+  abstract verify(token: string, intent: ForgetIntent, now: Date): boolean;
+}
+
+export class InvalidConfirmationError extends Error {
+  readonly code = 'invalid_confirmation';
+
+  constructor() {
+    super(
+      'The confirmation token is invalid, expired, or was issued for another memory or version; request a new preview',
+    );
+    this.name = 'InvalidConfirmationError';
+  }
+}

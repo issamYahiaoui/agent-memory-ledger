@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query } from '@nestjs/common';
+import { ForgetMemory } from '../application/forget-memory.js';
 import {
   AddMemory,
   GetMemory,
@@ -7,6 +8,10 @@ import {
 } from '../application/memory-use-cases.js';
 import {
   addMemoryBody,
+  forgetMemoryBody,
+  toForgetResponse,
+  type ForgetMemoryBody,
+  type ForgetMemoryResponse,
   listMemoriesQuery,
   memoryIdParam,
   toLedgerEventResponse,
@@ -25,6 +30,7 @@ export class MemoriesController {
     private readonly getMemory: GetMemory,
     private readonly listMemories: ListMemories,
     private readonly getHistory: GetMemoryHistory,
+    private readonly forgetMemory: ForgetMemory,
   ) {}
 
   @Post()
@@ -59,5 +65,19 @@ export class MemoriesController {
   ): Promise<LedgerEventResponse[]> {
     const events = await this.getHistory.execute(tenantId, id);
     return events.map(toLedgerEventResponse);
+  }
+
+  /**
+   * Destructive, so two calls: without `confirmationToken` it returns a preview and a token;
+   * with the token it erases the content and keeps the ledger entry with the reason.
+   */
+  @Post(':id/forget')
+  @HttpCode(HttpStatus.OK)
+  async forget(
+    @CurrentTenant() tenantId: string,
+    @Param('id', { schema: memoryIdParam }) id: string,
+    @Body({ schema: forgetMemoryBody }) body: ForgetMemoryBody,
+  ): Promise<ForgetMemoryResponse> {
+    return toForgetResponse(await this.forgetMemory.execute({ tenantId, memoryId: id, ...body }));
   }
 }

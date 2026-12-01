@@ -1,6 +1,10 @@
+import { randomBytes } from 'node:crypto';
 import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
+import type { Env } from '../config/env.js';
 import { DrizzleMemoryRepository } from './adapters/drizzle-memory.repository.js';
+import { HmacForgetConfirmation } from './adapters/hmac-forget.confirmation.js';
 import { RandomUuidGenerator, SystemClock } from './adapters/system-clock.js';
 import { MemoriesController } from './api/memories.controller.js';
 import { MemoryErrorFilter } from './api/memory-error.filter.js';
@@ -10,7 +14,8 @@ import {
   GetMemoryHistory,
   ListMemories,
 } from './application/memory-use-cases.js';
-import { Clock, IdGenerator, MemoryRepository } from './application/ports.js';
+import { ForgetMemory } from './application/forget-memory.js';
+import { Clock, ForgetConfirmation, IdGenerator, MemoryRepository } from './application/ports.js';
 
 /** Bounded context `memories`: the aggregate, its ledger and the read projection. */
 @Module({
@@ -20,11 +25,22 @@ import { Clock, IdGenerator, MemoryRepository } from './application/ports.js';
     GetMemory,
     ListMemories,
     GetMemoryHistory,
+    ForgetMemory,
+    {
+      provide: ForgetConfirmation,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const secret = config.get('FORGET_CONFIRMATION_SECRET', { infer: true });
+        return new HmacForgetConfirmation(
+          secret === undefined ? randomBytes(32) : Buffer.from(secret, 'utf8'),
+        );
+      },
+    },
     { provide: MemoryRepository, useClass: DrizzleMemoryRepository },
     { provide: Clock, useClass: SystemClock },
     { provide: IdGenerator, useClass: RandomUuidGenerator },
     { provide: APP_FILTER, useClass: MemoryErrorFilter },
   ],
-  exports: [MemoryRepository, Clock, IdGenerator],
+  exports: [MemoryRepository, Clock, IdGenerator, AddMemory, GetMemory, ForgetMemory],
 })
 export class MemoriesModule {}

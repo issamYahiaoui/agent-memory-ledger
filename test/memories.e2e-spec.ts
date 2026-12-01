@@ -81,6 +81,40 @@ describe('memories API (e2e)', () => {
     expect(list.body).toEqual([]);
   });
 
+  it('forgets a memory only with the confirmation token from its preview', async () => {
+    const created = await remember('acme', 'Lives at 4 Elm Street').expect(201);
+    const id = (created.body as { id: string }).id;
+    const forget = (body: object, tenant = 'acme') =>
+      request(app.getHttpServer())
+        .post(`/memories/${id}/forget`)
+        .set(keys.as(tenant))
+        .send({ reason: 'user asked to forget', ...body });
+
+    const preview = await forget({}).expect(200);
+    expect(preview.body).toMatchObject({
+      status: 'confirmation_required',
+      memory: { content: 'Lives at 4 Elm Street', status: 'active' },
+    });
+    const token = (preview.body as { confirmationToken: string }).confirmationToken;
+
+    await forget({ confirmationToken: 'not-a-token' }).expect(403);
+    await forget({ confirmationToken: token }, 'globex').expect(404);
+    const done = await forget({ confirmationToken: token }).expect(200);
+    expect(done.body).toMatchObject({
+      status: 'forgotten',
+      memory: { status: 'forgotten', content: '' },
+    });
+
+    const events = await request(app.getHttpServer())
+      .get(`/memories/${id}/events`)
+      .set(keys.as('acme'))
+      .expect(200);
+    expect((events.body as { type: string }[]).map((e) => e.type)).toEqual([
+      'MemoryAdded',
+      'MemoryForgotten',
+    ]);
+  });
+
   it('rejects invalid input with 400', async () => {
     await request(app.getHttpServer())
       .post('/memories')
