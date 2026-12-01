@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check demo
 
 install:
 	pnpm install
@@ -65,3 +65,10 @@ stats:
 # Fails when the README table or the measured counts are out of date.
 stats-check:
 	node scripts/stats.ts --check
+
+# Regenerates assets/demo.gif, assets/demo.png and docs/walkthrough.mp4 from the running stack
+# (`docker compose up`): seeds the story, then records the inspector with Playwright.
+demo:
+	pnpm build:client
+	LEDGER_API_KEY=lk_local-development-key-for-compose-only-0000 node demo/seed.ts
+	node demo/record.ts

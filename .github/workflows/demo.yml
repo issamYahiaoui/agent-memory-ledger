@@ -1,0 +1,67 @@
+name: Demo
+
+# Regenerates the README demo (assets/demo.gif, assets/demo.png) and the walkthrough
+# (docs/walkthrough.mp4) from the released code, attaches them to the release and commits them to
+# main, so the README always shows the latest version. Recorded by demo/record.ts, never by hand.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger
+          POSTGRES_DB: ledger
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledger -d ledger"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledger
+      KEY: lk_local-development-key-for-compose-only-0000
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build && pnpm db:migrate && pnpm build:client && pnpm build:web
+      - name: Start the API and the inspector
+        run: |
+          BOOTSTRAP_API_KEY=$KEY PORT=3000 node dist/main.js > api.log 2>&1 &
+          (cd web/.next/standalone/web && LEDGER_API_KEY=$KEY PORT=3001 node server.js > ../../../../web.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fs localhost:3000/health && curl -fs -o /dev/null localhost:3001/memories && break; sleep 1; done
+      - run: LEDGER_API_KEY=$KEY node demo/seed.ts
+      - run: node demo/record.ts
+      - name: Attach to the release
+        run: |
+          tag=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          [ -n "$tag" ] && gh release upload "$tag" assets/demo.gif assets/demo.png docs/walkthrough.mp4 --clobber || true
+      - name: Commit to main
+        continue-on-error: true
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/demo.gif assets/demo.png docs/walkthrough.mp4
+          git diff --cached --quiet || { git commit -m 'chore(demo): regenerate the demo and walkthrough [skip ci]' && git push origin HEAD:main; }

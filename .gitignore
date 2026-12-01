@@ -7,3 +7,5 @@ src/generated/
 !.env.example
 packages/*/dist
 eval/data/
+.stats/
+.demo/
