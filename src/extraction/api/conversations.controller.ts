@@ -1,5 +1,5 @@
 import { Body, Controller, Post } from '@nestjs/common';
-import { CurrentTenant } from '../../memories/api/tenant.decorator.js';
+import { CurrentTenant } from '../../auth/api/auth.decorators.js';
 import { IngestConversation } from '../application/ingest-conversation.js';
 import {
   ingestConversationBody,

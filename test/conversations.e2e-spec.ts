@@ -6,10 +6,12 @@ import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { Database } from '../src/shared/database/database.js';
 import { resetDatabase, testDatabaseUrl } from './support/database.js';
+import { TenantKeys } from './support/keys.js';
 
 /** Conversation in, decisions out, on the heuristic extractor (no LLM key is set). */
 describe('conversations and decisions API (e2e)', () => {
   let app: INestApplication<App>;
+  let keys: TenantKeys;
 
   beforeAll(async () => {
     process.env['DATABASE_URL'] = testDatabaseUrl();
@@ -17,10 +19,12 @@ describe('conversations and decisions API (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = configureApp(moduleRef.createNestApplication<INestApplication<App>>());
     await app.init();
+    keys = new TenantKeys(app);
   });
 
   beforeEach(async () => {
     await resetDatabase(app.get(Database));
+    await keys.issue('acme', 'globex');
   });
 
   afterAll(async () => {
@@ -30,7 +34,7 @@ describe('conversations and decisions API (e2e)', () => {
   const ingest = (tenant: string, ...userTurns: string[]) =>
     request(app.getHttpServer())
       .post('/conversations')
-      .set('x-tenant-id', tenant)
+      .set(keys.as(tenant))
       .send({
         subjectId: 'user-1',
         turns: userTurns.map((content) => ({ role: 'user', content })),
@@ -40,7 +44,7 @@ describe('conversations and decisions API (e2e)', () => {
     request(app.getHttpServer())
       .get('/decisions')
       .query({ subjectId: 'user-1' })
-      .set('x-tenant-id', tenant);
+      .set(keys.as(tenant));
 
   it('extracts facts, applies the policy and exposes the decision ledger', async () => {
     const first = await ingest('acme', 'I like green tea.', 'I have a dog named Rex.').expect(201);
@@ -77,7 +81,7 @@ describe('conversations and decisions API (e2e)', () => {
     const memories = await request(app.getHttpServer())
       .get('/memories')
       .query({ subjectId: 'user-1' })
-      .set('x-tenant-id', 'acme')
+      .set(keys.as('acme'))
       .expect(200);
     expect((memories.body as { content: string }[]).map((m) => m.content).sort()).toEqual([
       'I have a dog named Rex; My dog Rex is a beagle',
@@ -87,7 +91,7 @@ describe('conversations and decisions API (e2e)', () => {
     const updated = (ledger.body as Decision[])[2]!.affectedMemoryIds[0]!;
     const events = await request(app.getHttpServer())
       .get(`/memories/${updated}/events`)
-      .set('x-tenant-id', 'acme')
+      .set(keys.as('acme'))
       .expect(200);
     expect(events.body[1]).toMatchObject({
       type: 'MemoryUpdated',
@@ -105,7 +109,7 @@ describe('conversations and decisions API (e2e)', () => {
   it('validates the conversation body', async () => {
     await request(app.getHttpServer())
       .post('/conversations')
-      .set('x-tenant-id', 'acme')
+      .set(keys.as('acme'))
       .send({ subjectId: 'user-1', turns: [{ role: 'system', content: 'x' }] })
       .expect(400);
   });

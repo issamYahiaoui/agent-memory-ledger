@@ -26,6 +26,8 @@ export function connectDatabase(): Database {
 /** TRUNCATE skips the row-level append-only triggers, which is what a test reset needs. */
 export async function resetDatabase(database: Database): Promise<void> {
   await database.db.execute(
-    sql.raw('TRUNCATE TABLE policy_decisions, ledger_events, memories RESTART IDENTITY CASCADE'),
+    sql.raw(
+      'TRUNCATE TABLE api_keys, policy_decisions, ledger_events, memories RESTART IDENTITY CASCADE',
+    ),
   );
 }

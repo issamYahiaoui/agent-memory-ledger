@@ -1,6 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { SubjectId, TenantId } from '../../memories/domain/value-objects.js';
-import { CurrentTenant } from '../../memories/api/tenant.decorator.js';
+import { CurrentTenant } from '../../auth/api/auth.decorators.js';
 import { ListDecisions } from '../application/apply-policy.js';
 import {
   listDecisionsQuery,

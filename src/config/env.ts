@@ -10,7 +10,21 @@ export const envSchema = z
     /** Without a key, extraction runs on the deterministic heuristic extractor. */
     LLM_API_KEY: z.string().min(1).optional(),
     LLM_MODEL: z.string().min(1).optional(),
+    /** Embeddings use the same endpoint and key; without both, the hashing embedder is used. */
+    EMBEDDING_MODEL: z.string().min(1).optional(),
     POLICY_MIN_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
+    /** Recall score = similarity, recency and importance, each times its weight. */
+    RECALL_WEIGHT_SIMILARITY: z.coerce.number().min(0).max(1).default(0.6),
+    RECALL_WEIGHT_RECENCY: z.coerce.number().min(0).max(1).default(0.2),
+    RECALL_WEIGHT_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
+    /** Days after which a memory's recency factor has halved. */
+    RECALL_HALF_LIFE_DAYS: z.coerce.number().positive().default(30),
+    /** A key registered at startup for BOOTSTRAP_TENANT_ID (compose, demo deployments). */
+    BOOTSTRAP_API_KEY: z
+      .string()
+      .regex(/^lk_[A-Za-z0-9_-]{43}$/, 'must be lk_ followed by 43 base64url characters')
+      .optional(),
+    BOOTSTRAP_TENANT_ID: z.string().min(1).default('demo'),
   })
   .refine((env) => env.LLM_API_KEY === undefined || env.LLM_MODEL !== undefined, {
     error: 'LLM_MODEL is required when LLM_API_KEY is set',

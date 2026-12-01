@@ -16,7 +16,7 @@ import {
   type ListMemoriesQuery,
   type MemoryResponse,
 } from './memory.dto.js';
-import { CurrentTenant } from './tenant.decorator.js';
+import { CurrentTenant } from '../../auth/api/auth.decorators.js';
 
 @Controller('memories')
 export class MemoriesController {
