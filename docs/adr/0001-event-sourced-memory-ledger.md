@@ -23,8 +23,8 @@ reason.
 - Optimistic concurrency: `(memory_id, sequence)` is unique and the projection update is
   conditioned on the expected version. A stale writer gets `ConcurrentWriteError` (HTTP 409).
 - A Postgres trigger rejects `UPDATE` and `DELETE` on `ledger_events`.
-- Patterns used: **repository** (the `MemoryRepository` port, with a Prisma adapter and an
-  in-memory fake that pass one shared contract test suite) and **adapter** for Prisma.
+- Patterns used: **repository** (the `MemoryRepository` port, with a Drizzle adapter and an
+  in-memory fake that pass one shared contract test suite) and **adapter** for Drizzle.
 
 ## Consequences
 

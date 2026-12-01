@@ -4,7 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
-import { PrismaService } from '../src/shared/prisma.service.js';
+import { Database } from '../src/shared/database/database.js';
 import { resetDatabase, testDatabaseUrl } from './support/database.js';
 
 describe('memories API (e2e)', () => {
@@ -18,7 +18,7 @@ describe('memories API (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await resetDatabase(app.get(PrismaService));
+    await resetDatabase(app.get(Database));
   });
 
   afterAll(async () => {

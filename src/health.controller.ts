@@ -1,13 +1,14 @@
 import { Controller, Get } from '@nestjs/common';
-import { PrismaService } from './shared/prisma.service.js';
+import { sql } from 'drizzle-orm';
+import { Database } from './shared/database/database.js';
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly database: Database) {}
 
   @Get()
   async check(): Promise<{ status: 'ok' }> {
-    await this.prisma.$queryRaw`SELECT 1`;
+    await this.database.db.execute(sql`SELECT 1`);
     return { status: 'ok' };
   }
 }

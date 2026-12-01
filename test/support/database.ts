@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
+import { sql } from 'drizzle-orm';
 import type { Env } from '../../src/config/env.js';
-import { PrismaService } from '../../src/shared/prisma.service.js';
+import { Database } from '../../src/shared/database/database.js';
 
 /** The integration database. CI provides one; locally, `docker compose up -d db` does. */
 export function testDatabaseUrl(): string {
@@ -11,13 +12,13 @@ export function testDatabaseUrl(): string {
   return url;
 }
 
-export function connectPrisma(): PrismaService {
-  return new PrismaService(
-    new ConfigService<Env, true>({ DATABASE_URL: testDatabaseUrl(), PORT: 0 }),
-  );
+export function connectDatabase(): Database {
+  return new Database(new ConfigService<Env, true>({ DATABASE_URL: testDatabaseUrl(), PORT: 0 }));
 }
 
-/** TRUNCATE skips the row-level append-only trigger, which is what a test reset needs. */
-export async function resetDatabase(prisma: PrismaService): Promise<void> {
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE ledger_events, memories RESTART IDENTITY CASCADE');
+/** TRUNCATE skips the row-level append-only triggers, which is what a test reset needs. */
+export async function resetDatabase(database: Database): Promise<void> {
+  await database.db.execute(
+    sql.raw('TRUNCATE TABLE ledger_events, memories RESTART IDENTITY CASCADE'),
+  );
 }

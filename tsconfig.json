@@ -25,7 +25,7 @@
   "include": [
     "src",
     "test",
-    "prisma.config.ts",
+    "drizzle.config.ts",
     "vitest.config.ts",
     "vitest.config.e2e.ts",
     "eslint.config.js"

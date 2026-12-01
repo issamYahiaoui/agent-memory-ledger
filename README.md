@@ -14,7 +14,7 @@ curl -s -X POST localhost:3000/memories -H 'content-type: application/json' -H '
 curl -s "localhost:3000/memories?subjectId=user-1" -H 'x-tenant-id: acme'
 ```
 
-Compose starts Postgres with pgvector, applies the Prisma migrations and starts the API on port
+Compose starts Postgres with pgvector, applies the Drizzle migrations and starts the API on port
 3000.
 
 ## API so far

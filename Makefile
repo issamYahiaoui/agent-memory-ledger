@@ -28,7 +28,7 @@ test-e2e:
 db:
 	docker compose up -d --wait db
 
-migrate:
+migrate: build
 	pnpm db:migrate
 
 up:

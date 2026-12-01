@@ -3,7 +3,7 @@ import type { MemoryEvent } from '../domain/memory-events.js';
 import type { MemoryId, TenantId } from '../domain/value-objects.js';
 import { ConcurrentWriteError, MemoryRepository, type MemoryQuery } from '../application/ports.js';
 
-/** Deterministic fake of the repository port for unit tests. Same contract as the Prisma one. */
+/** Deterministic fake of the repository port for unit tests. Same contract as the Drizzle one. */
 export class InMemoryMemoryRepository extends MemoryRepository {
   private readonly streams = new Map<MemoryId, MemoryEvent[]>();
 
