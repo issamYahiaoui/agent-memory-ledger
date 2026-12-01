@@ -1,0 +1,62 @@
+// Ledger persistence.
+//
+// `LedgerEvent` is the source of truth: an append-only log of domain events, one stream per
+// memory. `Memory` is a projection of those events kept in the same transaction so reads stay
+// cheap; it can always be rebuilt from the ledger.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MemoryStatus {
+  active
+  superseded
+  forgotten
+}
+
+model Memory {
+  id           String       @id @db.Uuid
+  tenantId     String       @map("tenant_id")
+  subjectId    String       @map("subject_id")
+  content      String
+  importance   Float
+  status       MemoryStatus
+  supersededBy String?      @map("superseded_by") @db.Uuid
+  contradicts  String[]     @db.Uuid
+  version      Int
+  createdAt    DateTime     @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @map("updated_at") @db.Timestamptz(3)
+  /// Filled by the retrieval context (M3). pgvector column; dimension fixed by the embedder.
+  embedding    Unsupported("vector")?
+
+  events LedgerEvent[]
+
+  @@index([tenantId, subjectId, status])
+  @@map("memories")
+}
+
+model LedgerEvent {
+  /// Global, gap-tolerant order of the whole ledger.
+  position   BigInt   @id @default(autoincrement())
+  eventId    String   @unique @map("event_id") @db.Uuid
+  tenantId   String   @map("tenant_id")
+  memoryId   String   @map("memory_id") @db.Uuid
+  /// Version of the memory after this event; (memory_id, sequence) enforces optimistic concurrency.
+  sequence   Int
+  type       String
+  data       Json
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(3)
+
+  memory Memory @relation(fields: [memoryId], references: [id], onDelete: Restrict)
+
+  @@unique([memoryId, sequence])
+  @@index([tenantId, position])
+  @@map("ledger_events")
+}
