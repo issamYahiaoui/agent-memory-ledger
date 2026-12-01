@@ -34,6 +34,8 @@ services:
     environment:
       DATABASE_URL: postgresql://ledger:ledger@db:5432/ledger
       PORT: '3000'
+      # Telemetry is off unless set; `make obs` sets it to the lgtm service of the obs profile.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       # A fixed key for local use only, so `docker compose up` works without a manual step.
       BOOTSTRAP_TENANT_ID: demo
       BOOTSTRAP_API_KEY: lk_local-development-key-for-compose-only-0000
@@ -54,6 +56,19 @@ services:
       - '3001:3001'
     depends_on:
       - api
+
+  # `make obs`: Grafana, Tempo, Loki and Prometheus in one image, with the Ledger dashboard.
+  lgtm:
+    image: grafana/otel-lgtm:0.41.2
+    profiles: [obs]
+    ports:
+      - '3002:3000'
+      - '4318:4318'
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/ledger/ledger.json
+    volumes:
+      - ./ops/grafana/ledger.json:/otel-lgtm/grafana/conf/provisioning/dashboards/ledger/ledger.json:ro
+      - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ledger.yaml:ro
 
 volumes:
   db-data:

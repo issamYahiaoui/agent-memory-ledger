@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs
 
 install:
 	pnpm install
@@ -49,3 +49,7 @@ eval/data/longmemeval_s_cleaned.json:
 # Recall on a stable LongMemEval_S subset (LONGMEMEVAL_PER_TYPE questions per type, default 10).
 eval: build eval-data
 	pnpm eval:longmemeval
+
+# Everything plus Grafana on http://localhost:3002 (admin/admin), dashboard "Ledger".
+obs:
+	OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 docker compose --profile obs up --build
