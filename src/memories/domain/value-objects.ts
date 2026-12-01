@@ -54,18 +54,26 @@ export const Importance = (raw: number): Importance => {
   return raw as Importance;
 };
 
-/** Who made a write decision and why. Every event carries one. */
+/**
+ * Who made a write decision and why. Every event carries one; events produced by the write
+ * policy also point at the decision record that explains them in full.
+ */
 export interface Provenance {
   readonly actor: 'api' | 'policy';
   readonly reason: string;
+  readonly decisionId?: string;
 }
 
 export const REASON_MAX_LENGTH = 1000;
 
-export const Provenance = (actor: Provenance['actor'], reason: string): Provenance => {
+export const Provenance = (
+  actor: Provenance['actor'],
+  reason: string,
+  decisionId?: string,
+): Provenance => {
   const text = reason.trim();
   if (text.length === 0 || text.length > REASON_MAX_LENGTH) {
     throw new InvalidMemoryValueError(`A reason of 1-${REASON_MAX_LENGTH} characters is required`);
   }
-  return { actor, reason: text };
+  return decisionId === undefined ? { actor, reason: text } : { actor, reason: text, decisionId };
 };
