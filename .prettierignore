@@ -20,3 +20,5 @@ stats/
 web/.open-next/
 web/.wrangler/
 deploy/api/.wrangler/
+# Written by semantic-release.
+CHANGELOG.md
