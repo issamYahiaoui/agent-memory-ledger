@@ -124,6 +124,23 @@ export function memoryRepositoryContract(
       expect(await repo.history(tenantA, memory.snapshot.id)).toHaveLength(2);
     });
 
+    it('summarises the subjects of one tenant, most recently updated first', async () => {
+      const older = Memory.add(newMemory(ids, { subjectId: SubjectId('user-1') }), at());
+      const forgotten = Memory.add(newMemory(ids, { subjectId: SubjectId('user-1') }), at());
+      await repo.save(older, forgotten);
+      forgotten.forget(why, at());
+      await repo.save(forgotten);
+      await repo.save(Memory.add(newMemory(ids, { subjectId: SubjectId('user-2') }), at()));
+      await repo.save(Memory.add(newMemory(ids, { tenantId: tenantB }), at()));
+
+      const subjects = await repo.subjects(tenantA);
+      expect(subjects.map((s) => [s.subjectId, s.activeMemories, s.totalMemories])).toEqual([
+        ['user-2', 1, 1],
+        ['user-1', 1, 2],
+      ]);
+      expect(await repo.subjects(TenantId('tenant-none'))).toEqual([]);
+    });
+
     it('rejects adding a memory whose id already exists', async () => {
       const input = newMemory(ids);
       await repo.save(Memory.add(input, at()));

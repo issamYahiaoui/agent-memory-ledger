@@ -56,6 +56,9 @@ describe('typed client (e2e)', () => {
     expect((await ledger.getMemory(added.id)).content).toBe('Works night shifts');
     expect((await ledger.memoryEvents(added.id))[0]?.type).toBe('MemoryAdded');
     expect(await ledger.decisions('user-1')).toHaveLength(1);
+    expect(await ledger.subjects()).toEqual([
+      expect.objectContaining({ subjectId: 'user-1', activeMemories: 2, totalMemories: 2 }),
+    ]);
 
     const recall = await ledger.recall({ subjectId: 'user-1', query: 'green tea', limit: 2 });
     expect(recall.results[0]?.memory.content).toMatch(/green tea/i);

@@ -1,7 +1,12 @@
 import { Memory, type MemorySnapshot } from '../domain/memory.js';
 import type { MemoryEvent } from '../domain/memory-events.js';
-import type { MemoryId, TenantId } from '../domain/value-objects.js';
-import { ConcurrentWriteError, MemoryRepository, type MemoryQuery } from '../application/ports.js';
+import type { MemoryId, SubjectId, TenantId } from '../domain/value-objects.js';
+import {
+  ConcurrentWriteError,
+  MemoryRepository,
+  type MemoryQuery,
+  type SubjectSummary,
+} from '../application/ports.js';
 
 /** Deterministic fake of the repository port for unit tests. Same contract as the Drizzle one. */
 export class InMemoryMemoryRepository extends MemoryRepository {
@@ -27,6 +32,29 @@ export class InMemoryMemoryRepository extends MemoryRepository {
 
   history(tenantId: TenantId, id: MemoryId): Promise<MemoryEvent[]> {
     return Promise.resolve([...this.stream(tenantId, id)]);
+  }
+
+  subjects(tenantId: TenantId): Promise<SubjectSummary[]> {
+    const bySubject = new Map<SubjectId, SubjectSummary>();
+    for (const events of this.streams.values()) {
+      const s = Memory.rehydrate(events).snapshot;
+      if (s.tenantId !== tenantId) continue;
+      const prev = bySubject.get(s.subjectId);
+      bySubject.set(s.subjectId, {
+        subjectId: s.subjectId,
+        activeMemories: (prev?.activeMemories ?? 0) + (s.status === 'active' ? 1 : 0),
+        totalMemories: (prev?.totalMemories ?? 0) + 1,
+        lastUpdatedAt:
+          prev !== undefined && prev.lastUpdatedAt > s.updatedAt ? prev.lastUpdatedAt : s.updatedAt,
+      });
+    }
+    return Promise.resolve(
+      [...bySubject.values()].sort(
+        (a, b) =>
+          b.lastUpdatedAt.getTime() - a.lastUpdatedAt.getTime() ||
+          a.subjectId.localeCompare(b.subjectId),
+      ),
+    );
   }
 
   save(...memories: Memory[]): Promise<void> {

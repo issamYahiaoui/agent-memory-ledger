@@ -21,6 +21,14 @@ export const memorySchema = z.object({
 });
 export type Memory = z.infer<typeof memorySchema>;
 
+export const subjectSchema = z.object({
+  subjectId: z.string(),
+  activeMemories: z.number().int(),
+  totalMemories: z.number().int(),
+  lastUpdatedAt: isoDate,
+});
+export type Subject = z.infer<typeof subjectSchema>;
+
 export const ledgerEventSchema = z.object({
   eventId: z.string(),
   type: z.string(),
@@ -153,6 +161,11 @@ export class LedgerClient {
     importance?: number;
   }): Promise<Memory> {
     return this.request('POST', '/memories', memorySchema, input);
+  }
+
+  /** Every subject the tenant holds memories about, most recently updated first. */
+  subjects(): Promise<Subject[]> {
+    return this.request('GET', '/subjects', z.array(subjectSchema));
   }
 
   listMemories(subjectId: string, options: { includeInactive?: boolean } = {}): Promise<Memory[]> {

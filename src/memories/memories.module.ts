@@ -8,23 +8,26 @@ import { HmacForgetConfirmation } from './adapters/hmac-forget.confirmation.js';
 import { RandomUuidGenerator, SystemClock } from './adapters/system-clock.js';
 import { MemoriesController } from './api/memories.controller.js';
 import { MemoryErrorFilter } from './api/memory-error.filter.js';
+import { SubjectsController } from './api/subjects.controller.js';
 import {
   AddMemory,
   GetMemory,
   GetMemoryHistory,
   ListMemories,
+  ListSubjects,
 } from './application/memory-use-cases.js';
 import { ForgetMemory } from './application/forget-memory.js';
 import { Clock, ForgetConfirmation, IdGenerator, MemoryRepository } from './application/ports.js';
 
 /** Bounded context `memories`: the aggregate, its ledger and the read projection. */
 @Module({
-  controllers: [MemoriesController],
+  controllers: [MemoriesController, SubjectsController],
   providers: [
     AddMemory,
     GetMemory,
     ListMemories,
     GetMemoryHistory,
+    ListSubjects,
     ForgetMemory,
     {
       provide: ForgetConfirmation,

@@ -8,6 +8,14 @@ export interface MemoryQuery {
   readonly statuses: readonly MemoryStatus[];
 }
 
+/** One subject a tenant holds memories about. */
+export interface SubjectSummary {
+  readonly subjectId: SubjectId;
+  readonly activeMemories: number;
+  readonly totalMemories: number;
+  readonly lastUpdatedAt: Date;
+}
+
 /**
  * Persistence for memory aggregates. Saving appends the aggregates' uncommitted events to the
  * ledger and refreshes the read projection in one transaction.
@@ -16,6 +24,8 @@ export abstract class MemoryRepository {
   abstract findById(tenantId: TenantId, id: MemoryId): Promise<Memory | null>;
   abstract list(query: MemoryQuery): Promise<MemorySnapshot[]>;
   abstract history(tenantId: TenantId, id: MemoryId): Promise<MemoryEvent[]>;
+  /** Every subject of the tenant, most recently updated first. */
+  abstract subjects(tenantId: TenantId): Promise<SubjectSummary[]>;
   /** Throws `ConcurrentWriteError` if another writer appended to one of these streams first. */
   abstract save(...memories: Memory[]): Promise<void>;
 }

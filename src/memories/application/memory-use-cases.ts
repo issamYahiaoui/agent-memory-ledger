@@ -14,7 +14,13 @@ import {
   SubjectId,
   TenantId,
 } from '../domain/value-objects.js';
-import { Clock, IdGenerator, MemoryNotFoundError, MemoryRepository } from './ports.js';
+import {
+  Clock,
+  IdGenerator,
+  MemoryNotFoundError,
+  MemoryRepository,
+  type SubjectSummary,
+} from './ports.js';
 
 export interface AddMemoryCommand {
   readonly tenantId: string;
@@ -96,6 +102,16 @@ export class GetMemoryHistory {
       throw new MemoryNotFoundError(memoryId);
     }
     return events;
+  }
+}
+
+/** The subjects a tenant holds memories about, for the inspector. */
+@Injectable()
+export class ListSubjects {
+  constructor(private readonly memories: MemoryRepository) {}
+
+  execute(tenantId: string): Promise<SubjectSummary[]> {
+    return this.memories.subjects(TenantId(tenantId));
   }
 }
 

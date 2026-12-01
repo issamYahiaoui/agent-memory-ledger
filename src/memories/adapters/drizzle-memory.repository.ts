@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, max, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { Database, type Tx } from '../../shared/database/database.js';
 import { ledgerEvents, memories } from '../../shared/database/schema.js';
-import { ConcurrentWriteError, MemoryRepository, type MemoryQuery } from '../application/ports.js';
+import {
+  ConcurrentWriteError,
+  MemoryRepository,
+  type MemoryQuery,
+  type SubjectSummary,
+} from '../application/ports.js';
 import { InvalidEventStreamError } from '../domain/errors.js';
 import { Memory, type MemorySnapshot } from '../domain/memory.js';
 import { MEMORY_EVENT_TYPES, type MemoryEvent } from '../domain/memory-events.js';
@@ -48,6 +53,29 @@ export class DrizzleMemoryRepository extends MemoryRepository {
       .where(and(eq(ledgerEvents.tenantId, tenantId), eq(ledgerEvents.memoryId, id)))
       .orderBy(asc(ledgerEvents.sequence));
     return rows.map(toEvent);
+  }
+
+  async subjects(tenantId: TenantId): Promise<SubjectSummary[]> {
+    const lastUpdatedAt = max(memories.updatedAt);
+    const rows = await this.database.db
+      .select({
+        subjectId: memories.subjectId,
+        activeMemories: sql<number>`count(*) FILTER (WHERE ${memories.status} = 'active')`.mapWith(
+          Number,
+        ),
+        totalMemories: count(),
+        lastUpdatedAt,
+      })
+      .from(memories)
+      .where(eq(memories.tenantId, tenantId))
+      .groupBy(memories.subjectId)
+      .orderBy(desc(lastUpdatedAt), asc(memories.subjectId));
+    return rows.map((r) => ({
+      subjectId: SubjectId(r.subjectId),
+      activeMemories: r.activeMemories,
+      totalMemories: r.totalMemories,
+      lastUpdatedAt: r.lastUpdatedAt ?? new Date(0),
+    }));
   }
 
   async save(...aggregates: Memory[]): Promise<void> {
