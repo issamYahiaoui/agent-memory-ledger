@@ -10,7 +10,7 @@ Read `STANDARDS.md` first; it applies to everything here.
 small repo already uses this exact stack. None documents a write-decision record with reasons
 or a per-result score breakdown. The angle is auditability, not another memory store.
 
-**Stack.** NestJS, Postgres with pgvector, Prisma, official `@nestjs/mcp`, Next.js.
+**Stack.** NestJS, Postgres with pgvector, Drizzle ORM, Zod, official `@nestjs/mcp`, Next.js.
 
 **Scope.**
 - Bounded contexts as Nest modules: `memories`, `extraction` (conversation turns into candidate facts through an LLM port), `policy` (add, update, merge, reject, mark contradiction), `retrieval` (similarity + recency decay + importance), `mcp` (`remember`, `recall`, `forget`), `auth` (API key per tenant).
@@ -31,7 +31,7 @@ or a per-result score breakdown. The angle is auditability, not another memory s
 - Eval produces a number and a per-question report.
 
 **Milestones**
-- [ ] M1 Domain model (aggregates, events), Prisma schema, memories module, CI, compose
+- [ ] M1 Domain model (aggregates, events), Drizzle schema, memories module, CI, compose
 - [ ] M2 Extraction and policy with the decision ledger; unit tests per branch
 - [ ] M3 Retrieval with score breakdown; tenant auth; end-to-end isolation test
 - [ ] M4 MCP server module and typed client
