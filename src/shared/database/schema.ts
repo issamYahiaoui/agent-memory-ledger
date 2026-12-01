@@ -70,3 +70,25 @@ export const ledgerEvents = pgTable(
     index('ledger_events_tenant_position_idx').on(t.tenantId, t.position),
   ],
 );
+
+/** The decision ledger: one append-only row per write-policy decision, rejections included. */
+export const policyDecisions = pgTable(
+  'policy_decisions',
+  {
+    position: bigserial('position', { mode: 'number' }).primaryKey(),
+    decisionId: uuid('decision_id').notNull(),
+    tenantId: text('tenant_id').notNull(),
+    subjectId: text('subject_id').notNull(),
+    kind: text('kind').notNull(),
+    reason: text('reason').notNull(),
+    targetMemoryId: uuid('target_memory_id'),
+    affectedMemoryIds: uuid('affected_memory_ids').array().notNull(),
+    /** The candidate, its source and every comparison the policy saw. */
+    inputs: jsonb('inputs').notNull(),
+    occurredAt: timestamptz('occurred_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('policy_decisions_decision_id_key').on(t.decisionId),
+    index('policy_decisions_tenant_subject_position_idx').on(t.tenantId, t.subjectId, t.position),
+  ],
+);

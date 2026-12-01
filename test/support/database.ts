@@ -13,12 +13,19 @@ export function testDatabaseUrl(): string {
 }
 
 export function connectDatabase(): Database {
-  return new Database(new ConfigService<Env, true>({ DATABASE_URL: testDatabaseUrl(), PORT: 0 }));
+  return new Database(
+    new ConfigService<Env, true>({
+      DATABASE_URL: testDatabaseUrl(),
+      PORT: 0,
+      LLM_BASE_URL: 'http://localhost',
+      POLICY_MIN_IMPORTANCE: 0.2,
+    }),
+  );
 }
 
 /** TRUNCATE skips the row-level append-only triggers, which is what a test reset needs. */
 export async function resetDatabase(database: Database): Promise<void> {
   await database.db.execute(
-    sql.raw('TRUNCATE TABLE ledger_events, memories RESTART IDENTITY CASCADE'),
+    sql.raw('TRUNCATE TABLE policy_decisions, ledger_events, memories RESTART IDENTITY CASCADE'),
   );
 }
