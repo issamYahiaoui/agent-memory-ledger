@@ -91,6 +91,14 @@ const { results } = await ledger.recall({ subjectId: 'user-1', query: 'tea' });
 console.log(results.map((r) => [r.memory.content, r.score, r.breakdown]));
 ```
 
+## Inspector
+
+`web/` is a Next.js inspector on port 3001 (`docker compose up` starts it): memories per subject
+with the last ledger event behind each, the decision ledger as a timeline with every comparison
+the policy made, and a recall playground with weight sliders and one stacked score bar per result.
+It reads through the typed client with a server-side API key (`LEDGER_API_URL`, `LEDGER_API_KEY`);
+the key never reaches the browser.
+
 ## How it works
 
 Each memory is an event-sourced aggregate. Every change is an immutable event in the
