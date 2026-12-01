@@ -9,15 +9,16 @@ A memory service for agents where every write records why it happened and every 
 
 ```sh
 docker compose up --build
-curl -s -X POST localhost:3000/memories -H 'content-type: application/json' -H 'x-tenant-id: acme' \
-  -d '{"subjectId":"user-1","content":"Prefers metric units","importance":0.8,"reason":"stated by the user"}'
-curl -s -X POST localhost:3000/conversations -H 'content-type: application/json' -H 'x-tenant-id: acme' \
+export AUTH="authorization: Bearer lk_local-development-key-for-compose-only-0000"
+curl -s -X POST localhost:3000/conversations -H 'content-type: application/json' -H "$AUTH" \
   -d '{"subjectId":"user-1","turns":[{"role":"user","content":"I like green tea in the morning."}]}'
-curl -s "localhost:3000/decisions?subjectId=user-1" -H 'x-tenant-id: acme'
+curl -s -X POST localhost:3000/recall -H 'content-type: application/json' -H "$AUTH" \
+  -d '{"subjectId":"user-1","query":"What does the user drink?"}'
 ```
 
 Compose starts Postgres with pgvector, applies the Drizzle migrations and starts the API on port
-3000.
+3000 with one local API key for the tenant `demo`. Issue real keys with
+`pnpm keys:create <tenant-id>`; only their SHA-256 is stored.
 
 ## API so far
 
@@ -29,10 +30,29 @@ Compose starts Postgres with pgvector, applies the Drizzle migrations and starts
 | `GET` | `/memories/:id/events` | The ledger entries of one memory, oldest first. |
 | `POST` | `/conversations` | Extract facts from conversation turns and run each through the write policy. Returns one decision per fact. |
 | `GET` | `/decisions?subjectId=…` | The decision ledger for one subject, oldest first: inputs, verdict, reason, memories touched. |
-| `GET` | `/health` | Database reachability. |
+| `POST` | `/recall` | The memories that best answer a query, each with its score and score breakdown. |
+| `GET` | `/health` | Database reachability. No key needed. |
 
-The tenant comes from the `x-tenant-id` header and is trusted as given. Per-tenant API keys
-arrive in M3; do not expose the service before then.
+Every other route needs `Authorization: Bearer <api key>`; the key decides the tenant, and a
+tenant never sees another tenant's memories, decisions or recall results
+([ADR 0006](docs/adr/0006-per-tenant-api-keys.md)).
+
+A recall result looks like this (abridged):
+
+```json
+{
+  "embedder": "hashing-256",
+  "results": [{
+    "memory": { "id": "…", "content": "Likes green tea in the morning", "importance": 0.5 },
+    "score": 0.73,
+    "breakdown": {
+      "similarity": { "value": 0.55, "weight": 0.6, "contribution": 0.33, "cosine": 0.55 },
+      "recency":    { "value": 1.0,  "weight": 0.2, "contribution": 0.2,  "ageDays": 0.01 },
+      "importance": { "value": 0.5,  "weight": 0.2, "contribution": 0.1 }
+    }
+  }]
+}
+```
 
 ## How it works
 
@@ -58,6 +78,12 @@ every comparison with its similarity and relation) and the reason, in the same t
 the memory events it caused; those events carry its `decisionId`. See
 [ADR 0005](docs/adr/0005-write-policy-and-decision-ledger.md).
 
+`POST /recall` scores each memory as similarity, recency (halving every 30 days) and importance,
+each times its weight, and returns every term. pgvector picks the nearest candidates, the domain
+re-ranks them. Memories are embedded lazily at recall time, by any OpenAI-compatible embedding
+model or, without a key, by a deterministic hashing embedder. See
+[ADR 0007](docs/adr/0007-recall-scoring-and-lazy-embeddings.md).
+
 Extraction uses an LLM when `LLM_API_KEY` and `LLM_MODEL` are set (any OpenAI-compatible
 endpoint, via `LLM_BASE_URL`); otherwise a deterministic heuristic keeps first-person user
 statements.
@@ -68,7 +94,9 @@ statements.
   share words, but not paraphrases or value changes with few shared words: "lives in Paris" then
   "lives in Lyon" are both kept, with no contradiction marked. An embedding comparator is planned.
 - Merged content is the two statements joined, not rewritten.
-- Not yet for production: tenants come from a trusted header until per-tenant API keys land (M3).
+- Without an embedding model, recall is lexical (the hashing embedder): "What does the user
+  drink?" does not find "Likes green tea". Set `EMBEDDING_MODEL` for semantic recall.
+- Search is an exact scan of one subject's memories; there is no ANN index yet.
 
 ## Development
 

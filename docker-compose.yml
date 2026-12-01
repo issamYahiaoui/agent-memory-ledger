@@ -33,6 +33,9 @@ services:
     environment:
       DATABASE_URL: postgresql://ledger:ledger@db:5432/ledger
       PORT: '3000'
+      # A fixed key for local use only, so `docker compose up` works without a manual step.
+      BOOTSTRAP_TENANT_ID: demo
+      BOOTSTRAP_API_KEY: lk_local-development-key-for-compose-only-0000
     ports:
       - '3000:3000'
     depends_on:

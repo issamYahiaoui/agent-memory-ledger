@@ -20,7 +20,8 @@
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.97",
