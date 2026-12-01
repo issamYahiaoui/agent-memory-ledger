@@ -44,10 +44,15 @@ it with a real one.
 make eval          # downloads the dataset (about 280 MB), writes eval/results/longmemeval.{json,md}
 ```
 
-The per-question report is `eval/results/longmemeval.md`. The number is in the table below once it
-has been measured; the paper's published retrieval numbers use different retrievers (BM25,
-Contriever, Stella, GTE), so compare like with like: the hashing embedder is a lexical baseline, not
-a semantic retriever.
+The measured number is the first row of the table below, from an Eval workflow run whose JSON is
+committed in [`eval/results/longmemeval.json`](eval/results/longmemeval.json); the per-question
+report, with the evidence sessions and the top sessions recalled for each question, is
+[`eval/results/longmemeval.md`](eval/results/longmemeval.md). Read it with its limits: only user
+turns are stored, so questions about what the assistant said (`single-session-assistant`) find no
+evidence, and recency is the write time, not the session date, so temporal questions get no help
+from it. The paper's published retrieval numbers use different retrievers (BM25, Contriever, Stella,
+GTE), so compare like with like: the hashing embedder is a lexical baseline, not a semantic
+retriever.
 
 ## By the numbers
 
@@ -58,7 +63,7 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 
 | Metric | Value | How it was measured |
 |---|---|---|
-| LongMemEval_S session recall_all@5 | not measured yet | `make eval` (downloads the dataset), or the Eval workflow |
+| LongMemEval_S session recall_all@5 / recall_any@5 | 46.7% / 58.3% | `make eval`: 60 questions (10 per type, no abstention), `hashing-256`, commit `4e34a80`, 2026-12-01 |
 | Recall latency at 10,000 memories (p50 / p95) | 25.4 ms / 30.0 ms, of which Ledger 15.4 ms / 20.0 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.10GHz × 4, Postgres 16.15, commit `0915a46`, 2026-12-01; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share |
 | Recall latency at 100,000 memories (p50 / p95) | 80.9 ms / 89.4 ms, of which Ledger 70.9 ms / 79.4 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.10GHz × 4, Postgres 16.15, commit `0915a46`, 2026-12-01; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share |
 | Share of each write decision | add 7.0%, update 0.4%, merge 67.6%, reject 3.0%, contradiction 22.0% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, lexical comparator |
