@@ -21,7 +21,8 @@
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
     "db:generate": "drizzle-kit generate",
-    "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js"
+    "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js",
+    "build:client": "pnpm --filter @agent-memory-ledger/client build"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.97",

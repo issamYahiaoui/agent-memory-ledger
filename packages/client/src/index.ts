@@ -1,0 +1,239 @@
+/**
+ * Typed client for the Ledger HTTP API. It runs anywhere `fetch` does (Node 22, browsers, edge
+ * runtimes) and validates every response with Zod, so a server change that breaks the contract
+ * fails loudly at the boundary instead of deep inside the caller.
+ */
+import { z } from 'zod';
+
+const isoDate = z.iso.datetime({ offset: true });
+
+export const memorySchema = z.object({
+  id: z.string(),
+  subjectId: z.string(),
+  content: z.string(),
+  importance: z.number(),
+  status: z.enum(['active', 'superseded', 'forgotten']),
+  supersededBy: z.string().nullable(),
+  contradicts: z.array(z.string()),
+  version: z.number().int(),
+  createdAt: isoDate,
+  updatedAt: isoDate,
+});
+export type Memory = z.infer<typeof memorySchema>;
+
+export const ledgerEventSchema = z.object({
+  eventId: z.string(),
+  type: z.string(),
+  memoryId: z.string(),
+  sequence: z.number().int(),
+  occurredAt: isoDate,
+  data: z.record(z.string(), z.unknown()),
+});
+export type LedgerEvent = z.infer<typeof ledgerEventSchema>;
+
+export const decisionKindSchema = z.enum(['add', 'update', 'merge', 'reject', 'contradiction']);
+export type DecisionKind = z.infer<typeof decisionKindSchema>;
+
+export const decisionSchema = z.object({
+  decisionId: z.string(),
+  subjectId: z.string(),
+  occurredAt: isoDate,
+  kind: decisionKindSchema,
+  reason: z.string(),
+  targetMemoryId: z.string().nullable(),
+  affectedMemoryIds: z.array(z.string()),
+  inputs: z.object({
+    candidate: z.object({ content: z.string(), importance: z.number() }),
+    source: z.object({ extractionId: z.string(), turnIndex: z.number().int().nullable() }),
+    comparisons: z.array(
+      z.object({
+        memoryId: z.string(),
+        content: z.string(),
+        similarity: z.number(),
+        relation: z.string(),
+      }),
+    ),
+  }),
+});
+export type Decision = z.infer<typeof decisionSchema>;
+
+export const ingestResultSchema = z.object({
+  extractionId: z.string(),
+  decisions: z.array(decisionSchema),
+});
+export type IngestResult = z.infer<typeof ingestResultSchema>;
+
+const factorSchema = z.object({
+  value: z.number(),
+  weight: z.number(),
+  contribution: z.number(),
+});
+
+export const recallResultSchema = z.object({
+  embedder: z.string(),
+  results: z.array(
+    z.object({
+      memory: memorySchema,
+      score: z.number(),
+      breakdown: z.object({
+        similarity: factorSchema.extend({ cosine: z.number() }),
+        recency: factorSchema.extend({ ageDays: z.number() }),
+        importance: factorSchema,
+      }),
+    }),
+  ),
+});
+export type RecallResult = z.infer<typeof recallResultSchema>;
+export type RecalledMemory = RecallResult['results'][number];
+
+export const forgetResultSchema = z.discriminatedUnion('status', [
+  z.object({
+    status: z.literal('confirmation_required'),
+    memory: memorySchema,
+    confirmationToken: z.string(),
+    expiresAt: isoDate,
+  }),
+  z.object({ status: z.literal('forgotten'), memory: memorySchema }),
+]);
+export type ForgetResult = z.infer<typeof forgetResultSchema>;
+
+const errorBodySchema = z
+  .object({
+    message: z.union([z.string(), z.array(z.string())]).optional(),
+    error: z.string().optional(),
+  })
+  .loose();
+
+export interface RecallWeights {
+  similarity: number;
+  recency: number;
+  importance: number;
+}
+
+export interface Turn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface LedgerClientOptions {
+  /** e.g. `http://localhost:3000` */
+  baseUrl: string;
+  /** A tenant API key (`lk_…`). */
+  apiKey: string;
+  /** Defaults to the global `fetch`. */
+  fetch?: typeof fetch;
+}
+
+/** A non-2xx answer from the API, with its status and the server's error code when it sent one. */
+export class LedgerApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | undefined,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'LedgerApiError';
+  }
+}
+
+export class LedgerClient {
+  private readonly baseUrl: string;
+  private readonly fetchFn: typeof fetch;
+
+  constructor(private readonly options: LedgerClientOptions) {
+    this.baseUrl = options.baseUrl.replace(/\/+$/, '');
+    this.fetchFn = options.fetch ?? globalThis.fetch.bind(globalThis);
+  }
+
+  /** Records a memory directly, with the reason for writing it (bypasses the write policy). */
+  addMemory(input: {
+    subjectId: string;
+    content: string;
+    reason: string;
+    importance?: number;
+  }): Promise<Memory> {
+    return this.request('POST', '/memories', memorySchema, input);
+  }
+
+  listMemories(subjectId: string, options: { includeInactive?: boolean } = {}): Promise<Memory[]> {
+    const query = new URLSearchParams({
+      subjectId,
+      includeInactive: String(options.includeInactive ?? false),
+    });
+    return this.request('GET', `/memories?${query.toString()}`, z.array(memorySchema));
+  }
+
+  getMemory(id: string): Promise<Memory> {
+    return this.request('GET', `/memories/${encodeURIComponent(id)}`, memorySchema);
+  }
+
+  /** The ledger entries of one memory, oldest first. */
+  memoryEvents(id: string): Promise<LedgerEvent[]> {
+    return this.request(
+      'GET',
+      `/memories/${encodeURIComponent(id)}/events`,
+      z.array(ledgerEventSchema),
+    );
+  }
+
+  /** Extracts facts from the turns; each goes through the write policy. */
+  ingestConversation(subjectId: string, turns: Turn[]): Promise<IngestResult> {
+    return this.request('POST', '/conversations', ingestResultSchema, { subjectId, turns });
+  }
+
+  /** The decision ledger of one subject, oldest first. */
+  decisions(subjectId: string): Promise<Decision[]> {
+    const query = new URLSearchParams({ subjectId });
+    return this.request('GET', `/decisions?${query.toString()}`, z.array(decisionSchema));
+  }
+
+  recall(input: {
+    subjectId: string;
+    query: string;
+    limit?: number;
+    weights?: RecallWeights;
+  }): Promise<RecallResult> {
+    return this.request('POST', '/recall', recallResultSchema, input);
+  }
+
+  /** Without a token: a preview and a token. With the token from the preview: forgets. */
+  forget(id: string, reason: string, confirmationToken?: string): Promise<ForgetResult> {
+    return this.request('POST', `/memories/${encodeURIComponent(id)}/forget`, forgetResultSchema, {
+      reason,
+      ...(confirmationToken === undefined ? {} : { confirmationToken }),
+    });
+  }
+
+  health(): Promise<{ status: 'ok' }> {
+    return this.request('GET', '/health', z.object({ status: z.literal('ok') }));
+  }
+
+  private async request<T>(
+    method: 'GET' | 'POST',
+    path: string,
+    schema: z.ZodType<T>,
+    body?: unknown,
+  ): Promise<T> {
+    const response = await this.fetchFn(`${this.baseUrl}${path}`, {
+      method,
+      headers: {
+        authorization: `Bearer ${this.options.apiKey}`,
+        accept: 'application/json',
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const payload: unknown = await response.json().catch(() => undefined);
+    if (!response.ok) {
+      const parsed = errorBodySchema.safeParse(payload);
+      const message = parsed.success ? parsed.data.message : undefined;
+      throw new LedgerApiError(
+        response.status,
+        parsed.success ? parsed.data.error : undefined,
+        (Array.isArray(message) ? message.join('; ') : message) ??
+          `${method} ${path} failed with ${response.status}`,
+      );
+    }
+    return schema.parse(payload);
+  }
+}
