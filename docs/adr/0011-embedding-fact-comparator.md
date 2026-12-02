@@ -17,7 +17,7 @@ synthetic bench workload it merged 67.6% of writes.
   otherwise). Below `related` they are unrelated; at or above `duplicate` they are a duplicate.
 - Embeddings place a negation or a changed value close to the original, so two checks on the
   statement's structure (`src/policy/domain/statement.ts`, pure) run once two facts are related:
-  opposite polarity, and a *value change*: the same sentence except for one run of at most two
+  opposite polarity, and a _value change_: the same sentence except for one run of at most two
   words in the same place, with content words on both sides of the change. Either one is a
   contradiction. Containment of the stored terms is a refinement; anything else a complement.
 - Selected by `POLICY_COMPARATOR=lexical|embedding`; `lexical` stays the default so existing
