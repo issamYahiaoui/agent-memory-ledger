@@ -1,4 +1,4 @@
-# [1.1.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v1.0.0...v1.1.0) (2026-12-02)
+# [0.2.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 ### Features
 
@@ -8,7 +8,7 @@
 * **policy:** add an embedding fact comparator, selected with POLICY_COMPARATOR ([06a4029](https://github.com/issamYahiaoui/agent-memory-ledger/commit/06a40291d33665ddc25fd7a5ee041ddefc9254d7))
 * **stats:** add make stats-render to publish result files without re-timing ([5b1df20](https://github.com/issamYahiaoui/agent-memory-ledger/commit/5b1df206c4376292ea3f5c9487ed9550d55d0aae))
 
-# 1.0.0 (2026-12-01)
+# 0.1.0 (2026-12-01)
 
 ### Bug Fixes
 
