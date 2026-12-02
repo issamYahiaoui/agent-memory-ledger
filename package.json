@@ -1,6 +1,6 @@
 {
   "name": "agent-memory-ledger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A memory service for agents where every write records why it happened and every recall shows its score.",
   "license": "MIT",

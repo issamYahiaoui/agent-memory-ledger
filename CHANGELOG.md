@@ -1,3 +1,13 @@
+# [1.1.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v1.0.0...v1.1.0) (2026-12-02)
+
+### Features
+
+* **bench:** measure recall latency at 10k and 100k memories and the share of each write decision ([aa01074](https://github.com/issamYahiaoui/agent-memory-ledger/commit/aa010744e5cb1ae2cac4becf3c92add951596242))
+* **bench:** report write decision shares and latency for both comparators ([27a9b70](https://github.com/issamYahiaoui/agent-memory-ledger/commit/27a9b705a95d52f6ae0fe41363a713ba003343e6))
+* **demo:** record the README demo and a captioned walkthrough with Playwright, regenerated on each release ([ff45da4](https://github.com/issamYahiaoui/agent-memory-ledger/commit/ff45da4369d80fe657d7ab99a17563cdb2a65d3e))
+* **policy:** add an embedding fact comparator, selected with POLICY_COMPARATOR ([06a4029](https://github.com/issamYahiaoui/agent-memory-ledger/commit/06a40291d33665ddc25fd7a5ee041ddefc9254d7))
+* **stats:** add make stats-render to publish result files without re-timing ([5b1df20](https://github.com/issamYahiaoui/agent-memory-ledger/commit/5b1df206c4376292ea3f5c9487ed9550d55d0aae))
+
 # 1.0.0 (2026-12-01)
 
 ### Bug Fixes
