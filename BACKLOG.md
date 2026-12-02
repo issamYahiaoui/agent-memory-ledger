@@ -8,7 +8,7 @@ New ideas go at the bottom.
       README table. _Why:_ the headline metric is still "not measured yet". _Done when:_ the README
       shows session recall_all@5 and recall_any@5 with the commit and date, `make stats-check`
       passes, and the per-question report is linked.
-- [ ] **Embedding-based fact comparator.** A `FactComparator` adapter on the configured embedder
+- [x] **Embedding-based fact comparator.** A `FactComparator` adapter on the configured embedder
       (hashing fake in CI), selectable by config. _Why:_ the lexical comparator merges 67.6% of the
       synthetic workload and misses paraphrases and value changes. _Done when:_ unit tests show
       "lives in Paris" then "lives in Lyon" marked as a contradiction and a paraphrase rejected as a

@@ -194,7 +194,9 @@ completions are not recorded by default ([ADR 0009](docs/adr/0009-observability-
 
 - **Auditability over cleverness.** Writes go through a deterministic policy whose every input is
   stored; an LLM only proposes candidate facts. The cost: the default comparator is lexical, so
-  paraphrases are not recognised as duplicates.
+  paraphrases are not recognised as duplicates. `POLICY_COMPARATOR=embedding` compares by
+  embedding instead and flags negations and changed values as contradictions; both comparators'
+  decision shares are in the table above ([ADR 0011](docs/adr/0011-embedding-fact-comparator.md)).
 - **Event sourcing for memories, an append-only table for decisions.** History is never lost, and
   a forget erases content while keeping the fact that something was forgotten, and why.
 - **Pure scoring, exact search.** The score formula is a pure function with a breakdown; search
@@ -220,9 +222,10 @@ other projects are from their public READMEs at the time of writing and may be o
 
 ## When not to use this
 
-- You need semantic deduplication: the default comparator is lexical. "Lives in Paris" then
-  "lives in Lyon" are both kept, with no contradiction marked; on the synthetic bench workload it
-  merges far more often than it should (see the decision shares above).
+- You need semantic deduplication out of the box: the default comparator is lexical, and merges
+  "lives in Paris" with "lives in Lyon". The embedding comparator marks that as a contradiction,
+  but its thresholds are calibrated on the hashing embedder and need tuning for a real model, and
+  it also flags a second value of a multi-valued fact ("likes jazz", then "likes rock").
 - You need semantic recall without configuring an embedding model: the hashing embedder is
   lexical, so "What does the user drink?" does not find "Likes green tea".
 - You have hundreds of thousands of memories per subject and need low-millisecond recall: search is
