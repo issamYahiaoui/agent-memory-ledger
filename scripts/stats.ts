@@ -183,7 +183,13 @@ interface Bench {
     warmup: number;
     embedDelayMs: number;
   }[];
-  writes: { decisions: number; shares: Record<string, number>; p50Ms: number; p95Ms: number };
+  writes: {
+    comparator: string;
+    decisions: number;
+    shares: Record<string, number>;
+    p50Ms: number;
+    p95Ms: number;
+  }[];
 }
 interface Eval {
   meta: { commit: string; date: string; dataset: string; perType: number };
@@ -225,18 +231,22 @@ function render(stats: Stats): string {
         `${where}; fake embedder with a fixed ${r.embedDelayMs} ms delay, subtracted for Ledger's share`,
       ]);
     }
-    rows.push([
-      'Share of each write decision',
-      Object.entries(bench.writes.shares)
-        .map(([k, v]) => `${k} ${pct(v)}`)
-        .join(', '),
-      `\`make bench\`: ${bench.writes.decisions} decisions on the synthetic workload in \`src/bench/workload.ts\`, lexical comparator`,
-    ]);
-    rows.push([
-      'Write latency per conversation turn (p50 / p95)',
-      `${ms(bench.writes.p50Ms)} / ${ms(bench.writes.p95Ms)}`,
-      `\`make bench\`: the ${bench.writes.decisions} writes above, ${bench.meta.machine}; extraction, policy and ledger commit`,
-    ]);
+    for (const w of bench.writes) {
+      rows.push([
+        `Share of each write decision, ${w.comparator} comparator`,
+        Object.entries(w.shares)
+          .map(([k, v]) => `${k} ${pct(v)}`)
+          .join(', '),
+        `\`make bench\`: ${w.decisions} decisions on the synthetic workload in \`src/bench/workload.ts\`${w.comparator === 'embedding' ? ', hashing embedder' : ''}`,
+      ]);
+    }
+    for (const w of bench.writes) {
+      rows.push([
+        `Write latency per conversation turn, ${w.comparator} comparator (p50 / p95)`,
+        `${ms(w.p50Ms)} / ${ms(w.p95Ms)}`,
+        `\`make bench\`: the ${w.decisions} writes above, ${bench.meta.machine}; extraction, policy and ledger commit`,
+      ]);
+    }
   }
   rows.push([
     'Lines of code (source / tests)',

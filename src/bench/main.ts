@@ -1,4 +1,5 @@
-// `make bench`: recall latency at 10k and 100k memories and the share of each write decision.
+// `make bench`: recall latency at 10k and 100k memories and the share of each write decision
+// for each comparator.
 // Needs DATABASE_URL (a migrated Postgres with pgvector). Writes bench/results.json.
 import 'reflect-metadata';
 import { execSync } from 'node:child_process';
@@ -11,7 +12,17 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AppModule } from '../app.module.js';
 import { IngestConversation } from '../extraction/application/ingest-conversation.js';
-import { Clock } from '../memories/application/ports.js';
+import { FactExtractor } from '../extraction/application/ports.js';
+import { Clock, IdGenerator, MemoryRepository } from '../memories/application/ports.js';
+import { EmbeddingFactComparator } from '../policy/adapters/embedding-fact.comparator.js';
+import { LexicalFactComparator } from '../policy/adapters/lexical-fact.comparator.js';
+import { ApplyPolicy } from '../policy/application/apply-policy.js';
+import {
+  DecisionLedger,
+  FactComparator,
+  POLICY_SETTINGS,
+  type PolicySettings,
+} from '../policy/application/ports.js';
 import { HashingEmbedder } from '../retrieval/adapters/hashing.embedder.js';
 import {
   RECALL_SETTINGS,
@@ -79,6 +90,28 @@ async function seed(subjectId: string, size: number): Promise<void> {
   await database.db.execute(sql`ANALYZE memories`);
 }
 
+/** Each comparator the write policy can be configured with, on the bench's embedder. */
+function comparators(): [string, FactComparator][] {
+  return [
+    ['lexical', new LexicalFactComparator()],
+    ['embedding', new EmbeddingFactComparator(hashing)],
+  ];
+}
+
+/** The app's ingestion pipeline with the given comparator in the write policy. */
+function ingestWith(comparator: FactComparator): IngestConversation {
+  const ids = app.get(IdGenerator);
+  const policy = new ApplyPolicy(
+    app.get(MemoryRepository),
+    comparator,
+    app.get(DecisionLedger),
+    app.get(Clock),
+    ids,
+    app.get<PolicySettings>(POLICY_SETTINGS),
+  );
+  return new IngestConversation(app.get(FactExtractor), policy, ids);
+}
+
 try {
   const delayed = new DelayedEmbedder(hashing, env.BENCH_EMBED_DELAY_MS);
   const recall = new Recall(
@@ -121,29 +154,44 @@ try {
     );
   }
 
-  const ingest = app.get(IngestConversation);
-  const counts: Record<string, number> = {
-    add: 0,
-    update: 0,
-    merge: 0,
-    reject: 0,
-    contradiction: 0,
-  };
-  const turns = writeWorkload(env.BENCH_WRITES, 7);
-  const writeTiming = await measure(
-    async (i) => {
-      const content = turns[i % turns.length] ?? 'I like tea.';
-      const { decisions } = await ingest.execute({
-        tenantId,
-        subjectId: 'bench-writes',
-        turns: [{ role: 'user', content }],
-      });
-      for (const d of decisions) counts[d.kind] = (counts[d.kind] ?? 0) + 1;
-    },
-    env.BENCH_WRITES,
-    0,
-  );
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const writeResults = [];
+  for (const [name, comparator] of comparators()) {
+    const ingest = ingestWith(comparator);
+    const counts: Record<string, number> = {
+      add: 0,
+      update: 0,
+      merge: 0,
+      reject: 0,
+      contradiction: 0,
+    };
+    const turns = writeWorkload(env.BENCH_WRITES, 7);
+    const writeTiming = await measure(
+      async (i) => {
+        const content = turns[i % turns.length] ?? 'I like tea.';
+        const { decisions } = await ingest.execute({
+          tenantId,
+          subjectId: `bench-writes-${name}`,
+          turns: [{ role: 'user', content }],
+        });
+        for (const d of decisions) counts[d.kind] = (counts[d.kind] ?? 0) + 1;
+      },
+      env.BENCH_WRITES,
+      0,
+    );
+    const total = Object.values(counts).reduce((a, b) => a + b, 0);
+    writeResults.push({
+      comparator: name,
+      workload: `${env.BENCH_WRITES} single-turn conversations from src/bench/workload.ts (seed 7), heuristic extractor, ${name} comparator${name === 'embedding' ? ` on ${hashing.model}` : ''}`,
+      decisions: total,
+      shares: Object.fromEntries(
+        Object.entries(counts).map(([k, n]) => [k, total === 0 ? 0 : n / total]),
+      ),
+      counts,
+      p50Ms: writeTiming.p50Ms,
+      p95Ms: writeTiming.p95Ms,
+      runs: writeTiming.runs,
+    });
+  }
 
   const pgVersion = await database.db.execute<{ server_version: string }>(sql`SHOW server_version`);
   const commit = (() => {
@@ -163,17 +211,7 @@ try {
       embedder: `${hashing.model} + fixed ${env.BENCH_EMBED_DELAY_MS} ms delay`,
     },
     recall: recallResults,
-    writes: {
-      workload: `${env.BENCH_WRITES} single-turn conversations from src/bench/workload.ts (seed 7), heuristic extractor, lexical comparator`,
-      decisions: total,
-      shares: Object.fromEntries(
-        Object.entries(counts).map(([k, n]) => [k, total === 0 ? 0 : n / total]),
-      ),
-      counts,
-      p50Ms: writeTiming.p50Ms,
-      p95Ms: writeTiming.p95Ms,
-      runs: writeTiming.runs,
-    },
+    writes: writeResults,
   };
   await mkdir(env.BENCH_OUT.split('/').slice(0, -1).join('/') || '.', { recursive: true });
   await writeFile(env.BENCH_OUT, `${JSON.stringify(results, null, 2)}\n`);
