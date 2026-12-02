@@ -1,0 +1,2924 @@
+{
+  "meta": {
+    "dataset": "longmemeval_s_cleaned.json",
+    "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "perType": 10,
+    "commit": "4e34a80",
+    "date": "2026-12-01T14:02:24.676Z",
+    "machine": "AMD EPYC 7763 64-Core Processor × 2, Node v22.23.5"
+  },
+  "summary": {
+    "questions": 60,
+    "memories": 14549,
+    "embedder": "hashing-256",
+    "session": {
+      "recallAny@5": 0.5833333333333334,
+      "recallAll@5": 0.4666666666666667,
+      "ndcgAny@5": 0.4558572652170939,
+      "recallAny@10": 0.7166666666666667,
+      "recallAll@10": 0.5833333333333334,
+      "ndcgAny@10": 0.4900044760991528
+    },
+    "turn": {
+      "recallAny@5": 0.5833333333333334,
+      "recallAll@5": 0.4166666666666667,
+      "ndcgAny@5": 0.44940971842985156,
+      "recallAny@10": 0.6833333333333333,
+      "recallAll@10": 0.5,
+      "ndcgAny@10": 0.4808135699122365
+    },
+    "byType": {
+      "knowledge-update": {
+        "questions": 10,
+        "recallAll5": 0.8,
+        "recallAny5": 1
+      },
+      "multi-session": {
+        "questions": 10,
+        "recallAll5": 0.8,
+        "recallAny5": 0.9
+      },
+      "single-session-assistant": {
+        "questions": 10,
+        "recallAll5": 0,
+        "recallAny5": 0
+      },
+      "single-session-preference": {
+        "questions": 10,
+        "recallAll5": 0.1,
+        "recallAny5": 0.1
+      },
+      "single-session-user": {
+        "questions": 10,
+        "recallAll5": 0.8,
+        "recallAny5": 0.8
+      },
+      "temporal-reasoning": {
+        "questions": 10,
+        "recallAll5": 0.3,
+        "recallAny5": 0.7
+      }
+    },
+    "recallMs": {
+      "p50": 137.5330439999998,
+      "p95": 176.36132599999837
+    }
+  },
+  "questions": [
+    {
+      "questionId": "01493427",
+      "questionType": "knowledge-update",
+      "question": "How many new postcards have I added to my collection since I started collecting again?",
+      "memories": 242,
+      "evidenceSessions": [
+        "answer_a7b44747_1",
+        "answer_a7b44747_2"
+      ],
+      "topSessions": [
+        "answer_a7b44747_2",
+        "answer_a7b44747_1",
+        "noans_a7b44747_2",
+        "ultrachat_155963",
+        "726d54e9_1",
+        "noans_a7b44747_1",
+        "d8e33f5c_1",
+        "ultrachat_327904",
+        "55e6ff53",
+        "ca896bdc_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 241.6848960000002,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "031748ae",
+      "questionType": "knowledge-update",
+      "question": "How many engineers do I lead when I just started my new role as Senior Software Engineer? How many engineers do I lead now?",
+      "memories": 246,
+      "evidenceSessions": [
+        "answer_8748f791_1",
+        "answer_8748f791_2"
+      ],
+      "topSessions": [
+        "answer_8748f791_1",
+        "noans_8748f791_1",
+        "answer_8748f791_2",
+        "6a747f2e",
+        "70764af1_4",
+        "sharegpt_BvuMJIh_0",
+        "d0488050",
+        "sharegpt_Ukl9zsG_0",
+        "90403fb9_2",
+        "b383b475_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "recallMs": 159.94752000000062,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "06db6396",
+      "questionType": "knowledge-update",
+      "question": "How many projects have I completed since starting painting classes?",
+      "memories": 240,
+      "evidenceSessions": [
+        "answer_da72b1b4_1",
+        "answer_da72b1b4_2"
+      ],
+      "topSessions": [
+        "answer_da72b1b4_1",
+        "noans_da72b1b4_1",
+        "answer_da72b1b4_2",
+        "84d7650f_2",
+        "57144028_1",
+        "sharegpt_SwdaeDm_15",
+        "6ebdc1fe_2",
+        "8235b87d",
+        "824634d9_2",
+        "9bb51452_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "recallMs": 145.64590800000042,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "07741c44",
+      "questionType": "knowledge-update",
+      "question": "Where do I initially keep my old sneakers?",
+      "memories": 254,
+      "evidenceSessions": [
+        "answer_7e9ad7b4_1",
+        "answer_7e9ad7b4_2"
+      ],
+      "topSessions": [
+        "noans_7e9ad7b4_1",
+        "noans_7e9ad7b4_2",
+        "answer_7e9ad7b4_1",
+        "d1d6b55b_1",
+        "sharegpt_CEWG2XW_0",
+        "sharegpt_UGg8d44_4",
+        "answer_7e9ad7b4_2",
+        "ultrachat_55395",
+        "82e27408_2",
+        "8dd540f8_3"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4549363496112937
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        }
+      },
+      "recallMs": 154.46737500000017,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "07741c45",
+      "questionType": "knowledge-update",
+      "question": "Where do I currently keep my old sneakers?",
+      "memories": 261,
+      "evidenceSessions": [
+        "answer_7e9ad7b4_1",
+        "answer_7e9ad7b4_2"
+      ],
+      "topSessions": [
+        "noans_7e9ad7b4_1",
+        "noans_7e9ad7b4_2",
+        "answer_7e9ad7b4_1",
+        "d0fc2426",
+        "answer_7e9ad7b4_2",
+        "af4a2fd1",
+        "9918640f",
+        "4c2bd0fe_1",
+        "ultrachat_536407",
+        "ultrachat_309003"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4434264036172708
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4434264036172708
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.25
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4434264036172708
+        }
+      },
+      "recallMs": 152.76008900000033,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "08e075c7",
+      "questionType": "knowledge-update",
+      "question": "How long have I been using my Fitbit Charge 3?",
+      "memories": 241,
+      "evidenceSessions": [
+        "answer_cdbe2250_1",
+        "answer_cdbe2250_2"
+      ],
+      "topSessions": [
+        "answer_cdbe2250_2",
+        "answer_cdbe2250_1",
+        "sharegpt_JN62GY0_0",
+        "25b3e36c_1",
+        "77827bdf",
+        "b76006cb_2",
+        "noans_cdbe2250_1",
+        "ultrachat_556776",
+        "a2fa5ba3",
+        "e90b3e35"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 139.19842599999993,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0977f2af",
+      "questionType": "knowledge-update",
+      "question": "What new kitchen gadget did I invest in before getting the Air Fryer?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_3bf5b73b_1",
+        "answer_3bf5b73b_2"
+      ],
+      "topSessions": [
+        "f115a3db_1",
+        "ultrachat_68487",
+        "sharegpt_n3MgsgL_0",
+        "answer_3bf5b73b_2",
+        "809cbce9_3",
+        "sharegpt_bmEgv3O_17",
+        "b24eddd9_1",
+        "bdf45964_3",
+        "2d8a12f3",
+        "6e4930a9_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.25
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.25
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.25
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.25
+        }
+      },
+      "recallMs": 153.63273500000014,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0ddfec37",
+      "questionType": "knowledge-update",
+      "question": "How many autographed baseballs have I added to my collection in the first three months of collection?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_a22b654d_1",
+        "answer_a22b654d_2"
+      ],
+      "topSessions": [
+        "answer_a22b654d_1",
+        "answer_a22b654d_2",
+        "noans_a22b654d_2",
+        "sharegpt_UyBTuTv_0",
+        "2878574e",
+        "noans_a22b654d_1",
+        "8fa624b2_9",
+        "a8a0db2b_1",
+        "sharegpt_h0fDljQ_12",
+        "sharegpt_ckrlzN2_35"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 134.8067229999997,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0e4e4c46",
+      "questionType": "knowledge-update",
+      "question": "What is my current highest score in Ticket to Ride?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_f2f998c7_1",
+        "answer_f2f998c7_2"
+      ],
+      "topSessions": [
+        "answer_f2f998c7_2",
+        "noans_f2f998c7_1",
+        "answer_f2f998c7_1",
+        "17822471",
+        "debc34d7_1",
+        "noans_f2f998c7_2",
+        "a0cc90de",
+        "sharegpt_XYnZHIX_10",
+        "sharegpt_K8mXaIT_0",
+        "ultrachat_467820"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "recallMs": 140.8748289999985,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0f05491a",
+      "questionType": "knowledge-update",
+      "question": "How many stars do I need to reach the gold level on my Starbucks Rewards app?",
+      "memories": 242,
+      "evidenceSessions": [
+        "answer_d6d2eba8_1",
+        "answer_d6d2eba8_2"
+      ],
+      "topSessions": [
+        "noans_d6d2eba8_1",
+        "noans_d6d2eba8_2",
+        "answer_d6d2eba8_1",
+        "answer_d6d2eba8_2",
+        "1b205d70_2",
+        "ultrachat_224967",
+        "sharegpt_cfz0d02_36",
+        "27aba903_2",
+        "ultrachat_300046",
+        "9f4bec78"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4434264036172708
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4434264036172708
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.25
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.4434264036172708
+        }
+      },
+      "recallMs": 134.5943869999992,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "00ca467f",
+      "questionType": "multi-session",
+      "question": "How many doctor's appointments did I go to in March?",
+      "memories": 243,
+      "evidenceSessions": [
+        "answer_39900a0a_3",
+        "answer_39900a0a_2",
+        "answer_39900a0a_1"
+      ],
+      "topSessions": [
+        "noans_39900a0a_3",
+        "ultrachat_110992",
+        "36828c66_1",
+        "ultrachat_209458",
+        "ultrachat_46060",
+        "ultrachat_388802",
+        "ultrachat_330715",
+        "10857212_2",
+        "ultrachat_378773",
+        "ultrachat_492025"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 143.92132500000116,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0100672e",
+      "questionType": "multi-session",
+      "question": "How much did I spend on each coffee mug for my coworkers?",
+      "memories": 241,
+      "evidenceSessions": [
+        "answer_35c9798c_2",
+        "answer_35c9798c_1"
+      ],
+      "topSessions": [
+        "answer_35c9798c_1",
+        "answer_35c9798c_2",
+        "sharegpt_BvuMJIh_81",
+        "b167a4a8",
+        "noans_35c9798c_1",
+        "ultrachat_221233",
+        "e2c16483_4",
+        "ultrachat_372868",
+        "0f53a05e_4",
+        "a4b223a7_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 134.2127079999991,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "078150f1",
+      "questionType": "multi-session",
+      "question": "How much more money did I raise than my initial goal in the charity cycling event?",
+      "memories": 274,
+      "evidenceSessions": [
+        "answer_254d8b09_1",
+        "answer_254d8b09_2"
+      ],
+      "topSessions": [
+        "answer_254d8b09_1",
+        "answer_254d8b09_2",
+        "noans_254d8b09_2",
+        "aba63dc6_1",
+        "ultrachat_276164",
+        "2655efcc_1",
+        "4374f9a6_4",
+        "61b27d67_3",
+        "e4c97ea0_1",
+        "e153da76"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 187.96590899999865,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "099778bb",
+      "questionType": "multi-session",
+      "question": "What percentage of leadership positions do women hold in the my company?",
+      "memories": 231,
+      "evidenceSessions": [
+        "answer_80d6d664_2",
+        "answer_80d6d664_1"
+      ],
+      "topSessions": [
+        "noans_80d6d664_1",
+        "answer_80d6d664_1",
+        "answer_80d6d664_2",
+        "noans_80d6d664_2",
+        "sharegpt_s1I3UkG_0",
+        "33877350_2",
+        "ultrachat_39471",
+        "0a042aef_2",
+        "47103d08",
+        "ultrachat_207009"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.5654648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.5654648767857288
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.5654648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.5654648767857288
+        }
+      },
+      "recallMs": 176.36132599999837,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "09ba9854",
+      "questionType": "multi-session",
+      "question": "How much will I save by taking the train from the airport to my hotel instead of a taxi?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_96c743d0_2",
+        "answer_96c743d0_1"
+      ],
+      "topSessions": [
+        "answer_96c743d0_2",
+        "answer_96c743d0_1",
+        "noans_96c743d0_2",
+        "noans_96c743d0_1",
+        "8682e696_2",
+        "32e6c308",
+        "864a563d_3",
+        "ultrachat_362951",
+        "4079270e_2",
+        "sharegpt_BK0BcTz_0"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 140.9365940000007,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0a995998",
+      "questionType": "multi-session",
+      "question": "How many items of clothing do I need to pick up or return from a store?",
+      "memories": 242,
+      "evidenceSessions": [
+        "answer_afa9873b_2",
+        "answer_afa9873b_3",
+        "answer_afa9873b_1"
+      ],
+      "topSessions": [
+        "answer_afa9873b_1",
+        "answer_afa9873b_3",
+        "noans_afa9873b_2",
+        "ultrachat_428050",
+        "sharegpt_U3S02iq_0",
+        "fa46a10e",
+        "ultrachat_327634",
+        "e6790684_1",
+        "afbd7193_2",
+        "f10be626"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.7601875334318685
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.7601875334318685
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.7601875334318685
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.7601875334318685
+        }
+      },
+      "recallMs": 159.74300100000073,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0ea62687",
+      "questionType": "multi-session",
+      "question": "How much more miles per gallon was my car getting a few months ago compared to now?",
+      "memories": 227,
+      "evidenceSessions": [
+        "answer_dc5e537d_1",
+        "answer_dc5e537d_2"
+      ],
+      "topSessions": [
+        "answer_dc5e537d_1",
+        "noans_dc5e537d_2",
+        "answer_dc5e537d_2",
+        "92ee65e1",
+        "988c6b0e",
+        "26eedae1_1",
+        "5dce60dd",
+        "0835368c",
+        "c5e9cbd8_1",
+        "d1ea55c0_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "recallMs": 124.22332300000016,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "10d9b85a",
+      "questionType": "multi-session",
+      "question": "How many days did I spend attending workshops, lectures, and conferences in April?",
+      "memories": 232,
+      "evidenceSessions": [
+        "answer_e0585cb5_2",
+        "answer_e0585cb5_1"
+      ],
+      "topSessions": [
+        "answer_e0585cb5_2",
+        "answer_e0585cb5_1",
+        "868d75a8",
+        "ebe3b6bf_1",
+        "d576152e_1",
+        "ultrachat_216328",
+        "c51583cd_3",
+        "sharegpt_Sionhxj_115",
+        "8dd2fca2",
+        "sharegpt_Qldkua9_0"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 128.237129000001,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1192316e",
+      "questionType": "multi-session",
+      "question": "What is the total time it takes I to get ready and commute to work?",
+      "memories": 233,
+      "evidenceSessions": [
+        "answer_e184e4c3_2",
+        "answer_e184e4c3_1"
+      ],
+      "topSessions": [
+        "answer_e184e4c3_2",
+        "sharegpt_5HGh4Yy_0",
+        "answer_e184e4c3_1",
+        "ultrachat_243091",
+        "6cd7234e_2",
+        "af631aa3_1",
+        "574df152_3",
+        "7708ddaf_1",
+        "55f7cc4f_3",
+        "0e045404_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.8154648767857288
+        }
+      },
+      "recallMs": 131.98530299999948,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "129d1232",
+      "questionType": "multi-session",
+      "question": "How much money did I raise in total through all the charity events I participated in?",
+      "memories": 225,
+      "evidenceSessions": [
+        "answer_1de862d6_1",
+        "answer_1de862d6_3",
+        "answer_1de862d6_2"
+      ],
+      "topSessions": [
+        "answer_1de862d6_3",
+        "answer_1de862d6_1",
+        "answer_1de862d6_2",
+        "noans_1de862d6_2",
+        "0338349d_1",
+        "ultrachat_504395",
+        "478c480d",
+        "bf3aebdb_1",
+        "5e4bb245_2",
+        "d02bcc9e_3"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 129.37324699999954,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0e5e2d1a",
+      "questionType": "single-session-assistant",
+      "question": "I wanted to follow up on our previous conversation about binaural beats for anxiety and depression. Can you remind me how many subjects were in the study published in the journal Music and Medicine that found significant reductions in symptoms of depression, anxiety, and stress?",
+      "memories": 223,
+      "evidenceSessions": [
+        "answer_ultrachat_113156"
+      ],
+      "topSessions": [
+        "noans_ultrachat_113156",
+        "sharegpt_rBcRfby_0",
+        "sharegpt_btv4SkQ_0",
+        "147ab7e9_7",
+        "7a3e3e31_1",
+        "sharegpt_CExb4dC_0",
+        "f84b4266",
+        "sharegpt_wacF1IO_0",
+        "b869d7ed_4",
+        "ultrachat_201585"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 125.6336940000001,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1568498a",
+      "questionType": "single-session-assistant",
+      "question": "I'm looking back at our previous chess game and I was wondering, what was the move you made after 27. Kg2 Bd5+?",
+      "memories": 237,
+      "evidenceSessions": [
+        "answer_sharegpt_d6JJiqH_76"
+      ],
+      "topSessions": [
+        "f964cea3_1",
+        "71e0db57",
+        "28eb86ab",
+        "38de4c2a_1",
+        "1446e268_1",
+        "1fef8ffe_1",
+        "70fed904",
+        "4022d960_2",
+        "ultrachat_325026",
+        "f8e8d445_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 128.40206399999988,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "16c90bf4",
+      "questionType": "single-session-assistant",
+      "question": "I'm looking back at our previous conversation about the Seco de Cordero recipe from Ancash. You mentioned using a light or medium-bodied beer, but I was wondering if you could remind me what type of beer you specifically recommended?",
+      "memories": 253,
+      "evidenceSessions": [
+        "answer_ultrachat_294807"
+      ],
+      "topSessions": [
+        "101636c0_1",
+        "cc830ab4_1",
+        "da1797c4_2",
+        "noans_ultrachat_294807",
+        "sharegpt_WZ5EF8u_0",
+        "b8770374_2",
+        "fa2714ed_1",
+        "ultrachat_318303",
+        "d4230511_1",
+        "1c177942_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 137.5330439999998,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "18dcd5a5",
+      "questionType": "single-session-assistant",
+      "question": "I'm going back to our previous chat about the Lost Temple of the Djinn one-shot. Can you remind me how many mummies the party will face in the temple?",
+      "memories": 248,
+      "evidenceSessions": [
+        "answer_sharegpt_hn3IS1q_0"
+      ],
+      "topSessions": [
+        "sharegpt_mXYr1Gy_0",
+        "ultrachat_198366",
+        "9844f740",
+        "ultrachat_425586",
+        "48a72204_3",
+        "33d16079_2",
+        "c00077f5_2",
+        "6ea1541e_1",
+        "5e906cb0_2",
+        "684b7e56"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 135.4157570000025,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1903aded",
+      "questionType": "single-session-assistant",
+      "question": "I think we discussed work from home jobs for seniors earlier. Can you remind me what was the 7th job in the list you provided?",
+      "memories": 241,
+      "evidenceSessions": [
+        "answer_sharegpt_hA7AkP3_0"
+      ],
+      "topSessions": [
+        "noans_sharegpt_hA7AkP3_0",
+        "sharegpt_emE20LI_0",
+        "a46d10a2_2",
+        "9f8c432e_2",
+        "9b4c070c",
+        "87e39b8c",
+        "da36bc2c_2",
+        "sharegpt_CrF82dr_0",
+        "ultrachat_134914",
+        "sharegpt_dxirwR4_25"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 140.25385399999868,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1b9b7252",
+      "questionType": "single-session-assistant",
+      "question": "I wanted to follow up on our previous conversation about mindfulness techniques. You mentioned some great resources for guided imagery exercises, can you remind me of the website that had free exercises like 'The Mountain Meditation' and 'The Body Scan Meditation'?",
+      "memories": 231,
+      "evidenceSessions": [
+        "answer_ultrachat_115151"
+      ],
+      "topSessions": [
+        "noans_ultrachat_115151",
+        "3abaa836",
+        "d3cc5bdc_4",
+        "af4d4ecd_6",
+        "sharegpt_fUrzIST_0",
+        "330c05e7_1",
+        "064f42ee_1",
+        "ultrachat_157586",
+        "ultrachat_152414",
+        "ultrachat_557977"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 128.4375480000017,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1d4da289",
+      "questionType": "single-session-assistant",
+      "question": "I was thinking about our previous conversation about data privacy and security. You mentioned that companies use two-factor authentication to enhance security. Can you remind me what kind of two-factor authentication methods you were referring to?",
+      "memories": 250,
+      "evidenceSessions": [
+        "answer_ultrachat_348449"
+      ],
+      "topSessions": [
+        "149e026c_1",
+        "4cd929f8_1",
+        "76e56e2c_1",
+        "sharegpt_qktLFWS_21",
+        "sharegpt_eVmxjQZ_0",
+        "ultrachat_329521",
+        "8d9979ae_2",
+        "517ad0f0",
+        "09f1c793",
+        "e9c1e2a8_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 140.05116500000076,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1de5cff2",
+      "questionType": "single-session-assistant",
+      "question": "I was going through our previous conversation about high-end fashion brands, and I was wondering if you could remind me of the brand that uses wild rubber sourced from the Amazon rainforest?",
+      "memories": 236,
+      "evidenceSessions": [
+        "answer_ultrachat_440262"
+      ],
+      "topSessions": [
+        "noans_ultrachat_440262",
+        "32833e0b_1",
+        "c14dbe17",
+        "ultrachat_309360",
+        "ultrachat_187003",
+        "898ce7a5_1",
+        "42d9467c_1",
+        "sharegpt_cZhfJYa_13",
+        "8fcfbe43_3",
+        "28031c43_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 154.58404399999927,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "28bcfaac",
+      "questionType": "single-session-assistant",
+      "question": "I'm going back to our previous conversation about music theory. You mentioned some online resources for learning music theory. Can you remind me of the website you recommended for free lessons and exercises?",
+      "memories": 248,
+      "evidenceSessions": [
+        "answer_ultrachat_446979"
+      ],
+      "topSessions": [
+        "noans_ultrachat_446979",
+        "db09198b",
+        "a27a2811",
+        "8d410160",
+        "989ad9e6_3",
+        "aafe556c",
+        "96e1688e",
+        "ultrachat_181176",
+        "f95f6a8b",
+        "sharegpt_hi2xiJT_14"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 153.163064999997,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "2bf43736",
+      "questionType": "single-session-assistant",
+      "question": "I was going through our previous chat and I wanted to clarify something about the prayer of beginners in Tanqueray's Spiritual Life treatise. Can you remind me which chapter of the second part discusses vocal prayer and meditation?",
+      "memories": 237,
+      "evidenceSessions": [
+        "answer_sharegpt_2kpncbX_13"
+      ],
+      "topSessions": [
+        "noans_sharegpt_2kpncbX_13",
+        "8897a2e5",
+        "16c3be68_1",
+        "ultrachat_57152",
+        "445e6a7a_1",
+        "7905a87f",
+        "ultrachat_322823",
+        "fa858208_2",
+        "1a5fb2cd",
+        "ultrachat_141259"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 129.68266099999892,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "06878be2",
+      "questionType": "single-session-preference",
+      "question": "Can you suggest some accessories that would complement my current photography setup?",
+      "memories": 218,
+      "evidenceSessions": [
+        "answer_555dfb94"
+      ],
+      "topSessions": [
+        "noans_555dfb94",
+        "ultrachat_31347",
+        "ultrachat_319509",
+        "ultrachat_556731",
+        "ultrachat_506627",
+        "sharegpt_m8q9RaM_0",
+        "answer_555dfb94",
+        "ultrachat_489051",
+        "sharegpt_cn3iUbp_7",
+        "sharegpt_InRLwN7_0"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.13539213147917573
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.13539213147917573
+        }
+      },
+      "recallMs": 125.54277500000171,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "06f04340",
+      "questionType": "single-session-preference",
+      "question": "What should I serve for dinner this weekend with my homegrown ingredients?",
+      "memories": 249,
+      "evidenceSessions": [
+        "answer_92d5f7cd"
+      ],
+      "topSessions": [
+        "6e6fbb6b",
+        "sharegpt_mrZ90jA_33",
+        "cf543226_2",
+        "ultrachat_423867",
+        "66bfa1db",
+        "b459f888_3",
+        "14f9ee3c",
+        "42924d15",
+        "7153284a_2",
+        "sharegpt_MkLNumZ_0"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 135.58882900000026,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "07b6f563",
+      "questionType": "single-session-preference",
+      "question": "Can you suggest some useful accessories for my phone?",
+      "memories": 260,
+      "evidenceSessions": [
+        "answer_d03098f9"
+      ],
+      "topSessions": [
+        "0ac1a6f9_2",
+        "6af947bf_1",
+        "66ab6260",
+        "noans_d03098f9",
+        "ultrachat_166551",
+        "ultrachat_573623",
+        "sharegpt_72kPQPm_11",
+        "answer_d03098f9",
+        "1ddc89e9_2",
+        "9b2f4dd7_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.16666666666666666
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.16666666666666666
+        }
+      },
+      "recallMs": 141.93080900000132,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "09d032c9",
+      "questionType": "single-session-preference",
+      "question": "I've been having trouble with the battery life on my phone lately. Any tips?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_b10dce5e"
+      ],
+      "topSessions": [
+        "d3971322_1",
+        "16ebc8f8_4",
+        "3fc2244f",
+        "ultrachat_501695",
+        "87e8ec02",
+        "1fe34a92",
+        "21ef2d05_1",
+        "d9f5a9d4",
+        "b21bd3e2",
+        "612e23f1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 129.92834799999764,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0a34ad58",
+      "questionType": "single-session-preference",
+      "question": "I’m a bit anxious about getting around Tokyo. Do you have any helpful tips?",
+      "memories": 242,
+      "evidenceSessions": [
+        "answer_cebb7159"
+      ],
+      "topSessions": [
+        "9ca2a195_1",
+        "dd3d8e73_1",
+        "90342357_3",
+        "8f589040_3",
+        "ultrachat_395652",
+        "noans_cebb7159",
+        "ultrachat_397355",
+        "f2b8e6a8_1",
+        "f849dd04",
+        "240c23de_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 131.44576700000107,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0edc2aef",
+      "questionType": "single-session-preference",
+      "question": "Can you suggest a hotel for my upcoming trip to Miami?",
+      "memories": 236,
+      "evidenceSessions": [
+        "answer_d586e9cd"
+      ],
+      "topSessions": [
+        "6a747f2e",
+        "noans_d586e9cd",
+        "8464304d_2",
+        "sharegpt_AsgRx0A_0",
+        "sharegpt_pc6mFD7_39",
+        "answer_d586e9cd",
+        "52939d20",
+        "57594b25",
+        "sharegpt_aVExml0_92",
+        "f20e72e4_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.3562071871080222
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.3562071871080222
+        }
+      },
+      "recallMs": 130.55737200000294,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "195a1a1b",
+      "questionType": "single-session-preference",
+      "question": "Can you suggest some activities that I can do in the evening?",
+      "memories": 257,
+      "evidenceSessions": [
+        "answer_6dc4305e"
+      ],
+      "topSessions": [
+        "ultrachat_396124",
+        "noans_6dc4305e",
+        "ultrachat_576932",
+        "ultrachat_461016",
+        "cc50c6a9",
+        "answer_6dc4305e",
+        "ultrachat_333725",
+        "335967a9_1",
+        "ed9dad6c_2",
+        "sharegpt_O3mtxv4_0"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.3562071871080222
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.3562071871080222
+        }
+      },
+      "recallMs": 160.5699139999997,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1a1907b4",
+      "questionType": "single-session-preference",
+      "question": "I've been thinking about making a cocktail for an upcoming get-together, but I'm not sure which one to choose. Any suggestions?",
+      "memories": 264,
+      "evidenceSessions": [
+        "answer_719502eb"
+      ],
+      "topSessions": [
+        "78dbd237",
+        "3dced3e9_1",
+        "ultrachat_183428",
+        "9585e0c6_1",
+        "ae77c245",
+        "4f3b36d4_5",
+        "e42e7876_5",
+        "65b01f7c",
+        "deabd4c0_1",
+        "ultrachat_490921"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 145.6555929999995,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1c0ddc50",
+      "questionType": "single-session-preference",
+      "question": "Can you suggest some activities I can do during my commute to work?",
+      "memories": 270,
+      "evidenceSessions": [
+        "answer_8da8c7e0"
+      ],
+      "topSessions": [
+        "a0aa5035",
+        "ultrachat_56046",
+        "sharegpt_fVpT6Aa_35",
+        "b33e89b5_1",
+        "af35c345",
+        "sharegpt_G4vV1Tn_11",
+        "c7ca6dff",
+        "b0c6fffa",
+        "ebc1319b",
+        "0a7d5bf6_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 169.01379000000088,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1d4e3b97",
+      "questionType": "single-session-preference",
+      "question": "I noticed my bike seems to be performing even better during my Sunday group rides. Could there be a reason for this?",
+      "memories": 235,
+      "evidenceSessions": [
+        "answer_e6b6353d"
+      ],
+      "topSessions": [
+        "ultrachat_50497",
+        "answer_e6b6353d",
+        "ecb24dd8_2",
+        "0936dd0c_3",
+        "noans_e6b6353d",
+        "809cabca_1",
+        "c51583cd_3",
+        "044e200f_2",
+        "fb2368b8_3",
+        "8c7ae899_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.5
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        }
+      },
+      "recallMs": 127.10940000000119,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "001be529",
+      "questionType": "single-session-user",
+      "question": "How long did I wait for the decision on my asylum application?",
+      "memories": 255,
+      "evidenceSessions": [
+        "answer_530960c1"
+      ],
+      "topSessions": [
+        "9becef17_3",
+        "answer_530960c1",
+        "de877349",
+        "0f71db75_1",
+        "sharegpt_MtrF4Lm_0",
+        "dffe8d2d_2",
+        "c8854b28",
+        "ultrachat_203993",
+        "ultrachat_241736",
+        "sharegpt_YQ4UlQM_83"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 160.94775200000004,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0862e8bf",
+      "questionType": "single-session-user",
+      "question": "What is the name of my cat?",
+      "memories": 243,
+      "evidenceSessions": [
+        "answer_c6fd8ebd"
+      ],
+      "topSessions": [
+        "noans_c6fd8ebd",
+        "answer_c6fd8ebd",
+        "ultrachat_102040",
+        "ultrachat_357044",
+        "a8179676",
+        "ultrachat_96014",
+        "sharegpt_p073tJI_0",
+        "ultrachat_181126",
+        "sharegpt_3BkB8g5_0",
+        "sharegpt_G8j6c8J_23"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 131.18244299999787,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "118b2229",
+      "questionType": "single-session-user",
+      "question": "How long is my daily commute to work?",
+      "memories": 241,
+      "evidenceSessions": [
+        "answer_40a90d51"
+      ],
+      "topSessions": [
+        "answer_40a90d51",
+        "noans_40a90d51",
+        "ultrachat_88420",
+        "7d8b5834_1",
+        "1f88b2b3",
+        "ultrachat_368854",
+        "sharegpt_5V5H2HN_0",
+        "65698aa9_4",
+        "628c958c_7",
+        "5209e813_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 128.31476699999985,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "15745da0",
+      "questionType": "single-session-user",
+      "question": "How long have I been collecting vintage cameras?",
+      "memories": 235,
+      "evidenceSessions": [
+        "answer_586de428"
+      ],
+      "topSessions": [
+        "answer_586de428",
+        "07d33eaa",
+        "noans_586de428",
+        "768544e1",
+        "sharegpt_f28uI6i_0",
+        "7a10d327_2",
+        "535ce50e_2",
+        "sharegpt_KUXG6gY_2",
+        "ultrachat_383425",
+        "ultrachat_155656"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 135.18850699999894,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "19b5f2b3",
+      "questionType": "single-session-user",
+      "question": "How long was I in Japan for?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_5ff494b9"
+      ],
+      "topSessions": [
+        "ultrachat_440262",
+        "cf530425_2",
+        "noans_5ff494b9",
+        "2a99adf5_2",
+        "ultrachat_268389",
+        "answer_5ff494b9",
+        "91b8dcb1_3",
+        "283e5c7e_1",
+        "ultrachat_302261",
+        "ultrachat_447485"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.3562071871080222
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.3562071871080222
+        }
+      },
+      "recallMs": 130.13128099999813,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1e043500",
+      "questionType": "single-session-user",
+      "question": "What is the name of the playlist I created on Spotify?",
+      "memories": 253,
+      "evidenceSessions": [
+        "answer_3e012175"
+      ],
+      "topSessions": [
+        "answer_3e012175",
+        "sharegpt_bph7DTk_7",
+        "ultrachat_113492",
+        "sharegpt_6QUDIXG_24",
+        "01bd9def",
+        "ultrachat_59272",
+        "ultrachat_149462",
+        "c3991c02_2",
+        "sharegpt_bdOsvAI_45",
+        "sharegpt_Ij8JbdT_0"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 144.96275199999945,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "1faac195",
+      "questionType": "single-session-user",
+      "question": "Where does my sister Emily live?",
+      "memories": 246,
+      "evidenceSessions": [
+        "answer_d01949bf"
+      ],
+      "topSessions": [
+        "answer_d01949bf",
+        "d2905eb6_2",
+        "sharegpt_koRE8H2_0",
+        "48d385f0_1",
+        "87252d80_5",
+        "f2ccf83b",
+        "sharegpt_wgTTTPq_0",
+        "9e7fee16_3",
+        "2def525b_2",
+        "f0849925_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 133.90953199999785,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "21436231",
+      "questionType": "single-session-user",
+      "question": "How many largemouth bass did I catch on my fishing trip to Lake Michigan?",
+      "memories": 254,
+      "evidenceSessions": [
+        "answer_1e6d4567"
+      ],
+      "topSessions": [
+        "noans_1e6d4567",
+        "answer_1e6d4567",
+        "b307196d",
+        "ultrachat_236469",
+        "ultrachat_115100",
+        "a3058382_4",
+        "ultrachat_281779",
+        "3197d998_6",
+        "sharegpt_NxG2nGm_298",
+        "ultrachat_388075"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 150.6906139999992,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "25e5aa4f",
+      "questionType": "single-session-user",
+      "question": "Where did I complete my Bachelor's degree in Computer Science?",
+      "memories": 252,
+      "evidenceSessions": [
+        "answer_986de8c3"
+      ],
+      "topSessions": [
+        "1de862d6_2",
+        "noans_986de8c3",
+        "d22ef93f",
+        "48f804a3",
+        "ultrachat_373294",
+        "sharegpt_6MPnc5F_9",
+        "13ad258b",
+        "9b9ff448_6",
+        "91d3821c_1",
+        "ultrachat_225537"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 138.0190020000009,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "29f2956b",
+      "questionType": "single-session-user",
+      "question": "How much time do I dedicate to practicing guitar every day?",
+      "memories": 247,
+      "evidenceSessions": [
+        "answer_7cc5362f"
+      ],
+      "topSessions": [
+        "answer_7cc5362f",
+        "noans_7cc5362f",
+        "90f7041a_3",
+        "88361fdd",
+        "sharegpt_jZOf9E5_0",
+        "eb0d8dc1_5",
+        "00842aad_2",
+        "46548fab_3",
+        "sharegpt_NCuLVp2_0",
+        "ultrachat_404610"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 159.23500799999965,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "08f4fc43",
+      "questionType": "temporal-reasoning",
+      "question": "How many days had passed between the Sunday mass at St. Mary's Church and the Ash Wednesday service at the cathedral?",
+      "memories": 239,
+      "evidenceSessions": [
+        "answer_6ea1541e_2",
+        "answer_6ea1541e_1"
+      ],
+      "topSessions": [
+        "answer_6ea1541e_1",
+        "sharegpt_iR0IT8N_0",
+        "sharegpt_8HDT3fb_0",
+        "ultrachat_444535",
+        "ultrachat_359609",
+        "sharegpt_tSDixDM_0",
+        "58d11d0c_2",
+        "sharegpt_b76JUGd_65",
+        "6661e67c_2",
+        "ultrachat_292416"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        }
+      },
+      "recallMs": 130.69100600000093,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0bb5a684",
+      "questionType": "temporal-reasoning",
+      "question": "How many days before the team meeting I was preparing for did I attend the workshop on 'Effective Communication in the Workplace'?",
+      "memories": 228,
+      "evidenceSessions": [
+        "answer_e936197f_1",
+        "answer_e936197f_2"
+      ],
+      "topSessions": [
+        "answer_e936197f_1",
+        "noans_e936197f_1",
+        "answer_e936197f_2",
+        "826d51da_3",
+        "d794dec9_2",
+        "noans_e936197f_2",
+        "ultrachat_62919",
+        "565929a2_2",
+        "3c8e7c0e_3",
+        "b10d0907_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.75
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.75
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.75
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.75
+        }
+      },
+      "recallMs": 221.7366699999984,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0bc8ad92",
+      "questionType": "temporal-reasoning",
+      "question": "How many months have passed since I last visited a museum with a friend?",
+      "memories": 218,
+      "evidenceSessions": [
+        "answer_f4ea84fb_3",
+        "answer_f4ea84fb_2",
+        "answer_f4ea84fb_1"
+      ],
+      "topSessions": [
+        "noans_f4ea84fb_3",
+        "ultrachat_465468",
+        "ultrachat_349938",
+        "sharegpt_9oSrWUg_5",
+        "a268827b_2",
+        "sharegpt_3xB7vJ2_6",
+        "answer_f4ea84fb_2",
+        "d3cc5bdc_1",
+        "eca613fc",
+        "0868982f_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.12669792223864473
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.12669792223864473
+        }
+      },
+      "recallMs": 164.38218100000086,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0bc8ad93",
+      "questionType": "temporal-reasoning",
+      "question": "I mentioned visiting a museum two months ago. Did I visit with a friend or not?",
+      "memories": 240,
+      "evidenceSessions": [
+        "answer_f4ea84fc_3",
+        "answer_f4ea84fc_2",
+        "answer_f4ea84fc_1"
+      ],
+      "topSessions": [
+        "noans_f4ea84fc_3",
+        "2c185a2b_1",
+        "7285299a_2",
+        "answer_f4ea84fc_2",
+        "noans_f4ea84fc_1",
+        "1ed3ccc8",
+        "69dc0888",
+        "ultrachat_260376",
+        "ultrachat_506730",
+        "11d959b3_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.43067655807339306
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.43067655807339306
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.43067655807339306
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.43067655807339306
+        }
+      },
+      "recallMs": 130.88418000000092,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "0db4c65d",
+      "questionType": "temporal-reasoning",
+      "question": "How many days had passed since I finished reading 'The Seven Husbands of Evelyn Hugo' when I attended the book reading event at the local library, where the author of 'The Silent Patient' is discussing her latest thriller novel?",
+      "memories": 229,
+      "evidenceSessions": [
+        "answer_b9e32ff8_1",
+        "answer_b9e32ff8_2"
+      ],
+      "topSessions": [
+        "answer_b9e32ff8_2",
+        "noans_b9e32ff8_2",
+        "noans_b9e32ff8_1",
+        "sharegpt_5NoXULS_0",
+        "sharegpt_S0mG9La_54",
+        "bf5bfb7b_2",
+        "sharegpt_MiOogka_39",
+        "ultrachat_535366",
+        "d36d11b9_2",
+        "answer_b9e32ff8_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 0.6394714728255649
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        }
+      },
+      "recallMs": 123.57598900000085,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "2a1811e2",
+      "questionType": "temporal-reasoning",
+      "question": "How many days had passed between the Hindu festival of Holi and the Sunday mass at St. Mary's Church?",
+      "memories": 237,
+      "evidenceSessions": [
+        "answer_1cc3cd0c_1",
+        "answer_1cc3cd0c_2"
+      ],
+      "topSessions": [
+        "answer_1cc3cd0c_2",
+        "noans_1cc3cd0c_2",
+        "3fd1a1e8_1",
+        "sharegpt_QIzKKwQ_0",
+        "b94ad1bc_4",
+        "sharegpt_L9l8Ic3_0",
+        "noans_1cc3cd0c_1",
+        "4019b1a8_4",
+        "88ad913f_2",
+        "e9fb10e7_1"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.5
+        }
+      },
+      "recallMs": 135.1389990000025,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "2c63a862",
+      "questionType": "temporal-reasoning",
+      "question": "How many days did it take for me to find a house I loved after starting to work with Rachel?",
+      "memories": 262,
+      "evidenceSessions": [
+        "answer_d39b7977_1",
+        "answer_d39b7977_2"
+      ],
+      "topSessions": [
+        "33baaaab_1",
+        "noans_d39b7977_2",
+        "noans_d39b7977_1",
+        "ultrachat_189628",
+        "64eea322_1",
+        "1854abc7_2",
+        "ultrachat_558049",
+        "ad175dc4_2",
+        "ultrachat_179062",
+        "answer_d39b7977_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.12797901240490775
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 139.4283759999962,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "2ebe6c90",
+      "questionType": "temporal-reasoning",
+      "question": "How many days did it take me to finish 'The Nightingale' by Kristin Hannah?",
+      "memories": 240,
+      "evidenceSessions": [
+        "answer_c9d35c00_1",
+        "answer_c9d35c00_2"
+      ],
+      "topSessions": [
+        "answer_c9d35c00_2",
+        "answer_c9d35c00_1",
+        "noans_c9d35c00_1",
+        "ultrachat_243955",
+        "1850bfb1",
+        "noans_c9d35c00_2",
+        "sharegpt_lo6xUTv_0",
+        "8fa64936_1",
+        "sharegpt_vvrO577_0",
+        "fe82a033_3"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 1,
+          "ndcgAny": 1
+        }
+      },
+      "recallMs": 156.76974599999812,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "2ebe6c92",
+      "questionType": "temporal-reasoning",
+      "question": "Which book did I finish a week ago?",
+      "memories": 242,
+      "evidenceSessions": [
+        "answer_c9d35c00_1",
+        "answer_c9d35c00_2"
+      ],
+      "topSessions": [
+        "noans_c9d35c00_2",
+        "fb303dd2_2",
+        "1ba79ea8_1",
+        "9d4312f6_3",
+        "sharegpt_KznkJ2p_6",
+        "16756728_1",
+        "4c8afa9c_2",
+        "answer_c9d35c00_2",
+        "b30a47be_2",
+        "719a18dd_2"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.14453241315894394
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        },
+        "@10": {
+          "recallAny": 0,
+          "recallAll": 0,
+          "ndcgAny": 0
+        }
+      },
+      "recallMs": 131.47795400000177,
+      "embedder": "hashing-256"
+    },
+    {
+      "questionId": "370a8ff4",
+      "questionType": "temporal-reasoning",
+      "question": "How many weeks had passed since I recovered from the flu when I went on my 10th jog outdoors?",
+      "memories": 245,
+      "evidenceSessions": [
+        "answer_61d1be50_1",
+        "answer_61d1be50_2"
+      ],
+      "topSessions": [
+        "noans_61d1be50_1",
+        "2b4eaee0_1",
+        "answer_61d1be50_2",
+        "21a51dee_2",
+        "cfde748a",
+        "9f8fa5e4_5",
+        "2670eeb0",
+        "ultrachat_101945",
+        "sharegpt_acEa715_0",
+        "sharegpt_E0YL5SX_145"
+      ],
+      "session": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        }
+      },
+      "turn": {
+        "@5": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        },
+        "@10": {
+          "recallAny": 1,
+          "recallAll": 0,
+          "ndcgAny": 0.31546487678572877
+        }
+      },
+      "recallMs": 135.54315199999837,
+      "embedder": "hashing-256"
+    }
+  ]
+}

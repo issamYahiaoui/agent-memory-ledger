@@ -34,6 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         </header>
         <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+        <footer className="mx-auto max-w-6xl px-6 pb-8 text-xs text-muted-foreground">
+          <a href="/walkthrough.mp4" className="hover:text-foreground">
+            Walkthrough video
+          </a>
+        </footer>
       </body>
     </html>
   );

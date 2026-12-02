@@ -17,6 +17,11 @@ export const envSchema = z
     LLM_PRICE_OUTPUT: z.coerce.number().nonnegative().optional(),
     EMBEDDING_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
     POLICY_MIN_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
+    /** How a candidate is related to stored memories: word overlap, or the configured embedder. */
+    POLICY_COMPARATOR: z.enum(['lexical', 'embedding']).default('lexical'),
+    /** Embedding comparator: cosine below this is unrelated, at or above the next a duplicate. */
+    POLICY_RELATED_SIMILARITY: z.coerce.number().min(0).max(1).default(0.5),
+    POLICY_DUPLICATE_SIMILARITY: z.coerce.number().min(0).max(1).default(0.85),
     /** Recall score = similarity, recency and importance, each times its weight. */
     RECALL_WEIGHT_SIMILARITY: z.coerce.number().min(0).max(1).default(0.6),
     RECALL_WEIGHT_RECENCY: z.coerce.number().min(0).max(1).default(0.2),
@@ -38,6 +43,10 @@ export const envSchema = z
   .refine((env) => env.LLM_API_KEY === undefined || env.LLM_MODEL !== undefined, {
     error: 'LLM_MODEL is required when LLM_API_KEY is set',
     path: ['LLM_MODEL'],
+  })
+  .refine((env) => env.POLICY_RELATED_SIMILARITY < env.POLICY_DUPLICATE_SIMILARITY, {
+    error: 'POLICY_RELATED_SIMILARITY must be below POLICY_DUPLICATE_SIMILARITY',
+    path: ['POLICY_DUPLICATE_SIMILARITY'],
   });
 
 export type Env = z.infer<typeof envSchema>;

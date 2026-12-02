@@ -60,6 +60,51 @@ jobs:
       - run: pnpm db:migrate
       - run: pnpm test:e2e
 
+  stats:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger
+          POSTGRES_DB: ledger
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledger -d ledger"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://ledger:ledger@localhost:5432/ledger
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - run: go install github.com/boyter/scc/v3@v3.5.0 && echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build && pnpm db:migrate && pnpm build:client
+      - name: README "By the numbers" is up to date
+        run: make stats-check
+      - name: Regenerate (for the summary and the artifact)
+        if: always()
+        run: |
+          docker build -q --target runtime -t agent-memory-ledger:stats . > /dev/null
+          make stats > /dev/null
+          cat stats/stats.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stats
+          path: |
+            stats/stats.json
+            README.md
+
   inspector:
     runs-on: ubuntu-latest
     services:

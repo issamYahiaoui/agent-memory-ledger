@@ -1,0 +1,12 @@
+// The inspector on Cloudflare Workers through OpenNext. Deployed only by
+// .github/workflows/deploy.yml, which sets LEDGER_API_URL and the LEDGER_API_KEY secret.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "agent-memory-ledger-inspector",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "agent-memory-ledger-inspector" }],
+  "observability": { "enabled": true },
+}

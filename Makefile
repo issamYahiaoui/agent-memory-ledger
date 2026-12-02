@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check stats-render demo demo-seed
 
 install:
 	pnpm install
@@ -53,3 +53,30 @@ eval: build eval-data
 # Everything plus Grafana on http://localhost:3002 (admin/admin), dashboard "Ledger".
 obs:
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 docker compose --profile obs up --build
+
+# Recall latency at 10k and 100k memories and decision shares; writes bench/results.json.
+bench: build
+	pnpm bench
+
+# Regenerates stats/stats.json and the README "By the numbers" table (needs scc on PATH).
+stats:
+	node scripts/stats.ts
+
+# Fails when the README table or the measured counts are out of date.
+stats-check:
+	node scripts/stats.ts --check
+
+# Rewrites the README table from the committed result files, re-counting only lines of code,
+# dependencies and unit tests (needs scc). Use after copying in a result from the Eval workflow.
+stats-render:
+	node scripts/stats.ts --render
+
+# Regenerates assets/demo.gif, assets/demo.png and docs/walkthrough.mp4 from the running stack
+# (`docker compose up`): seeds the story, then records the inspector with Playwright.
+demo: demo-seed
+	node demo/record.ts
+
+# Sends the demo story (four short conversations about "ada") to the running stack.
+demo-seed:
+	pnpm build:client
+	LEDGER_API_KEY=lk_local-development-key-for-compose-only-0000 node demo/seed.ts

@@ -45,6 +45,6 @@ import { assertValidSettings, type ScoringSettings } from './domain/scoring.js';
       },
     },
   ],
-  exports: [Recall],
+  exports: [Recall, Embedder],
 })
 export class RetrievalModule {}
