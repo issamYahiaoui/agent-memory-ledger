@@ -64,14 +64,16 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Metric | Value | How it was measured |
 |---|---|---|
 | LongMemEval_S session recall_all@5 / recall_any@5 | 46.7% / 58.3% | `make eval`: 60 questions (10 per type, no abstention), `hashing-256`, commit `4e34a80`, 2026-12-01 |
-| Recall latency at 10,000 memories (p50 / p95) | 25.4 ms / 30.0 ms, of which Ledger 15.4 ms / 20.0 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.10GHz × 4, Postgres 16.15, commit `0915a46`, 2026-12-01; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share |
-| Recall latency at 100,000 memories (p50 / p95) | 80.9 ms / 89.4 ms, of which Ledger 70.9 ms / 79.4 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.10GHz × 4, Postgres 16.15, commit `0915a46`, 2026-12-01; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share |
-| Share of each write decision | add 7.0%, update 0.4%, merge 67.6%, reject 3.0%, contradiction 22.0% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, lexical comparator |
-| Write latency per conversation turn (p50 / p95) | 6.3 ms / 9.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 5,950 / 2,246 | scc: TypeScript 5850, CSS 89, JavaScript 11 |
-| Tests | 122 unit, 41 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 59.4% | Vitest v8 coverage of `src/` and the client |
-| Test suite wall time | 3.2 s unit, 9.2 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `83fb320`, 2026-12-01 |
+| Recall latency at 10,000 memories (p50 / p95) | 27.9 ms / 33.7 ms, of which Ledger 17.9 ms / 23.7 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.10GHz × 4, Postgres 16.15, commit `40cf58e`, 2026-12-02; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share |
+| Recall latency at 100,000 memories (p50 / p95) | 87.3 ms / 98.9 ms, of which Ledger 77.3 ms / 88.9 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.10GHz × 4, Postgres 16.15, commit `40cf58e`, 2026-12-02; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share |
+| Share of each write decision, lexical comparator | add 7.0%, update 0.4%, merge 67.6%, reject 3.0%, contradiction 22.0% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts` |
+| Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
+| Write latency per conversation turn, lexical comparator (p50 / p95) | 7.8 ms / 36.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
+| Write latency per conversation turn, embedding comparator (p50 / p95) | 8.2 ms / 33.7 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
+| Lines of code (source / tests) | 6,128 / 2,419 | scc: TypeScript 6028, CSS 89, JavaScript 11 |
+| Tests | 147 unit, 42 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 60.6% | Vitest v8 coverage of `src/` and the client |
+| Test suite wall time | 3.6 s unit, 12.2 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `40cf58e`, 2026-12-02 |
 | Direct runtime dependencies | 28 service, 1 client, 10 inspector | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
