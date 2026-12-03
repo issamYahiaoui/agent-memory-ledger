@@ -123,6 +123,11 @@ test('shows records in the shared blocks: a sortable table, a JSON tree and a di
   await expect(tree).toContainText('"add"');
   await expect(decision.locator('figcaption').getByRole('button', { name: 'Copy' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'A fact that changes' }).click();
-  await expect(page.getByTestId('decisions')).toContainText('contradiction', { timeout: 30_000 });
+  // An update shows the statement it replaced as a removed line and the new one as an added line.
+  await page.getByRole('button', { name: 'Refine and complement' }).click();
+  const update = page.getByTestId('decisions').locator(':scope > li', { hasText: 'update' });
+  await expect(update.locator('.t-del')).toHaveText('- I drink coffee every morning', {
+    timeout: 30_000,
+  });
+  await expect(update.locator('.t-add')).toHaveText('+ I drink coffee every morning with oat milk');
 });
