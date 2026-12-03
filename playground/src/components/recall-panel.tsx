@@ -12,13 +12,13 @@ export function WeightSliders({
   onChange: (weights: RecallWeights) => void;
 }) {
   return (
-    <fieldset className="grid gap-3 sm:grid-cols-3">
-      <legend className="mb-2 text-sm font-medium">Weights</legend>
+    <fieldset className="weights">
+      <legend className="label">Weights</legend>
       {FACTORS.map((f) => (
-        <label key={f} className="space-y-1 text-xs">
-          <span className="flex justify-between">
-            <span>{f}</span>
-            <span className="tabular-nums">{weights[f].toFixed(2)}</span>
+        <label key={f} className="weight">
+          <span className="item-line">
+            <span className="grow">{f}</span>
+            <span className="num">{weights[f].toFixed(2)}</span>
           </span>
           <input
             type="range"
@@ -29,7 +29,6 @@ export function WeightSliders({
             onChange={(e) => {
               onChange({ ...weights, [f]: Number(e.target.value) });
             }}
-            className="w-full accent-[var(--ledger)]"
           />
         </label>
       ))}
@@ -39,18 +38,18 @@ export function WeightSliders({
 
 export function RecallResults({ query, result }: { query: string; result: RecallResult }) {
   return (
-    <div aria-live="polite" className="space-y-3" data-testid="recall-results">
-      <p className="text-xs text-muted-foreground">
+    <div aria-live="polite" className="stack" data-testid="recall-results">
+      <p className="meta">
         {result.results.length} result{result.results.length === 1 ? '' : 's'} for “{query}” ·
         embedder <code>{result.embedder}</code>
       </p>
-      <ol className="space-y-3">
+      <ol className="items">
         {result.results.map((r, i) => (
-          <li key={r.item.id} className="space-y-2 rounded-lg border border-border p-3">
-            <div className="flex items-baseline gap-3 text-sm">
-              <span className="text-xs text-muted-foreground tabular-nums">#{i + 1}</span>
-              <span className="min-w-0 flex-1 break-words">{r.item.content}</span>
-              <span className="font-mono tabular-nums">{r.score.toFixed(3)}</span>
+          <li key={r.item.id} className="item">
+            <div className="item-line">
+              <span className="meta num">#{i + 1}</span>
+              <span className="grow">{r.item.content}</span>
+              <code className="num">{r.score.toFixed(3)}</code>
             </div>
             <ScoreBar breakdown={r.breakdown} score={r.score} />
           </li>

@@ -29,6 +29,7 @@ export default defineConfig(
             'commitlint.config.js',
             'web/postcss.config.mjs',
             'scripts/*.mjs',
+            'playground/public/*.js',
           ],
         },
         tsconfigRootDir: import.meta.dirname,

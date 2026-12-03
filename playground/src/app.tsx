@@ -6,7 +6,7 @@ import type { RecallWeights } from '../../src/retrieval/domain/scoring.js';
 import { DecisionList } from './components/decision-list.js';
 import { MemoryList } from './components/memory-list.js';
 import { RecallResults, WeightSliders } from './components/recall-panel.js';
-import { Button, fieldClass, Section } from './components/ui.js';
+import { Button, REPO, Section, TopBar } from './components/ui.js';
 import { LIMITS, parseConversation, parseQuery, parseSubject, parseWeights } from './input.js';
 import {
   createPlaygroundLedger,
@@ -15,8 +15,6 @@ import {
   type PlaygroundLedger,
 } from './ledger/playground-ledger.js';
 import { DEFAULT_PRESET, PRESETS, type Preset } from './presets.js';
-
-const REPO = 'https://github.com/issamYahiaoui/agent-memory-ledger';
 
 interface View {
   readonly subject: string;
@@ -134,180 +132,183 @@ export function App() {
   };
 
   const busy = status !== 'ready';
-  const darkToggle = () => document.documentElement.classList.toggle('dark');
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:py-10">
-      <header className="space-y-3">
-        <div className="flex items-center gap-3">
-          <h1 className="flex-1 text-xl font-semibold sm:text-2xl">📒 Ledger playground</h1>
-          <Button onClick={darkToggle} aria-label="Toggle light and dark theme">
-            Theme
-          </Button>
+    <>
+      <a className="skip" href="#main">
+        Skip to the playground
+      </a>
+      <TopBar />
+      <main id="main" className="wrap page">
+        <div className="stack intro">
+          <p className="eyebrow">Playground</p>
+          <h1>Ledger playground</h1>
+          <p className="lead">
+            A memory service for agents where every write records why it happened and every recall
+            shows its score. This page runs Ledger&apos;s own write policy, decision ledger and
+            recall code in your browser, on Postgres compiled to WebAssembly (PGlite) with pgvector.
+            Facts come from the deterministic heuristic extractor and embeddings from the hashing
+            embedder: no model, no network calls, and nothing you type is stored or sent anywhere.
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          A memory service for agents where every write records why it happened and every recall
-          shows its score. This page runs Ledger&apos;s own write policy, decision ledger and recall
-          code in your browser, on Postgres compiled to WebAssembly (PGlite) with pgvector. Facts
-          come from the deterministic heuristic extractor and embeddings from the hashing embedder:
-          no model, no network calls, and nothing you type is stored or sent anywhere.{' '}
-          <a className="underline" href={REPO}>
-            Source on GitHub
-          </a>
-        </p>
-      </header>
 
-      <nav aria-label="Examples" className="flex flex-wrap gap-2">
-        {PRESETS.map((p) => (
-          <Button
-            key={p.id}
-            variant={p.id === preset.id ? 'primary' : 'secondary'}
-            aria-pressed={p.id === preset.id}
-            disabled={status === 'starting'}
-            onClick={() => {
-              choosePreset(p);
-            }}
+        <nav aria-label="Examples" className="chips">
+          {PRESETS.map((p) => (
+            <button
+              type="button"
+              key={p.id}
+              className="chip"
+              aria-pressed={p.id === preset.id}
+              disabled={status === 'starting'}
+              onClick={() => {
+                choosePreset(p);
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </nav>
+
+        {error !== null && (
+          <p role="alert" className="out error">
+            {error}
+          </p>
+        )}
+        {status === 'starting' && (
+          <p role="status" className="meta">
+            Starting Postgres in your browser…
+          </p>
+        )}
+
+        <div className="play">
+          <Section
+            id="remember"
+            title="1. Remember"
+            hint="What the user says, one turn per line. Each first-person statement becomes a candidate fact; questions are skipped."
           >
-            {p.label}
-          </Button>
-        ))}
-      </nav>
-
-      {error !== null && (
-        <p
-          role="alert"
-          className="rounded-md border border-destructive p-3 text-sm text-destructive"
-        >
-          {error}
-        </p>
-      )}
-      {status === 'starting' && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Starting Postgres in your browser…
-        </p>
-      )}
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Section
-          id="remember"
-          title="1. Remember"
-          hint="What the user says, one turn per line. Each first-person statement becomes a candidate fact; questions are skipped."
-        >
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-            <label className="space-y-1 text-sm">
-              <span>Subject</span>
-              <input
-                className={fieldClass}
-                value={subject}
-                maxLength={LIMITS.subject}
+            <div className="fields">
+              <div className="field">
+                <label htmlFor="subject">Subject</label>
+                <input
+                  id="subject"
+                  className="input"
+                  value={subject}
+                  maxLength={LIMITS.subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                  }}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="comparator">Comparator</label>
+                <select
+                  id="comparator"
+                  className="select"
+                  value={comparator}
+                  disabled={busy}
+                  onChange={(e) => {
+                    const kind = e.target.value as ComparatorKind;
+                    setComparator(kind);
+                    void start({ ...preset, subject, conversation, query }, kind);
+                  }}
+                >
+                  <option value="lexical">lexical (word overlap)</option>
+                  <option value="embedding">embedding (hashing)</option>
+                </select>
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="conversation">Conversation</label>
+              <textarea
+                id="conversation"
+                className="textarea"
+                value={conversation}
                 onChange={(e) => {
-                  setSubject(e.target.value);
+                  setConversation(e.target.value);
                 }}
               />
-            </label>
-            <label className="space-y-1 text-sm">
-              <span>Comparator</span>
-              <select
-                className={fieldClass}
-                value={comparator}
-                disabled={busy}
+            </div>
+            <div className="item-line">
+              <Button variant="primary" disabled={busy} onClick={remember}>
+                Remember
+              </Button>
+              <span className="meta grow">
+                Adds to what is stored. Changing the comparator or the example starts over.
+              </span>
+            </div>
+          </Section>
+
+          <Section
+            id="recall"
+            title="2. Recall"
+            hint="Score = similarity × weight + recency × weight + importance × weight."
+          >
+            <div className="field">
+              <label htmlFor="query">Query</label>
+              <input
+                id="query"
+                className="input"
+                value={query}
+                maxLength={LIMITS.query}
                 onChange={(e) => {
-                  const kind = e.target.value as ComparatorKind;
-                  setComparator(kind);
-                  void start({ ...preset, subject, conversation, query }, kind);
+                  setQuery(e.target.value);
                 }}
-              >
-                <option value="lexical">lexical (word overlap)</option>
-                <option value="embedding">embedding (hashing)</option>
-              </select>
-            </label>
-          </div>
-          <label className="block space-y-1 text-sm">
-            <span>Conversation</span>
-            <textarea
-              className={`${fieldClass} min-h-36 font-mono`}
-              value={conversation}
-              onChange={(e) => {
-                setConversation(e.target.value);
-              }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') recall();
+                }}
+              />
+            </div>
+            <WeightSliders weights={weights} onChange={setWeights} />
+            <div>
+              <Button variant="primary" disabled={busy} onClick={recall}>
+                Recall
+              </Button>
+            </div>
+            {view?.recall != null && (
+              <RecallResults query={view.recall.query} result={view.recall.result} />
+            )}
+          </Section>
+
+          <Section
+            id="decisions"
+            title="3. Decision ledger"
+            hint="Every write-policy decision, rejections included, with the comparisons behind it."
+          >
+            <DecisionList decisions={view?.decisions ?? []} />
+          </Section>
+
+          <Section
+            id="memories"
+            title="4. Memories"
+            hint="The projection rebuilt from the event ledger. Forgetting erases the content and keeps the event."
+          >
+            <MemoryList
+              memories={view?.memories ?? []}
+              busy={busy}
+              onForget={(id) =>
+                void run((l) => l.forget(id, 'forgotten in the playground'), {
+                  subject: view?.subject ?? subject,
+                  query,
+                  weights,
+                })
+              }
             />
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" disabled={busy} onClick={remember}>
-              Remember
-            </Button>
-            <span className="text-xs text-muted-foreground">
-              Adds to what is stored. Changing the comparator or the example starts over.
-            </span>
-          </div>
-        </Section>
+          </Section>
+        </div>
+      </main>
 
-        <Section
-          id="recall"
-          title="2. Recall"
-          hint="Score = similarity × weight + recency × weight + importance × weight."
-        >
-          <label className="block space-y-1 text-sm">
-            <span>Query</span>
-            <input
-              className={fieldClass}
-              value={query}
-              maxLength={LIMITS.query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') recall();
-              }}
-            />
-          </label>
-          <WeightSliders weights={weights} onChange={setWeights} />
-          <Button variant="primary" disabled={busy} onClick={recall}>
-            Recall
-          </Button>
-          {view?.recall != null && (
-            <RecallResults query={view.recall.query} result={view.recall.result} />
-          )}
-        </Section>
-
-        <Section
-          id="decisions"
-          title="3. Decision ledger"
-          hint="Every write-policy decision, rejections included, with the comparisons behind it."
-        >
-          <DecisionList decisions={view?.decisions ?? []} />
-        </Section>
-
-        <Section
-          id="memories"
-          title="4. Memories"
-          hint="The projection rebuilt from the event ledger. Forgetting erases the content and keeps the event."
-        >
-          <MemoryList
-            memories={view?.memories ?? []}
-            busy={busy}
-            onForget={(id) =>
-              void run((l) => l.forget(id, 'forgotten in the playground'), {
-                subject: view?.subject ?? subject,
-                query,
-                weights,
-              })
-            }
-          />
-        </Section>
-      </div>
-
-      <footer className="text-xs text-muted-foreground">
-        The decisions and scores above come from the same code as the API. The API itself and its
-        LLM extractor are not running here.{' '}
-        <a className="underline" href={`${REPO}#quickstart`}>
-          Run the full service
-        </a>{' '}
-        ·{' '}
-        <a className="underline" href="/walkthrough.mp4">
-          Walkthrough video
-        </a>
+      <footer className="foot">
+        <div className="wrap">
+          <p>
+            The decisions and scores above come from the same code as the API. The API itself and
+            its LLM extractor are not running here.
+          </p>
+          <p>
+            <a href={`${REPO}#quickstart`}>Run the full service</a> ·{' '}
+            <a href="/walkthrough.mp4">Walkthrough video</a>
+          </p>
+        </div>
       </footer>
-    </div>
+    </>
   );
 }

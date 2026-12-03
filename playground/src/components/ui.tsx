@@ -1,5 +1,37 @@
 import type { ReactNode } from 'react';
 
+export const REPO = 'https://github.com/issamYahiaoui/agent-memory-ledger';
+const ALL_PROJECTS = 'https://agent-stack.mr-issam-yahiaoui.workers.dev';
+
+/** The site header: the name in plain type, the source, every project, and the theme switch. */
+export function TopBar() {
+  return (
+    <header className="top">
+      <div className="wrap">
+        <a className="brand" href="/">
+          Ledger
+        </a>
+        <nav aria-label="Site">
+          <a href={REPO} data-keep>
+            GitHub
+          </a>
+          <a href={ALL_PROJECTS} data-keep>
+            All projects
+          </a>
+        </nav>
+        <button
+          type="button"
+          className="theme"
+          data-theme-toggle
+          aria-label="Switch between dark and light theme"
+        >
+          Theme
+        </button>
+      </div>
+    </header>
+  );
+}
+
 export function Section({
   id,
   title,
@@ -12,26 +44,17 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-5"
-    >
-      <div className="space-y-1">
-        <h2 id={id} className="text-base font-semibold">
-          {title}
-        </h2>
-        {hint !== undefined && <p className="text-sm text-muted-foreground">{hint}</p>}
+    <section aria-labelledby={id} className="card stack">
+      <div className="section-head">
+        <h2 id={id}>{title}</h2>
+        {hint !== undefined && <p className="meta">{hint}</p>}
       </div>
       {children}
     </section>
   );
 }
 
-const BUTTON = {
-  primary: 'bg-ledger text-black hover:opacity-90',
-  secondary: 'border border-border bg-background hover:bg-muted',
-  danger: 'border border-destructive text-destructive hover:bg-muted',
-} as const;
+const BUTTON = { primary: 'btn', secondary: 'btn outline' } as const;
 
 export function Button({
   variant = 'secondary',
@@ -40,24 +63,5 @@ export function Button({
 }: React.ComponentProps<'button'> & {
   variant?: keyof typeof BUTTON;
 }) {
-  return (
-    <button
-      type="button"
-      className={`inline-flex min-h-9 items-center justify-center rounded-md px-3 text-sm font-medium disabled:opacity-50 ${BUTTON[variant]} ${className}`}
-      {...props}
-    />
-  );
-}
-
-const FIELD = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm';
-export const fieldClass = FIELD;
-
-export function Badge({ tone, children }: { tone: string; children: ReactNode }) {
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}
-    >
-      {children}
-    </span>
-  );
+  return <button type="button" className={`${BUTTON[variant]} ${className}`} {...props} />;
 }
