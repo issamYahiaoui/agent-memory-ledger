@@ -13,6 +13,8 @@ export default defineConfig(
       'web/.open-next/',
       'web/next-env.d.ts',
       '**/.wrangler/',
+      'playground/test-results/',
+      'playground/playwright-report/',
       '.stats/',
     ],
   },

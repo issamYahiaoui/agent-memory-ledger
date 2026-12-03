@@ -16,7 +16,7 @@
     "db:migrate": "node --env-file-if-exists=.env dist/shared/database/migrate.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint . --fix",
-    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @agent-memory-ledger/inspector typecheck",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @agent-memory-ledger/inspector typecheck && pnpm --filter @agent-memory-ledger/playground typecheck",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
@@ -25,7 +25,8 @@
     "build:client": "pnpm --filter @agent-memory-ledger/client build",
     "build:web": "pnpm --filter @agent-memory-ledger/inspector build",
     "eval:longmemeval": "node --env-file-if-exists=.env --import ./dist/telemetry/instrument.js dist/eval/longmemeval/main.js",
-    "bench": "node --env-file-if-exists=.env dist/bench/main.js"
+    "bench": "node --env-file-if-exists=.env dist/bench/main.js",
+    "build:playground": "pnpm --filter @agent-memory-ledger/playground build"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.97",
@@ -60,6 +61,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@electric-sql/pglite": "0.6.1",
     "@eslint/js": "^10.0.1",
     "@modelcontextprotocol/client": "2.4.0",
     "@nestjs/cli": "^12.0.15",
