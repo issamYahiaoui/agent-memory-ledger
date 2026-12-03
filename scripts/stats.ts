@@ -20,7 +20,7 @@ interface Stats {
   tests: { unit: number; integration: number };
   coveragePct: number | null;
   wallSeconds: { unit: number; integration: number | null } | null;
-  dependencies: { service: number; client: number; inspector: number };
+  dependencies: { service: number; client: number; inspector: number; playground: number };
   imageMb: number | null;
   measuredOn: { machine: string; commit: string; date: string } | null;
 }
@@ -63,6 +63,8 @@ function linesOfCode(): Stats['loc'] {
       'web/components',
       'web/lib',
       'web/e2e',
+      'playground/src',
+      'playground/e2e',
       'test',
       'demo',
       'scripts',
@@ -100,6 +102,7 @@ function dependencies(): Stats['dependencies'] {
     service: count('package.json'),
     client: count('packages/client/package.json'),
     inspector: count('web/package.json'),
+    playground: count('playground/package.json'),
   };
 }
 
@@ -280,7 +283,7 @@ function render(stats: Stats): string {
   }
   rows.push([
     'Direct runtime dependencies',
-    `${stats.dependencies.service} service, ${stats.dependencies.client} client, ${stats.dependencies.inspector} inspector`,
+    `${stats.dependencies.service} service, ${stats.dependencies.client} client, ${stats.dependencies.inspector} inspector, ${stats.dependencies.playground} playground`,
     '`dependencies` in each package.json',
   ]);
   rows.push([

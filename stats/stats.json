@@ -1,18 +1,18 @@
 {
   "loc": {
-    "source": 6128,
-    "tests": 2419,
+    "source": 7003,
+    "tests": 2541,
     "languages": {
-      "TypeScript": 6028,
-      "CSS": 89,
+      "TypeScript": 6853,
+      "CSS": 139,
       "JavaScript": 11
     }
   },
   "tests": {
-    "unit": 147,
+    "unit": 152,
     "integration": 42
   },
-  "coveragePct": 60.63,
+  "coveragePct": 67.86,
   "wallSeconds": {
     "unit": 3.6,
     "integration": 12.2
@@ -20,7 +20,8 @@
   "dependencies": {
     "service": 28,
     "client": 1,
-    "inspector": 10
+    "inspector": 10,
+    "playground": 5
   },
   "imageMb": null,
   "measuredOn": {
