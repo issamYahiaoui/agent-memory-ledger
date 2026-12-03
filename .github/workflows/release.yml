@@ -2,7 +2,7 @@ name: Release
 
 # Cuts a release after CI passes on main: semantic-release derives the version from the
 # conventional commits, writes CHANGELOG.md, tags and publishes a GitHub Release.
-# Registry publishing is disabled (`npmPublish: false`) while the repository is private.
+# Registry publishing is disabled (`npmPublish: false`) for now.
 on:
   workflow_run:
     workflows: [CI]

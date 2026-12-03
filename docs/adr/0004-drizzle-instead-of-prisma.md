@@ -5,7 +5,7 @@
 
 ## Context
 
-M1 used Prisma 7. The series standards (4.3) now require Drizzle ORM with drizzle-kit
+M1 used Prisma 7. The sibling projects use Drizzle ORM with drizzle-kit
 migrations for every SQL database. Prisma also needed a generated client in `src/generated/` and
 a `postinstall` step.
 

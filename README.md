@@ -249,10 +249,9 @@ make bench stats                # regenerate the numbers above (stats needs scc)
 make demo                       # regenerate the GIF and the walkthrough from the running stack
 ```
 
-## Roadmap
+## Contributing
 
-Delivered milestones are in [`ROADMAP.md`](ROADMAP.md); what comes next, ranked, is in
-[`BACKLOG.md`](BACKLOG.md).
+Bug reports and ideas are welcome in [issues](https://github.com/issamYahiaoui/agent-memory-ledger/issues). Changes per release are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 
