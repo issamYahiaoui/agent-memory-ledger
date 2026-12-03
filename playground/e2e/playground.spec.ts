@@ -11,7 +11,7 @@ test('opens with the default example decided and recalled', async ({ page }) => 
   const decisions = page.getByTestId('decisions');
   await expect(decisions.locator(':scope > li')).toHaveCount(4);
   await expect(decisions).toContainText('duplicate of memory');
-  await expect(page.getByTestId('memories').locator('li')).toHaveCount(3);
+  await expect(page.getByTestId('memories').locator('tbody tr')).toHaveCount(3);
 });
 
 test('remembers an edited conversation, recalls it and forgets it', async ({ page }) => {
@@ -60,8 +60,12 @@ test('is dark by default and remembers the switch to light', async ({ page }) =>
   const html = page.locator('html');
   await expect(html).not.toHaveAttribute('data-theme', 'light');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 10, 10)');
-  await page.getByRole('button', { name: 'Switch between dark and light theme' }).click();
+  const toggle = page.getByRole('button', { name: 'Light theme' });
+  await expect(toggle).toHaveText('');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
   await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await page.reload();
   await expect(html).toHaveAttribute('data-theme', 'light');
@@ -77,6 +81,8 @@ test('has the site header and no horizontal scroll', async ({ page }) => {
     'href',
     'https://agent-stack.mr-issam-yahiaoui.workers.dev',
   );
+  // The name, then "All projects", then GitHub, then the theme switch last.
+  await expect(header.locator('a, button')).toHaveText(['Ledger', 'All projects', 'GitHub', '']);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -92,4 +98,36 @@ test('has a 404 page in the same design', async ({ page }) => {
     'href',
     '/',
   );
+  await page.getByRole('button', { name: 'Light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('shows records in the shared blocks: a sortable table, a JSON tree and a diff', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('recall-results')).toBeVisible({ timeout: 30_000 });
+
+  const memories = page.getByTestId('memories');
+  await memories.getByRole('button', { name: 'Content' }).click();
+  await expect(memories.locator('th', { hasText: 'Content' })).toHaveAttribute(
+    'aria-sort',
+    'ascending',
+  );
+  const first = memories.locator('tbody tr').first();
+  await expect(first).toContainText('I am allergic to peanuts');
+
+  const decision = page.getByTestId('decisions').locator(':scope > li').last();
+  await decision.getByText('The recorded event').click();
+  const tree = decision.getByRole('group', { name: 'JSON' });
+  await expect(tree).toContainText('"add"');
+  await expect(decision.locator('figcaption').getByRole('button', { name: 'Copy' })).toBeVisible();
+
+  // An update shows the statement it replaced as a removed line and the new one as an added line.
+  await page.getByRole('button', { name: 'Refine and complement' }).click();
+  const update = page.getByTestId('decisions').locator(':scope > li', { hasText: 'update' });
+  await expect(update.locator('.t-del')).toHaveText('- I drink coffee every morning', {
+    timeout: 30_000,
+  });
+  await expect(update.locator('.t-add')).toHaveText('+ I drink coffee every morning with oat milk');
 });

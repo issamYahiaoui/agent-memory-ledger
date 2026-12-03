@@ -1,18 +1,19 @@
-import { SubjectPicker } from '@/components/subject-picker';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { connection } from 'next/server';
+import { DataTable, type Column } from '@/components/blocks';
+import { PageHead, SubjectView } from '@/components/page';
 import { ledger, param } from '@/lib/ledger';
 
 export const metadata = { title: 'Memories · Ledger' };
+
+const STATE = { active: 'ok', superseded: 'warn', forgotten: 'fail' } as const;
+
+const COLUMNS: readonly Column[] = [
+  { key: 'content', label: 'Content' },
+  { key: 'status', label: 'Status' },
+  { key: 'importance', label: 'Importance', num: true },
+  { key: 'event', label: 'Last event' },
+  { key: 'updated', label: 'Updated' },
+];
 
 /** Memories per subject, every status, with the ledger events behind each one. */
 export default async function MemoriesPage({
@@ -28,75 +29,55 @@ export default async function MemoriesPage({
   const memories =
     selected === undefined ? [] : await client.listMemories(selected, { includeInactive: true });
   const events = await Promise.all(memories.map((m) => client.memoryEvents(m.id)));
+  const active = memories.filter((m) => m.status === 'active').length;
+
+  const rows = memories.map((m, i) => {
+    const last = events[i]?.at(-1);
+    const reason = (last?.data['provenance'] as { reason?: string } | undefined)?.reason;
+    const content = m.content === '' ? 'forgotten' : m.content;
+    const event = `${last?.type ?? ''}${reason === undefined ? '' : `: ${reason}`}`;
+    return {
+      id: m.id,
+      cells: {
+        content: {
+          value: content,
+          node: (
+            <span className={m.status === 'active' ? undefined : 'muted'}>
+              {m.content === '' ? <em>{content}</em> : content}
+              {m.contradicts.length > 0 && (
+                <span className="meta"> · contradicts {m.contradicts.length}</span>
+              )}
+            </span>
+          ),
+        },
+        status: {
+          value: m.status,
+          node: <span className={`state ${STATE[m.status]}`}>{m.status}</span>,
+        },
+        importance: { value: m.importance.toFixed(2) },
+        event: {
+          value: event,
+          node: (
+            <span className="meta">
+              <code>{last?.type}</code>
+              {reason !== undefined && `: ${reason}`}
+            </span>
+          ),
+        },
+        updated: {
+          value: new Date(m.updatedAt).toISOString().slice(0, 16).replace('T', ' '),
+        },
+      },
+    };
+  });
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
-      <aside>
-        <h2 className="mb-2 text-sm font-medium">Subjects</h2>
-        <SubjectPicker subjects={subjects} selected={selected} basePath="/memories" />
-      </aside>
-      <section className="space-y-4">
-        <h1 className="text-3xl">Memories {selected === undefined ? '' : `about ${selected}`}</h1>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {memories.filter((m) => m.status === 'active').length} active of {memories.length}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Content</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Importance</TableHead>
-                  <TableHead>Last event</TableHead>
-                  <TableHead>Updated</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {memories.map((m, i) => {
-                  const last = events[i]?.at(-1);
-                  const reason = (last?.data['provenance'] as { reason?: string } | undefined)
-                    ?.reason;
-                  return (
-                    <TableRow
-                      key={m.id}
-                      className={m.status === 'active' ? '' : 'text-muted-foreground'}
-                    >
-                      <TableCell className="max-w-md whitespace-normal">
-                        {m.content || <em className="text-muted-foreground">forgotten</em>}
-                        {m.contradicts.length > 0 && (
-                          <Badge variant="outline" className="ml-2">
-                            contradicts {m.contradicts.length}
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          className={`state ${{ active: 'ok', superseded: 'warn', forgotten: 'fail' }[m.status]}`}
-                        >
-                          {m.status}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {m.importance.toFixed(2)}
-                      </TableCell>
-                      <TableCell className="max-w-xs whitespace-normal text-xs text-muted-foreground">
-                        <span className="font-mono">{last?.type}</span>
-                        {reason !== undefined && <span>: {reason}</span>}
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground tabular-nums">
-                        {new Date(m.updatedAt).toISOString().slice(0, 16).replace('T', ' ')}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </section>
-    </div>
+    <SubjectView subjects={subjects} selected={selected} basePath="/memories">
+      <PageHead
+        title={`Memories ${selected === undefined ? '' : `about ${selected}`}`}
+        intro={`${active} active of ${memories.length}, every status included. The last event says why each one looks the way it does.`}
+      />
+      <DataTable title="memories" columns={COLUMNS} rows={rows} filter="Filter memories" />
+    </SubjectView>
   );
 }

@@ -1,5 +1,6 @@
 import type { RecallResult } from '../../../src/retrieval/application/recall.js';
 import type { RecallWeights } from '../../../src/retrieval/domain/scoring.js';
+import { JsonBlock } from './blocks.js';
 import { ScoreBar } from './score-bar.js';
 
 const FACTORS = ['similarity', 'recency', 'importance'] as const;
@@ -55,6 +56,10 @@ export function RecallResults({ query, result }: { query: string; result: Recall
           </li>
         ))}
       </ol>
+      <details className="fold">
+        <summary className="meta">The response as JSON</summary>
+        <JsonBlock title="recall" value={result} />
+      </details>
     </div>
   );
 }

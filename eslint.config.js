@@ -16,6 +16,8 @@ export default defineConfig(
       'playground/test-results/',
       'playground/playwright-report/',
       '.stats/',
+      // Downloaded design system: kept byte for byte.
+      '**/ink.js',
     ],
   },
   eslint.configs.recommended,

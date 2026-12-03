@@ -1,5 +1,6 @@
 import type { PolicyDecision } from '../../../src/policy/domain/decision.js';
 import type { DecisionKind } from '../../../src/policy/domain/policy.js';
+import { CodeBlock, DataTable, JsonBlock, type Column } from './blocks.js';
 
 /** A decision is told apart by its word and a shape, never by colour. */
 const STATE: Record<DecisionKind, string> = {
@@ -10,7 +11,21 @@ const STATE: Record<DecisionKind, string> = {
   contradiction: 'fail',
 };
 
+const COLUMNS: readonly Column[] = [
+  { key: 'id', label: 'Memory' },
+  { key: 'content', label: 'Content' },
+  { key: 'similarity', label: 'Similarity', num: true },
+  { key: 'relation', label: 'Relation' },
+];
+
 const short = (id: string) => id.slice(0, 8);
+
+/** An update replaces what the memory said: shown as the line removed and the line added. */
+function updateDiff(d: PolicyDecision): string | null {
+  if (d.kind !== 'update') return null;
+  const before = d.inputs.comparisons.find((c) => c.memoryId === d.targetMemoryId);
+  return before === undefined ? null : `- ${before.content}\n+ ${d.inputs.candidate.content}`;
+}
 
 /** The decision ledger as a timeline, newest first: what the policy saw, decided, and why. */
 export function DecisionList({ decisions }: { decisions: readonly PolicyDecision[] }) {
@@ -19,36 +34,49 @@ export function DecisionList({ decisions }: { decisions: readonly PolicyDecision
   }
   return (
     <ol className="items" data-testid="decisions">
-      {[...decisions].reverse().map((d) => (
-        <li key={d.decisionId} className="item">
-          <div className="item-line">
-            <span className={`state ${STATE[d.kind]}`}>{d.kind}</span>
-            <span className="grow">{d.inputs.candidate.content}</span>
-            <span className="meta num">importance {d.inputs.candidate.importance.toFixed(1)}</span>
-          </div>
-          <p className="muted">
-            {d.reason.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, (id) => short(id))}
-          </p>
-          {d.inputs.comparisons.length > 0 && (
-            <details>
-              <summary className="meta">
-                {d.inputs.comparisons.length} comparison
-                {d.inputs.comparisons.length === 1 ? '' : 's'} the policy saw
-              </summary>
-              <ul className="comparisons">
-                {d.inputs.comparisons.map((c) => (
-                  <li key={c.memoryId} className="item-line">
-                    <code className="meta">{short(c.memoryId)}</code>
-                    <span className="grow">{c.content}</span>
-                    <span className="num">{c.similarity.toFixed(2)}</span>
-                    <span className="meta">{c.relation}</span>
-                  </li>
-                ))}
-              </ul>
+      {[...decisions].reverse().map((d) => {
+        const diff = updateDiff(d);
+        const count = d.inputs.comparisons.length;
+        return (
+          <li key={d.decisionId} className="item">
+            <div className="item-line">
+              <span className={`state ${STATE[d.kind]}`}>{d.kind}</span>
+              <span className="grow">{d.inputs.candidate.content}</span>
+              <span className="meta num">
+                importance {d.inputs.candidate.importance.toFixed(1)}
+              </span>
+            </div>
+            <p className="muted">
+              {d.reason.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, (id) => short(id))}
+            </p>
+            {diff !== null && <CodeBlock title="memory content" lang="diff" source={diff} />}
+            {count > 0 && (
+              <details className="fold">
+                <summary className="meta">
+                  {count} comparison{count === 1 ? '' : 's'} the policy saw
+                </summary>
+                <DataTable
+                  title="comparisons"
+                  columns={COLUMNS}
+                  rows={d.inputs.comparisons.map((c) => ({
+                    id: c.memoryId,
+                    cells: {
+                      id: { value: short(c.memoryId), node: <code>{short(c.memoryId)}</code> },
+                      content: { value: c.content },
+                      similarity: { value: c.similarity.toFixed(2) },
+                      relation: { value: c.relation },
+                    },
+                  }))}
+                />
+              </details>
+            )}
+            <details className="fold">
+              <summary className="meta">The recorded event</summary>
+              <JsonBlock title="event" value={d} />
             </details>
-          )}
-        </li>
-      ))}
+          </li>
+        );
+      })}
     </ol>
   );
 }

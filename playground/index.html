@@ -11,6 +11,8 @@
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <title>Ledger playground</title>
     <script src="/theme.js"></script>
+    <!-- Loaded before the body exists: it only defines window.ink for the React blocks. -->
+    <script src="/ink.js"></script>
     <link rel="stylesheet" href="/ink.css" />
   </head>
   <body>

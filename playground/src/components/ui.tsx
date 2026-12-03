@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
+import { ThemeButton } from './blocks.js';
 
 export const REPO = 'https://github.com/issamYahiaoui/agent-memory-ledger';
 const ALL_PROJECTS = 'https://agent-stack.mr-issam-yahiaoui.workers.dev';
 
-/** The site header: the name in plain type, the source, every project, and the theme switch. */
+/** The site header: the name in plain type, every project, the source, and the theme switch. */
 export function TopBar() {
   return (
     <header className="top">
@@ -12,26 +13,20 @@ export function TopBar() {
           Ledger
         </a>
         <nav aria-label="Site">
-          <a href={REPO} data-keep>
-            GitHub
-          </a>
           <a href={ALL_PROJECTS} data-keep>
             All projects
           </a>
+          <a href={REPO} data-keep>
+            GitHub
+          </a>
         </nav>
-        <button
-          type="button"
-          className="theme"
-          data-theme-toggle
-          aria-label="Switch between dark and light theme"
-        >
-          Theme
-        </button>
+        <ThemeButton />
       </div>
     </header>
   );
 }
 
+/** A step of the playground: its heading, a line on what it does, then its content. */
 export function Section({
   id,
   title,
@@ -44,12 +39,12 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="card stack">
-      <div className="section-head">
+    <section aria-labelledby={id} className="card step">
+      <div className="step-head">
         <h2 id={id}>{title}</h2>
         {hint !== undefined && <p className="meta">{hint}</p>}
       </div>
-      {children}
+      <div className="stack">{children}</div>
     </section>
   );
 }

@@ -13,13 +13,13 @@ const links = [
 export function SectionNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Inspector" className="chips py-4">
+    <nav aria-label="Inspector" className="chips views">
       {links.map((l) => (
         <Link
           key={l.href}
           href={l.href}
           aria-current={path.startsWith(l.href) ? 'page' : undefined}
-          className="chip inline-flex items-center aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background"
+          className="chip"
         >
           {l.label}
         </Link>

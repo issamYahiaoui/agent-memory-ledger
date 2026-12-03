@@ -1,24 +1,37 @@
-/* Playground rules on top of ink.css (loaded by index.html). Only its tokens, so both themes and
-   the black and white palette come from one place. */
+/* Playground rules on top of ink.css (loaded by index.html). Only its tokens and its spacing scale
+   (4, 8, 12, 16, 24, 32, 40, 60, 88), so both themes and every gap come from one place. A heading
+   sits 12px above its intro and the content starts 24px below that; gaps inside a group are
+   smaller than gaps between groups. */
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-24);
-  padding-block: var(--space-40) 0;
+  padding-block-start: var(--space-40);
 }
 .intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-12);
 }
-.card h2 {
-  font-size: 22px;
-}
-.section-head {
+
+/* A step: heading, its line, then the content. Columns never grow past the page: wide tables and
+   trees scroll inside their block. */
+.step {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+}
+.step h2 {
+  font-size: 24px;
+}
+.step-head {
+  display: grid;
+  gap: var(--space-12);
 }
 .fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-12);
+  gap: var(--space-16);
 }
 .textarea {
   min-height: 150px;
@@ -27,10 +40,16 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* A button and the line that explains it share one centre line. */
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+}
 
-/* Lists of decisions, memories and results. */
-.items,
-.comparisons {
+/* Decisions and recall results: everything starts and ends 16px inside the item. */
+.items {
   display: grid;
   gap: var(--space-8);
   margin: 0;
@@ -39,21 +58,19 @@
 }
 .item {
   display: grid;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  padding: var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-tile);
   background: var(--page);
   font-size: 14px;
 }
-.item.item-line {
-  display: flex;
-}
 .item-line {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-8);
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
 }
 .grow {
   flex: 1;
@@ -63,35 +80,39 @@
 .num {
   font-variant-numeric: tabular-nums;
 }
+.fold[open] > summary {
+  margin-bottom: var(--space-12);
+}
+
+/* Memories: a row's text, state and buttons share one centre line. */
+.memories .data td {
+  vertical-align: middle;
+}
+.cell-lines {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 160px;
+}
+.step .stack {
+  grid-template-columns: minmax(0, 1fr);
+}
 .actions {
   display: flex;
   gap: var(--space-8);
-}
-.comparisons {
-  margin-top: var(--space-8);
-  gap: var(--space-4);
-  font-size: 13px;
-}
-summary {
-  cursor: pointer;
-}
-.items .btn {
-  min-height: 36px;
-  padding: 0 16px;
-  font-size: 14px;
 }
 
 /* Weight sliders. */
 .weights {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-12);
+  gap: var(--space-16);
   margin: 0;
   padding: 0;
   border: 0;
 }
 .weights legend {
   margin-bottom: var(--space-8);
+  padding: 0;
 }
 .weight {
   display: grid;
@@ -101,6 +122,7 @@ summary {
 .weight input {
   width: 100%;
   min-height: 24px;
+  margin: 0;
   accent-color: var(--ink);
 }
 
@@ -144,7 +166,7 @@ summary {
   width: 14px;
   height: 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 @media (max-width: 820px) {
@@ -153,10 +175,8 @@ summary {
   }
 }
 @media (max-width: 520px) {
-  .top nav a,
-  .theme {
-    padding-inline: 10px;
-    white-space: nowrap;
+  .step {
+    padding: var(--space-16);
   }
   .fields,
   .weights {
