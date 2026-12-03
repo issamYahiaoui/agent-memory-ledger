@@ -140,7 +140,7 @@ export function App() {
       </a>
       <TopBar />
       <main id="main" className="wrap page">
-        <div className="stack intro">
+        <div className="intro">
           <p className="eyebrow">Playground</p>
           <h1>Ledger playground</h1>
           <p className="lead">
@@ -228,11 +228,11 @@ export function App() {
                 }}
               />
             </div>
-            <div className="item-line">
+            <div className="act">
               <Button variant="primary" disabled={busy} onClick={remember}>
                 Remember
               </Button>
-              <span className="meta grow">
+              <span className="meta">
                 Adds to what is stored. Changing the comparator or the example starts over.
               </span>
             </div>
@@ -259,7 +259,7 @@ export function App() {
               />
             </div>
             <WeightSliders weights={weights} onChange={setWeights} />
-            <div>
+            <div className="act">
               <Button variant="primary" disabled={busy} onClick={recall}>
                 Recall
               </Button>
