@@ -1,3 +1,12 @@
+# [0.3.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+### Features
+
+* **demo:** record captions and title slides in black and white ([a13365f](https://github.com/issamYahiaoui/agent-memory-ledger/commit/a13365f4b4388be8a6600e9c60a5ba126de988d9))
+* **inspector:** restyle in black and white with ink.css ([748ae96](https://github.com/issamYahiaoui/agent-memory-ledger/commit/748ae967fad14b676cfd0a1c6d99e7613d6c6989))
+* **playground:** restyle in black and white with ink.css ([08ea92f](https://github.com/issamYahiaoui/agent-memory-ledger/commit/08ea92ff3f952d0b4d92d988f772139f5f0e547f))
+* **playground:** run the policy, ledger and recall in the browser on PGlite ([0aee60b](https://github.com/issamYahiaoui/agent-memory-ledger/commit/0aee60b9909633a227ddc11877efcd314b55a2ea))
+
 # [0.2.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 ### Features
