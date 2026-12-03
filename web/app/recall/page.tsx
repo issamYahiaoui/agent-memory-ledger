@@ -12,7 +12,7 @@ export default async function RecallPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Recall playground</h1>
+        <h1 className="text-3xl">Recall playground</h1>
         <p className="text-sm text-muted-foreground">
           Each bar is the score: similarity, recency and importance, each times its weight.
         </p>

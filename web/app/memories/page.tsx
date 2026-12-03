@@ -30,15 +30,13 @@ export default async function MemoriesPage({
   const events = await Promise.all(memories.map((m) => client.memoryEvents(m.id)));
 
   return (
-    <div className="grid gap-8 md:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
       <aside>
         <h2 className="mb-2 text-sm font-medium">Subjects</h2>
         <SubjectPicker subjects={subjects} selected={selected} basePath="/memories" />
       </aside>
       <section className="space-y-4">
-        <h1 className="text-xl font-semibold">
-          Memories {selected === undefined ? '' : `about ${selected}`}
-        </h1>
+        <h1 className="text-3xl">Memories {selected === undefined ? '' : `about ${selected}`}</h1>
         <Card>
           <CardHeader>
             <CardTitle className="text-sm font-medium text-muted-foreground">
@@ -62,19 +60,24 @@ export default async function MemoriesPage({
                   const reason = (last?.data['provenance'] as { reason?: string } | undefined)
                     ?.reason;
                   return (
-                    <TableRow key={m.id} className={m.status === 'active' ? '' : 'opacity-60'}>
+                    <TableRow
+                      key={m.id}
+                      className={m.status === 'active' ? '' : 'text-muted-foreground'}
+                    >
                       <TableCell className="max-w-md whitespace-normal">
                         {m.content || <em className="text-muted-foreground">forgotten</em>}
                         {m.contradicts.length > 0 && (
-                          <Badge variant="destructive" className="ml-2">
+                          <Badge variant="outline" className="ml-2">
                             contradicts {m.contradicts.length}
                           </Badge>
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={m.status === 'active' ? 'default' : 'outline'}>
+                        <span
+                          className={`state ${{ active: 'ok', superseded: 'warn', forgotten: 'fail' }[m.status]}`}
+                        >
                           {m.status}
-                        </Badge>
+                        </span>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {m.importance.toFixed(2)}
