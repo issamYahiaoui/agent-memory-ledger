@@ -3,7 +3,7 @@ import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { toSnapshot } from '../../memories/adapters/drizzle-memory.repository.js';
 import type { MemorySnapshot } from '../../memories/domain/memory.js';
 import { MemoryId, type SubjectId, type TenantId } from '../../memories/domain/value-objects.js';
-import { Database } from '../../shared/database/database.js';
+import { SqlDatabase } from '../../shared/database/sql-database.js';
 import { memories } from '../../shared/database/schema.js';
 import type { Candidate } from '../domain/scoring.js';
 import {
@@ -22,7 +22,7 @@ const vectorLiteral = (v: readonly number[]) => `[${v.join(',')}]`;
  */
 @Injectable()
 export class DrizzleRecallIndex extends RecallIndex {
-  constructor(private readonly database: Database) {
+  constructor(private readonly database: SqlDatabase) {
     super();
   }
 

@@ -11,7 +11,7 @@ import {
   SubjectId,
   TenantId,
 } from '../../memories/domain/value-objects.js';
-import { Database } from '../../shared/database/database.js';
+import { SqlDatabase } from '../../shared/database/sql-database.js';
 import { policyDecisions } from '../../shared/database/schema.js';
 import { DecisionLedger } from '../application/ports.js';
 import { RELATIONS } from '../domain/comparison.js';
@@ -37,7 +37,7 @@ const storedInputs = z.object({
 /** Postgres adapter: decisions and the memory events they cause commit in one transaction. */
 @Injectable()
 export class DrizzleDecisionLedger extends DecisionLedger {
-  constructor(private readonly database: Database) {
+  constructor(private readonly database: SqlDatabase) {
     super();
   }
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, inArray, max, sql } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
-import { Database, type Tx } from '../../shared/database/database.js';
+import { SqlDatabase, type Tx } from '../../shared/database/sql-database.js';
 import { ledgerEvents, memories } from '../../shared/database/schema.js';
 import {
   ConcurrentWriteError,
@@ -22,7 +22,7 @@ type LedgerEventRow = typeof ledgerEvents.$inferSelect;
 /** Postgres adapter: the `ledger_events` table is the source of truth, `memories` its projection. */
 @Injectable()
 export class DrizzleMemoryRepository extends MemoryRepository {
-  constructor(private readonly database: Database) {
+  constructor(private readonly database: SqlDatabase) {
     super();
   }
 
@@ -89,7 +89,7 @@ export class DrizzleMemoryRepository extends MemoryRepository {
  * must write memories atomically with records of their own (the policy decision ledger).
  */
 export async function commitInTransaction(
-  database: Database,
+  database: SqlDatabase,
   aggregates: readonly Memory[],
   alsoWrite: (tx: Tx) => Promise<void>,
 ): Promise<void> {
