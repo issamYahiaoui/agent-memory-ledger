@@ -1,9 +1,11 @@
 name: Deploy
 
-# Deploys the release to Cloudflare after the Release workflow succeeds on main: the API as a
-# Cloudflare Container (deploy/api), the inspector on Workers through OpenNext (web/). Then it
-# smoke-tests both live URLs and fails loudly, noting the failure on the release. Skipped with a
-# notice when the Cloudflare secrets are not set. Nothing is ever deployed from a laptop.
+# Deploys the release to Cloudflare after the Release workflow succeeds on main: the playground as
+# a static site on Workers static assets (playground/), the API as a Cloudflare Container
+# (deploy/api) and the inspector on Workers through OpenNext (web/). Then it smoke-tests each live
+# URL and fails loudly, noting the failure on the release. The playground needs only the Cloudflare
+# secrets; the API and the inspector also need the database and key secrets. Whatever is missing
+# is skipped with a notice. Nothing is ever deployed from a laptop.
 on:
   workflow_run:
     workflows: [Release]
@@ -33,13 +35,18 @@ jobs:
       - name: Check secrets
         id: secrets
         run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice title=Deploy skipped::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID. Set them to deploy to Cloudflare."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           missing=""
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID DATABASE_URL LEDGER_DEMO_API_KEY FORGET_CONFIRMATION_SECRET; do
+          for name in DATABASE_URL LEDGER_DEMO_API_KEY FORGET_CONFIRMATION_SECRET; do
             [ -z "${!name}" ] && missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "::notice title=Deploy skipped::Missing secrets:$missing (NEON_DATABASE_URL for DATABASE_URL). Set them to deploy to Cloudflare."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=API and inspector skipped::Missing secrets:$missing (NEON_DATABASE_URL for DATABASE_URL). Only the playground is deployed."
+            echo "skip_api=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7
         if: steps.secrets.outputs.skip != 'true'
@@ -55,12 +62,34 @@ jobs:
           cache: pnpm
       - if: steps.secrets.outputs.skip != 'true'
         run: pnpm install --frozen-lockfile
-      - name: Migrate the Neon database
+      - name: Deploy the playground
+        id: playground
         if: steps.secrets.outputs.skip != 'true'
+        working-directory: playground
+        run: |
+          pnpm build
+          cp ../docs/walkthrough.mp4 dist/walkthrough.mp4
+          pnpm exec wrangler deploy | tee /tmp/playground-deploy.log
+          echo "url=$(grep -o 'https://[^ ]*workers.dev' /tmp/playground-deploy.log | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Smoke test the playground
+        if: steps.secrets.outputs.skip != 'true'
+        working-directory: playground
+        env:
+          PLAYGROUND_URL: ${{ steps.playground.outputs.url }}
+        run: |
+          set -e
+          [ -n "$PLAYGROUND_URL" ] || { echo "::error::no playground URL in the wrangler output"; exit 1; }
+          curl -fsS "$PLAYGROUND_URL/" | grep -q 'Ledger playground'
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e --project desktop
+          echo "### Live" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Playground: $PLAYGROUND_URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Migrate the Neon database
+        if: steps.secrets.outputs.skip != 'true' && steps.secrets.outputs.skip_api != 'true'
         run: pnpm build && pnpm db:migrate
       - name: Deploy the API container
         id: api
-        if: steps.secrets.outputs.skip != 'true'
+        if: steps.secrets.outputs.skip != 'true' && steps.secrets.outputs.skip_api != 'true'
         working-directory: deploy/api
         run: |
           printf '{"DATABASE_URL":"%s","BOOTSTRAP_API_KEY":"%s","FORGET_CONFIRMATION_SECRET":"%s"}' \
@@ -71,7 +100,7 @@ jobs:
           echo "url=$(grep -o 'https://[^ ]*workers.dev' /tmp/api-deploy.log | head -1)" >> "$GITHUB_OUTPUT"
       - name: Deploy the inspector
         id: inspector
-        if: steps.secrets.outputs.skip != 'true'
+        if: steps.secrets.outputs.skip != 'true' && steps.secrets.outputs.skip_api != 'true'
         working-directory: web
         env:
           LEDGER_API_URL: ${{ steps.api.outputs.url }}
@@ -84,8 +113,8 @@ jobs:
           pnpm exec wrangler secret bulk /tmp/web-secrets.json
           rm /tmp/web-secrets.json
           echo "url=$(grep -o 'https://[^ ]*workers.dev' /tmp/web-deploy.log | head -1)" >> "$GITHUB_OUTPUT"
-      - name: Smoke test
-        if: steps.secrets.outputs.skip != 'true'
+      - name: Smoke test the API and the inspector
+        if: steps.secrets.outputs.skip != 'true' && steps.secrets.outputs.skip_api != 'true'
         env:
           API_URL: ${{ steps.api.outputs.url }}
           WEB_URL: ${{ steps.inspector.outputs.url }}
@@ -103,7 +132,6 @@ jobs:
           status=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/memories?subjectId=smoke")
           [ "$status" = 401 ] || { echo "::error::expected 401 without a key, got $status"; exit 1; }
           curl -fsS "$WEB_URL/memories" | grep -q 'Ledger'
-          echo "### Live" >> "$GITHUB_STEP_SUMMARY"
           echo "- API: $API_URL" >> "$GITHUB_STEP_SUMMARY"
           echo "- Inspector: $WEB_URL" >> "$GITHUB_STEP_SUMMARY"
       - name: Report a failed smoke test on the release

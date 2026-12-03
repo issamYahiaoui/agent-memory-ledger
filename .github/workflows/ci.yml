@@ -136,6 +136,23 @@ jobs:
       - name: Inspector end-to-end (API and inspector started by Playwright)
         run: pnpm --filter @agent-memory-ledger/inspector test:e2e
 
+  playground:
+    runs-on: ubuntu-latest
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:playground
+      - run: pnpm --filter @agent-memory-ledger/playground exec playwright install --with-deps chromium
+      - name: Playground end-to-end (the built static site, desktop and phone)
+        run: pnpm --filter @agent-memory-ledger/playground test:e2e
+
   docker:
     runs-on: ubuntu-latest
     steps:
