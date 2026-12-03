@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator } from '../application/ports.js';
 
@@ -12,6 +11,7 @@ export class SystemClock extends Clock {
 @Injectable()
 export class RandomUuidGenerator extends IdGenerator {
   next(): string {
-    return randomUUID();
+    // Web Crypto: the same in Node 22 and in browsers.
+    return globalThis.crypto.randomUUID();
   }
 }

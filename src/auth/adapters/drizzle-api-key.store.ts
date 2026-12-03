@@ -2,13 +2,13 @@ import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { and, eq, isNull } from 'drizzle-orm';
 import { TenantId } from '../../memories/domain/value-objects.js';
-import { Database } from '../../shared/database/database.js';
+import { SqlDatabase } from '../../shared/database/sql-database.js';
 import { apiKeys } from '../../shared/database/schema.js';
 import { ApiKeyStore, RandomSource, type ApiKeyRecord } from '../application/ports.js';
 
 @Injectable()
 export class DrizzleApiKeyStore extends ApiKeyStore {
-  constructor(private readonly database: Database) {
+  constructor(private readonly database: SqlDatabase) {
     super();
   }
 

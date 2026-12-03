@@ -15,8 +15,9 @@ A memory service for agents where every write records why it happened and every 
   <img src="assets/demo.gif" alt="The inspector: the decision ledger with the comparisons behind a decision, then the recall playground with one score bar per result, re-ranked when importance is weighted up" width="900">
 </p>
 
-[Still image](assets/demo.png) · [Walkthrough video, 1.5 min](docs/walkthrough.mp4) · Live: deployed to
-Cloudflare by the Deploy workflow after each release; the URLs are in its job summary.
+[Still image](assets/demo.png) · [Walkthrough video, 1.5 min](docs/walkthrough.mp4) · Live: the
+[browser playground](#playground) is deployed to Cloudflare by the Deploy workflow after each
+release; its URL is in the job summary.
 
 ## Quickstart
 
@@ -70,11 +71,11 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 7.8 ms / 36.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 8.2 ms / 33.7 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 6,128 / 2,419 | scc: TypeScript 6028, CSS 89, JavaScript 11 |
-| Tests | 147 unit, 42 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 60.6% | Vitest v8 coverage of `src/` and the client |
+| Lines of code (source / tests) | 7,003 / 2,541 | scc: TypeScript 6853, CSS 139, JavaScript 11 |
+| Tests | 152 unit, 42 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 67.9% | Vitest v8 coverage of `src/` and the client |
 | Test suite wall time | 3.6 s unit, 12.2 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `40cf58e`, 2026-12-02 |
-| Direct runtime dependencies | 28 service, 1 client, 10 inspector | `dependencies` in each package.json |
+| Direct runtime dependencies | 28 service, 1 client, 10 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
 <!-- STATS:END -->
@@ -183,6 +184,19 @@ const { results } = await ledger.recall({ subjectId: 'ada', query: 'tea' });
 decision ledger as a timeline with every comparison, and a recall playground with weight sliders
 and one stacked score bar per result. It reads through the typed client with a server-side key.
 
+### Playground
+
+`playground/` is a static site that runs Ledger's own write policy, decision ledger, recall and
+forget code in the browser, on [PGlite](https://pglite.dev) (Postgres compiled to WebAssembly) with
+pgvector and the same Drizzle migrations as the service. It opens with the first of three examples already
+decided and recalled, and lets you edit the conversation, the query and the weights.
+Extraction is the heuristic extractor and embeddings come from the hashing embedder, so it spends
+no tokens; nothing typed leaves the tab ([ADR 0012](docs/adr/0012-browser-playground-on-pglite.md)).
+
+```sh
+pnpm build:playground && pnpm --filter @agent-memory-ledger/playground preview   # http://localhost:3003
+```
+
 ### Observability
 
 `make obs` starts everything plus `grafana/otel-lgtm` on http://localhost:3002 with the
@@ -247,6 +261,7 @@ make lint typecheck test-unit   # no database needed
 make db migrate test-e2e        # Postgres in Docker, then integration and end-to-end tests
 make bench stats                # regenerate the numbers above (stats needs scc)
 make demo                       # regenerate the GIF and the walkthrough from the running stack
+pnpm --filter @agent-memory-ledger/playground dev   # the browser playground on :3003
 ```
 
 ## Contributing

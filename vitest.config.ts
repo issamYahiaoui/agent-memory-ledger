@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['src/**/*.spec.ts', 'packages/*/src/**/*.spec.ts'],
+    include: ['src/**/*.spec.ts', 'packages/*/src/**/*.spec.ts', 'playground/src/**/*.spec.ts'],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
