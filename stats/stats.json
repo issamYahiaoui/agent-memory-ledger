@@ -1,10 +1,10 @@
 {
   "loc": {
-    "source": 7003,
-    "tests": 2541,
+    "source": 7135,
+    "tests": 2596,
     "languages": {
-      "TypeScript": 6853,
-      "CSS": 139,
+      "TypeScript": 6915,
+      "CSS": 209,
       "JavaScript": 11
     }
   },

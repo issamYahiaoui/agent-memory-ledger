@@ -7,6 +7,8 @@ A memory service for agents where every write records why it happened and every 
   <img src="assets/banner-dark.svg#gh-dark-mode-only" alt="Ledger: a memory service for agents where every write records why it happened and every recall shows its score" width="100%">
 </p>
 
+**[Try it in your browser](https://agent-memory-ledger-playground.mr-issam-yahiaoui.workers.dev)**: no install, no sign-up, no key.
+
 [![CI](https://github.com/issamYahiaoui/agent-memory-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/issamYahiaoui/agent-memory-ledger/actions/workflows/ci.yml)
 ![Node 22](https://img.shields.io/badge/node-22-339933)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
@@ -15,9 +17,9 @@ A memory service for agents where every write records why it happened and every 
   <img src="assets/demo.gif" alt="The inspector: the decision ledger with the comparisons behind a decision, then the recall playground with one score bar per result, re-ranked when importance is weighted up" width="900">
 </p>
 
-[Still image](assets/demo.png) · [Walkthrough video, 1.5 min](docs/walkthrough.mp4) · Live: the
-[browser playground](#playground) is deployed to Cloudflare by the Deploy workflow after each
-release; its URL is in the job summary.
+[Still image](assets/demo.png) · [Walkthrough video, 1.5 min](docs/walkthrough.mp4) · Live:
+[https://agent-memory-ledger-playground.mr-issam-yahiaoui.workers.dev](https://agent-memory-ledger-playground.mr-issam-yahiaoui.workers.dev), the [browser playground](#playground), deployed to
+Cloudflare by the Deploy workflow after each release.
 
 ## Quickstart
 
@@ -71,7 +73,7 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 7.8 ms / 36.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 8.2 ms / 33.7 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 7,003 / 2,541 | scc: TypeScript 6853, CSS 139, JavaScript 11 |
+| Lines of code (source / tests) | 7,135 / 2,596 | scc: TypeScript 6915, CSS 209, JavaScript 11 |
 | Tests | 152 unit, 42 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
 | Line coverage (unit tests) | 67.9% | Vitest v8 coverage of `src/` and the client |
 | Test suite wall time | 3.6 s unit, 12.2 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `40cf58e`, 2026-12-02 |
@@ -183,6 +185,13 @@ const { results } = await ledger.recall({ subjectId: 'ada', query: 'tea' });
 `web/` is the Next.js inspector: memories per subject with the last ledger event behind each, the
 decision ledger as a timeline with every comparison, and a recall playground with weight sliders
 and one stacked score bar per result. It reads through the typed client with a server-side key.
+
+Both web UIs share one black and white stylesheet, `ink.css`, with its fonts (Outfit, DM Sans and
+JetBrains Mono, under the SIL Open Font License) served from the site itself. They are dark by
+default; the Theme button switches to light and the choice is remembered in the browser. States are
+a shape plus a word and score factors differ by fill pattern, so nothing depends on colour. The
+copies in `playground/public/` and `web/app/` are kept byte for byte; project rules live in
+`playground/src/playground.css` and `web/app/globals.css`.
 
 ### Playground
 
