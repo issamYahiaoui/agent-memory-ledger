@@ -25,3 +25,4 @@ playground/playwright-report/
 playground/.wrangler/
 # Downloaded design system: kept byte for byte, never reformatted.
 **/ink.css
+**/ink.js

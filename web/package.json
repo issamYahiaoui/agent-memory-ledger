@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3001",
-    "build": "next build && cp -r .next/static .next/standalone/web/.next/static",
+    "build": "next build && cp -r .next/static .next/standalone/web/.next/static && cp -r public .next/standalone/web/public",
     "start": "next start --port 3001",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test --trace off",
