@@ -80,7 +80,12 @@ jobs:
         run: |
           set -e
           [ -n "$PLAYGROUND_URL" ] || { echo "::error::no playground URL in the wrangler output"; exit 1; }
-          curl -fsS "$PLAYGROUND_URL/" | grep -q 'Ledger playground'
+          # A Worker's first deploy can take a minute to answer on workers.dev: retry for two minutes.
+          for i in $(seq 1 24); do
+            curl -fsS "$PLAYGROUND_URL/" | grep -q 'Ledger playground' && break
+            [ "$i" = 24 ] && { echo "::error::the playground does not answer at $PLAYGROUND_URL"; exit 1; }
+            sleep 5
+          done
           status=$(curl -s -o /tmp/404.html -w '%{http_code}' "$PLAYGROUND_URL/no-such-page")
           [ "$status" = 404 ] && grep -q 'Nothing is stored here' /tmp/404.html \
             || { echo "::error::expected the 404 page for an unknown path, got $status"; exit 1; }
