@@ -53,3 +53,43 @@ test('switches to a preset by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('decisions')).toContainText('contradiction', { timeout: 30_000 });
 });
+
+test('is dark by default and remembers the switch to light', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const html = page.locator('html');
+  await expect(html).not.toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+  await page.getByRole('button', { name: 'Switch between dark and light theme' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+});
+
+test('has the site header and no horizontal scroll', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('recall-results')).toBeVisible({ timeout: 30_000 });
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'Ledger' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'All projects' })).toHaveAttribute(
+    'href',
+    'https://agent-stack.mr-issam-yahiaoui.workers.dev',
+  );
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+// The local preview server falls back to index.html; Cloudflare serves 404.html for unknown paths,
+// which the deploy smoke test checks against the live site.
+test('has a 404 page in the same design', async ({ page }) => {
+  await page.goto('/404.html');
+  await expect(page.getByRole('heading', { name: 'Nothing is stored here.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open the playground' })).toHaveAttribute(
+    'href',
+    '/',
+  );
+});

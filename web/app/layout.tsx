@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SectionNav } from '@/components/section-nav';
+import { ThemeButton } from '@/components/theme-button';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -7,37 +9,49 @@ export const metadata: Metadata = {
   description: 'Memories, the decision ledger and recall scores of a Ledger tenant.',
 };
 
-const links = [
-  { href: '/memories', label: 'Memories' },
-  { href: '/decisions', label: 'Decision ledger' },
-  { href: '/recall', label: 'Recall playground' },
-];
+const REPO = 'https://github.com/issamYahiaoui/agent-memory-ledger';
+const ALL_PROJECTS = 'https://agent-stack.mr-issam-yahiaoui.workers.dev';
+
+// Runs before the first paint so a visitor who chose light never sees a dark flash.
+const THEME_SCRIPT = `try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen font-sans antialiased">
-        <header className="border-b">
-          <nav className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3 text-sm">
-            <span className="font-semibold">
-              <span aria-hidden>📒</span> Ledger
-            </span>
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-screen">
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <header className="top">
+          <div className="wrap">
+            <Link className="brand" href="/memories">
+              Ledger
+            </Link>
+            <nav aria-label="Site">
+              <a href={REPO} data-keep>
+                GitHub
+              </a>
+              <a href={ALL_PROJECTS} data-keep>
+                All projects
+              </a>
+            </nav>
+            <ThemeButton />
+          </div>
         </header>
-        <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
-        <footer className="mx-auto max-w-6xl px-6 pb-8 text-xs text-muted-foreground">
-          <a href="/walkthrough.mp4" className="hover:text-foreground">
-            Walkthrough video
-          </a>
+        <div className="wrap">
+          <SectionNav />
+        </div>
+        <main id="main" className="wrap pb-8">
+          {children}
+        </main>
+        <footer className="foot">
+          <div className="wrap">
+            <span>Ledger inspector</span>
+            <a href="/walkthrough.mp4">Walkthrough video</a>
+          </div>
         </footer>
       </body>
     </html>

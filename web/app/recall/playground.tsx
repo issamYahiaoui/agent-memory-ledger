@@ -22,12 +22,7 @@ export function RecallPlayground({ subjects }: { subjects: string[] }) {
       <form action={action} className="grid gap-4 md:grid-cols-[1fr_2fr_auto] md:items-end">
         <div className="space-y-2">
           <Label htmlFor="subjectId">Subject</Label>
-          <select
-            id="subjectId"
-            name="subjectId"
-            className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
-            defaultValue={subjects[0]}
-          >
+          <select id="subjectId" name="subjectId" className="select" defaultValue={subjects[0]}>
             {subjects.map((s) => (
               <option key={s}>{s}</option>
             ))}
@@ -65,7 +60,7 @@ export function RecallPlayground({ subjects }: { subjects: string[] }) {
                 onChange={(e) => {
                   setWeights({ ...weights, [f]: Number(e.target.value) });
                 }}
-                className="w-full accent-[var(--ledger)]"
+                className="w-full accent-[var(--ink)]"
               />
             </div>
           ))}

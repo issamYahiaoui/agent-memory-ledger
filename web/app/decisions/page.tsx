@@ -20,13 +20,13 @@ export default async function DecisionsPage({
   const decisions = selected === undefined ? [] : (await client.decisions(selected)).reverse();
 
   return (
-    <div className="grid gap-8 md:grid-cols-[220px_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
       <aside>
         <h2 className="mb-2 text-sm font-medium">Subjects</h2>
         <SubjectPicker subjects={subjects} selected={selected} basePath="/decisions" />
       </aside>
       <section className="space-y-4">
-        <h1 className="text-xl font-semibold">Decision ledger</h1>
+        <h1 className="text-3xl">Decision ledger</h1>
         {decisions.length === 0 && (
           <p className="text-sm text-muted-foreground">No decisions recorded for this subject.</p>
         )}
@@ -34,7 +34,7 @@ export default async function DecisionsPage({
           {decisions.map((d) => (
             <li key={d.decisionId} className="relative">
               <span
-                className="absolute -left-[29px] top-5 size-2.5 rounded-full bg-ledger"
+                className="absolute -left-[29px] top-5 size-2.5 rounded-full bg-foreground"
                 aria-hidden
               />
               <Card>

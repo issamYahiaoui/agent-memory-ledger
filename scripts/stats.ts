@@ -55,8 +55,11 @@ function linesOfCode(): Stats['loc'] {
       '--by-file',
       '--format',
       'json',
+      // The shared stylesheet and its fonts are copied in unchanged; they are not this project's code.
       '--exclude-dir',
-      'node_modules,dist,.next,coverage,meta',
+      'node_modules,dist,.next,coverage,meta,fonts',
+      '--not-match',
+      '(^|/)ink\\.css$',
       'src',
       'packages/client/src',
       'web/app',

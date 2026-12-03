@@ -8,10 +8,13 @@ on:
 permissions:
   contents: read
 
+# Every job has a timeout: a hung step (a stalled package download, for one) fails the run in
+# minutes instead of holding main without a release for the six-hour default.
 jobs:
   commits:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,6 +33,7 @@ jobs:
 
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: pgvector/pgvector:0.8.7-pg17
@@ -62,6 +66,7 @@ jobs:
 
   stats:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: pgvector/pgvector:0.8.7-pg17
@@ -107,6 +112,7 @@ jobs:
 
   inspector:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: pgvector/pgvector:0.8.7-pg17
@@ -138,6 +144,7 @@ jobs:
 
   playground:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       CI: 'true'
     steps:
@@ -155,6 +162,7 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4

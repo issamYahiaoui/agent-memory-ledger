@@ -20,18 +20,19 @@ async function caption(page: Page, text: string | null): Promise<void> {
     el.setAttribute(
       'style',
       'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:1000px;padding:14px 22px;' +
-        'background:rgba(17,24,39,.92);color:#fff;font:500 22px/1.35 ui-sans-serif,system-ui,sans-serif;' +
-        'border-radius:12px;border-left:6px solid #f59e0b;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.25)',
+        'background:#f5f5f5;color:#0a0a0a;font:500 22px/1.35 "DM Sans",system-ui,sans-serif;' +
+        'border:1px solid #757575;border-radius:60px;z-index:99999',
     );
     document.body.appendChild(el);
   }, text);
 }
 
 async function slide(page: Page, title: string, body: string): Promise<void> {
+  // Black and white, like the inspector it introduces.
   await page.setContent(`<body style="margin:0;height:100vh;display:flex;flex-direction:column;justify-content:center;
-    padding:0 120px;background:#0d1117;color:#f3f4f6;font-family:ui-sans-serif,system-ui,sans-serif">
-    <h1 style="font-size:56px;margin:0 0 24px">${title}</h1>
-    <pre style="font-size:22px;line-height:1.5;color:#d1d5db;white-space:pre-wrap;margin:0">${body}</pre></body>`);
+    padding:0 120px;background:#0a0a0a;color:#f5f5f5;font-family:'DM Sans',system-ui,sans-serif">
+    <h1 style="font:500 56px/1.1 Outfit,system-ui,sans-serif;letter-spacing:-0.03em;margin:0 0 24px">${title}</h1>
+    <pre style="font-size:22px;line-height:1.5;color:#bdbdbd;white-space:pre-wrap;margin:0">${body}</pre></body>`);
 }
 
 async function recall(page: Page, query: string, weights?: Record<string, number>): Promise<void> {

@@ -1,13 +1,13 @@
 import type { PolicyDecision } from '../../../src/policy/domain/decision.js';
 import type { DecisionKind } from '../../../src/policy/domain/policy.js';
-import { Badge } from './ui.js';
 
-const TONE: Record<DecisionKind, string> = {
-  add: 'bg-emerald-600/15 text-emerald-800 dark:text-emerald-300',
-  update: 'bg-sky-600/15 text-sky-800 dark:text-sky-300',
-  merge: 'bg-violet-600/15 text-violet-800 dark:text-violet-300',
-  reject: 'bg-zinc-500/20 text-zinc-700 dark:text-zinc-300',
-  contradiction: 'bg-red-600/15 text-red-800 dark:text-red-300',
+/** A decision is told apart by its word and a shape, never by colour. */
+const STATE: Record<DecisionKind, string> = {
+  add: 'ok',
+  update: 'ok',
+  merge: 'warn',
+  reject: '',
+  contradiction: 'fail',
 };
 
 const short = (id: string) => id.slice(0, 8);
@@ -15,35 +15,33 @@ const short = (id: string) => id.slice(0, 8);
 /** The decision ledger as a timeline, newest first: what the policy saw, decided, and why. */
 export function DecisionList({ decisions }: { decisions: readonly PolicyDecision[] }) {
   if (decisions.length === 0) {
-    return <p className="text-sm text-muted-foreground">No decisions yet.</p>;
+    return <p className="meta">No decisions yet.</p>;
   }
   return (
-    <ol className="space-y-3" data-testid="decisions">
+    <ol className="items" data-testid="decisions">
       {[...decisions].reverse().map((d) => (
-        <li key={d.decisionId} className="rounded-lg border border-border p-3 text-sm">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <Badge tone={TONE[d.kind]}>{d.kind}</Badge>
-            <span className="min-w-0 flex-1 break-words">{d.inputs.candidate.content}</span>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              importance {d.inputs.candidate.importance.toFixed(1)}
-            </span>
+        <li key={d.decisionId} className="item">
+          <div className="item-line">
+            <span className={`state ${STATE[d.kind]}`}>{d.kind}</span>
+            <span className="grow">{d.inputs.candidate.content}</span>
+            <span className="meta num">importance {d.inputs.candidate.importance.toFixed(1)}</span>
           </div>
-          <p className="mt-1 break-words text-muted-foreground">
+          <p className="muted">
             {d.reason.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, (id) => short(id))}
           </p>
           {d.inputs.comparisons.length > 0 && (
-            <details className="mt-2">
-              <summary className="cursor-pointer text-xs text-muted-foreground">
+            <details>
+              <summary className="meta">
                 {d.inputs.comparisons.length} comparison
                 {d.inputs.comparisons.length === 1 ? '' : 's'} the policy saw
               </summary>
-              <ul className="mt-1 space-y-1 text-xs">
+              <ul className="comparisons">
                 {d.inputs.comparisons.map((c) => (
-                  <li key={c.memoryId} className="flex gap-2">
-                    <code className="text-muted-foreground">{short(c.memoryId)}</code>
-                    <span className="min-w-0 flex-1 break-words">{c.content}</span>
-                    <span className="tabular-nums">{c.similarity.toFixed(2)}</span>
-                    <span className="text-muted-foreground">{c.relation}</span>
+                  <li key={c.memoryId} className="item-line">
+                    <code className="meta">{short(c.memoryId)}</code>
+                    <span className="grow">{c.content}</span>
+                    <span className="num">{c.similarity.toFixed(2)}</span>
+                    <span className="meta">{c.relation}</span>
                   </li>
                 ))}
               </ul>

@@ -32,3 +32,25 @@ test('memories, decision ledger and recall playground', async ({ page }) => {
   await expect(result.getByText('I like green tea in the morning')).toBeVisible();
   await expect(result.getByRole('img', { name: /^score / })).toBeVisible();
 });
+
+test('is dark by default, switches to light and keeps the choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/memories');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(header.getByRole('link', { name: 'All projects' })).toHaveAttribute(
+    'href',
+    'https://agent-stack.mr-issam-yahiaoui.workers.dev',
+  );
+  await header.getByRole('button', { name: 'Switch between dark and light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.goto('/decisions');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+test('answers an unknown path with the 404 page', async ({ page }) => {
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Nothing is stored here.' })).toBeVisible();
+});

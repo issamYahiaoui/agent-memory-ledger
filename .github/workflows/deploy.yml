@@ -24,6 +24,7 @@ jobs:
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -80,6 +81,9 @@ jobs:
           set -e
           [ -n "$PLAYGROUND_URL" ] || { echo "::error::no playground URL in the wrangler output"; exit 1; }
           curl -fsS "$PLAYGROUND_URL/" | grep -q 'Ledger playground'
+          status=$(curl -s -o /tmp/404.html -w '%{http_code}' "$PLAYGROUND_URL/no-such-page")
+          [ "$status" = 404 ] && grep -q 'Nothing is stored here' /tmp/404.html \
+            || { echo "::error::expected the 404 page for an unknown path, got $status"; exit 1; }
           pnpm exec playwright install --with-deps chromium
           pnpm test:e2e --project desktop
           echo "### Live" >> "$GITHUB_STEP_SUMMARY"
