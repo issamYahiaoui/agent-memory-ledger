@@ -1,3 +1,10 @@
+# [0.4.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.3.0...v0.4.0) (2026-12-03)
+
+### Features
+
+* **inspector:** shared blocks, icon theme switch and measured spacing ([55911e2](https://github.com/issamYahiaoui/agent-memory-ledger/commit/55911e22257674bb5d407bbe8ff82daca43620d0))
+* **playground:** shared blocks, icon theme switch and measured spacing ([c60bcea](https://github.com/issamYahiaoui/agent-memory-ledger/commit/c60bceaf63a614094a062a9848aa1b68464d9dd1))
+
 # [0.3.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.2.0...v0.3.0) (2026-12-03)
 
 ### Features
