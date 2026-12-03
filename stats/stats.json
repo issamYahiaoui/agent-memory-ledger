@@ -1,10 +1,10 @@
 {
   "loc": {
-    "source": 7135,
-    "tests": 2596,
+    "source": 7595,
+    "tests": 2639,
     "languages": {
-      "TypeScript": 6915,
-      "CSS": 209,
+      "TypeScript": 7220,
+      "CSS": 364,
       "JavaScript": 11
     }
   },
@@ -20,7 +20,7 @@
   "dependencies": {
     "service": 28,
     "client": 1,
-    "inspector": 10,
+    "inspector": 6,
     "playground": 5
   },
   "imageMb": null,

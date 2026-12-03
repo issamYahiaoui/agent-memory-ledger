@@ -73,11 +73,11 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 7.8 ms / 36.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 8.2 ms / 33.7 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 7,135 / 2,596 | scc: TypeScript 6915, CSS 209, JavaScript 11 |
+| Lines of code (source / tests) | 7,595 / 2,639 | scc: TypeScript 7220, CSS 364, JavaScript 11 |
 | Tests | 152 unit, 42 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
 | Line coverage (unit tests) | 67.9% | Vitest v8 coverage of `src/` and the client |
 | Test suite wall time | 3.6 s unit, 12.2 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `40cf58e`, 2026-12-02 |
-| Direct runtime dependencies | 28 service, 1 client, 10 inspector, 5 playground | `dependencies` in each package.json |
+| Direct runtime dependencies | 28 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
 <!-- STATS:END -->
@@ -186,12 +186,17 @@ const { results } = await ledger.recall({ subjectId: 'ada', query: 'tea' });
 decision ledger as a timeline with every comparison, and a recall playground with weight sliders
 and one stacked score bar per result. It reads through the typed client with a server-side key.
 
-Both web UIs share one black and white stylesheet, `ink.css`, with its fonts (Outfit, DM Sans and
-JetBrains Mono, under the SIL Open Font License) served from the site itself. They are dark by
-default; the Theme button switches to light and the choice is remembered in the browser. States are
-a shape plus a word and score factors differ by fill pattern, so nothing depends on colour. The
-copies in `playground/public/` and `web/app/` are kept byte for byte; project rules live in
-`playground/src/playground.css` and `web/app/globals.css`.
+Both web UIs share one black and white stylesheet, `ink.css`, and its script, `ink.js`, with
+their fonts (Outfit, DM Sans and JetBrains Mono, under the SIL Open Font License) served from the
+site itself. They are dark by default; the sun icon in the header switches to light (a moon
+switches back) and the choice is remembered in the browser. Records use the shared blocks: the
+memories are a sortable data table, a decision's recorded event and a recall response are folding
+JSON trees with a copy button, and an update shows the old and new statement as a diff. `ink.js`
+loads before the page body, so React renders that markup itself and only borrows the script's
+highlighter and sort order. States are a shape plus a word and score factors differ by fill
+pattern, so nothing depends on colour. The copies in `playground/public/`, `web/app/` and
+`web/public/` are kept byte for byte; project rules live in `playground/src/playground.css` and
+`web/app/globals.css`, on one spacing scale (4 to 88 px).
 
 ### Playground
 
