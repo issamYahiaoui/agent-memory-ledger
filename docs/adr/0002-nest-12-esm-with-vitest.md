@@ -5,7 +5,7 @@
 
 ## Context
 
-`STANDARDS.md` 4.3 asks for Node 22 LTS, NestJS and Jest, and for the official `@nestjs/mcp` and
+The starting point was Node 22 LTS, NestJS and Jest, with the official `@nestjs/mcp` and
 `@nestjs/ai` modules. Those modules require NestJS 12 (`@nestjs/core ^12`). NestJS 12 ships
 ESM-only packages. Its migration guide states that Jest can load them only on Node.js 24.9 or
 later (older versions fail with `ERR_REQUIRE_ASYNC_MODULE`) and recommends Vitest, which is the

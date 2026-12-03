@@ -5,7 +5,7 @@
 
 ## Context
 
-The spec asks that every recall return the score breakdown per memory. Most memory layers return
+Every recall should return the score breakdown per memory. Most memory layers return
 a single similarity number, which hides why a stale or trivial memory outranked a recent critical
 one. Embedding providers are optional (CI runs without keys) and change over time.
 

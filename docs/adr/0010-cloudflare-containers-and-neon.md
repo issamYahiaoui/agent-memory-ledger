@@ -5,10 +5,10 @@
 
 ## Context
 
-Standards 4.12: NestJS services in Cloudflare Containers, the Next.js UI on Workers through
+The target: NestJS services in Cloudflare Containers, the Next.js UI on Workers through
 OpenNext, Postgres on Neon through Hyperdrive, deployed only by CI after a release, with a smoke
 test, and skipped with a notice when the secrets are missing. The Cloudflare and OpenNext docs
-sites were not reachable from the session that wrote this; the configuration follows the
+sites were not reachable when this was written; the configuration follows the
 READMEs, templates and JSON schema shipped in `@cloudflare/containers` 0.3.7,
 `@opennextjs/cloudflare` 1.20.19 and `wrangler` 4.170.0, and was checked with
 `wrangler deploy --dry-run` for both Workers.

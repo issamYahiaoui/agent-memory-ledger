@@ -5,7 +5,7 @@
 
 ## Context
 
-Standards 4.7: traces, metrics and JSON logs over OTLP, GenAI semantic conventions, telemetry off
+The target: traces, metrics and JSON logs over OTLP, GenAI semantic conventions, telemetry off
 by default, prompts and completions not recorded by default, and no hand-written span that an
 SDK already produces. The GenAI conventions now live in
 `open-telemetry/semantic-conventions-genai`, which is still experimental and changes names

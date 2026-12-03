@@ -10,7 +10,7 @@ interface Env {
 
 /**
  * The NestJS API in a container. No LLM key is passed, so the deployed demo runs on the heuristic
- * extractor and the hashing embedder and spends no tokens (standards 4.12).
+ * extractor and the hashing embedder and spends no tokens.
  */
 export class LedgerApi extends Container<Env> {
   defaultPort = 3000;
