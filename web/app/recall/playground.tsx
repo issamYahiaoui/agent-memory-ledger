@@ -1,11 +1,8 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { JsonBlock } from '@/components/blocks';
 import { ScoreBar } from '@/components/score-bar';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { recall, type RecallState } from './actions';
 
 const DEFAULT_WEIGHTS = { similarity: 0.6, recency: 0.2, importance: 0.2 };
@@ -18,37 +15,38 @@ export function RecallPlayground({ subjects }: { subjects: string[] }) {
   const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
 
   return (
-    <div className="space-y-6">
-      <form action={action} className="grid gap-4 md:grid-cols-[1fr_2fr_auto] md:items-end">
-        <div className="space-y-2">
-          <Label htmlFor="subjectId">Subject</Label>
+    <div className="page">
+      <form action={action} className="card recall-form">
+        <div className="field">
+          <label htmlFor="subjectId">Subject</label>
           <select id="subjectId" name="subjectId" className="select" defaultValue={subjects[0]}>
             {subjects.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="query">Query</Label>
-          <Input
+        <div className="field">
+          <label htmlFor="query">Query</label>
+          <input
             id="query"
             name="query"
-            placeholder="What does the user drink in the morning?"
+            className="input"
+            placeholder="What does ada drink?"
             required
           />
         </div>
-        <Button type="submit" disabled={pending}>
+        <button type="submit" className="btn" disabled={pending}>
           {pending ? 'Recalling…' : 'Recall'}
-        </Button>
+        </button>
         <input type="hidden" name="limit" value="10" />
-        <fieldset className="grid gap-4 sm:grid-cols-3 md:col-span-3">
-          <legend className="mb-2 text-sm font-medium">Weights</legend>
+        <fieldset className="weights">
+          <legend className="label">Weights</legend>
           {(Object.keys(weights) as Factor[]).map((f) => (
-            <div key={f} className="space-y-1">
-              <Label htmlFor={f} className="flex justify-between text-xs">
-                <span>{f}</span>
-                <span className="tabular-nums">{weights[f].toFixed(2)}</span>
-              </Label>
+            <div key={f} className="weight">
+              <label htmlFor={f} className="item-line">
+                <span className="grow">{f}</span>
+                <span className="num">{weights[f].toFixed(2)}</span>
+              </label>
               <input
                 id={f}
                 name={f}
@@ -60,7 +58,6 @@ export function RecallPlayground({ subjects }: { subjects: string[] }) {
                 onChange={(e) => {
                   setWeights({ ...weights, [f]: Number(e.target.value) });
                 }}
-                className="w-full accent-[var(--ink)]"
               />
             </div>
           ))}
@@ -68,28 +65,32 @@ export function RecallPlayground({ subjects }: { subjects: string[] }) {
       </form>
 
       {state.status === 'error' && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="out error">
           {state.message}
         </p>
       )}
       {state.status === 'done' && (
-        <section aria-live="polite" className="space-y-3">
-          <p className="text-xs text-muted-foreground">
+        <section aria-live="polite" className="page">
+          <p className="meta">
             {state.result.results.length} results for “{state.query}” · embedder{' '}
             <code>{state.result.embedder}</code>
           </p>
-          {state.result.results.map((r, i) => (
-            <Card key={r.memory.id}>
-              <CardContent className="space-y-3">
-                <div className="flex items-baseline gap-3">
-                  <span className="text-xs text-muted-foreground tabular-nums">#{i + 1}</span>
-                  <span className="flex-1">{r.memory.content}</span>
-                  <span className="font-mono text-sm tabular-nums">{r.score.toFixed(3)}</span>
+          <ol className="items">
+            {state.result.results.map((r, i) => (
+              <li key={r.memory.id} className="card item">
+                <div className="item-line">
+                  <span className="meta num">#{i + 1}</span>
+                  <span className="grow">{r.memory.content}</span>
+                  <code className="num">{r.score.toFixed(3)}</code>
                 </div>
                 <ScoreBar breakdown={r.breakdown} score={r.score} />
-              </CardContent>
-            </Card>
-          ))}
+              </li>
+            ))}
+          </ol>
+          <details className="fold">
+            <summary className="meta">The response as JSON</summary>
+            <JsonBlock title="recall" value={state.result} />
+          </details>
         </section>
       )}
     </div>

@@ -1,4 +1,5 @@
 import { connection } from 'next/server';
+import { PageHead } from '@/components/page';
 import { ledger } from '@/lib/ledger';
 import { RecallPlayground } from './playground';
 
@@ -10,18 +11,16 @@ export default async function RecallPage() {
   await connection();
   const subjects = await ledger().subjects();
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl">Recall playground</h1>
-        <p className="text-sm text-muted-foreground">
-          Each bar is the score: similarity, recency and importance, each times its weight.
-        </p>
-      </div>
+    <section className="page">
+      <PageHead
+        title="Recall playground"
+        intro="Each bar is the score: similarity, recency and importance, each times its weight."
+      />
       {subjects.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No memories yet for this tenant.</p>
+        <p className="meta">No memories yet for this tenant.</p>
       ) : (
         <RecallPlayground subjects={subjects.map((s) => s.subjectId)} />
       )}
-    </div>
+    </section>
   );
 }

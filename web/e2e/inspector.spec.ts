@@ -19,17 +19,25 @@ test('memories, decision ledger and recall playground', async ({ page }) => {
   await expect(page.getByRole('heading', { name: `Memories about ${subject}` })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'I like green tea in the morning' })).toBeVisible();
 
+  const memories = page.getByRole('table');
+  await page.getByRole('searchbox', { name: 'Filter memories' }).fill('no such memory');
+  await expect(memories.locator('tbody tr')).toHaveCount(0);
+
   await page.goto(`/decisions?subject=${subject}`);
   await expect(page.getByText('add', { exact: true })).toBeVisible();
   await expect(page.getByText('reject', { exact: true })).toBeVisible();
-  await expect(page.getByText(/duplicate of memory/)).toBeVisible();
+  // The reason line; the same text also sits in the folded event below it.
+  await expect(page.getByText(/duplicate of memory/).first()).toBeVisible();
+  const added = page.locator('li', { hasText: 'no stored memory' }).first();
+  await added.getByText('The recorded event').click();
+  await expect(added.getByRole('group', { name: 'JSON' })).toContainText('"add"');
 
   await page.goto('/recall');
   await page.getByLabel('Subject').selectOption(subject);
   await page.getByLabel('Query').fill('green tea');
   await page.getByRole('button', { name: 'Recall' }).click();
   const result = page.locator('[aria-live=polite]');
-  await expect(result.getByText('I like green tea in the morning')).toBeVisible();
+  await expect(result.getByText('I like green tea in the morning', { exact: true })).toBeVisible();
   await expect(result.getByRole('img', { name: /^score / })).toBeVisible();
 });
 
@@ -43,8 +51,14 @@ test('is dark by default, switches to light and keeps the choice', async ({ page
     'href',
     'https://agent-stack.mr-issam-yahiaoui.workers.dev',
   );
-  await header.getByRole('button', { name: 'Switch between dark and light theme' }).click();
+  await expect(header.locator('a, button')).toHaveText(['Ledger', 'All projects', 'GitHub', '']);
+  // The switch works once React has hydrated the page.
+  await page.waitForLoadState('networkidle');
+  const toggle = header.getByRole('button', { name: 'Light theme' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/decisions');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });

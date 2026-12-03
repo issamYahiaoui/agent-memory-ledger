@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SectionNav } from '@/components/section-nav';
-import { ThemeButton } from '@/components/theme-button';
+import { ThemeButton } from '@/components/blocks';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -20,6 +20,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Runs before the body exists: it only defines window.ink for the React blocks. */}
+        <script src="/ink.js" />
       </head>
       <body className="min-h-screen">
         <a className="skip" href="#main">
@@ -31,11 +33,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Ledger
             </Link>
             <nav aria-label="Site">
-              <a href={REPO} data-keep>
-                GitHub
-              </a>
               <a href={ALL_PROJECTS} data-keep>
                 All projects
+              </a>
+              <a href={REPO} data-keep>
+                GitHub
               </a>
             </nav>
             <ThemeButton />
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="wrap">
           <SectionNav />
         </div>
-        <main id="main" className="wrap pb-8">
+        <main id="main" className="wrap">
           {children}
         </main>
         <footer className="foot">
