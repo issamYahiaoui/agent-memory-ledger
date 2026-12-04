@@ -16,7 +16,7 @@
     "db:migrate": "node --env-file-if-exists=.env dist/shared/database/migrate.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write . && eslint . --fix",
-    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @agent-memory-ledger/inspector typecheck && pnpm --filter @agent-memory-ledger/playground typecheck",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @agent-memory-ledger/inspector typecheck && pnpm --filter @agent-memory-ledger/playground typecheck && pnpm --filter @agent-memory-ledger/deploy-api typecheck",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
