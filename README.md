@@ -234,6 +234,11 @@ completions are not recorded by default ([ADR 0009](docs/adr/0009-observability-
   configured embedder). Measured latency is in the table above.
 - **Fakes first.** Every model call is behind a port with a deterministic fake (heuristic
   extractor, hashing embedder), so CI and the public demo spend no tokens.
+- **Neon reached directly, not through Hyperdrive.** The deployed API runs in a Cloudflare
+  Container, which has no Worker bindings, and the stable runtime cannot route a container's
+  Postgres TCP connections to Worker code. A per-query HTTP bridge would split the write
+  transaction. A type-level check fails CI once TCP routing becomes stable
+  ([ADR 0010](docs/adr/0010-cloudflare-containers-and-neon.md)).
 - All decisions: [`docs/adr/`](docs/adr/).
 
 ## Comparison
