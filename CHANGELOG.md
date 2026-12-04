@@ -1,3 +1,9 @@
+## [0.4.1](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.4.0...v0.4.1) (2026-12-04)
+
+### Bug Fixes
+
+* **ui:** update the shared stylesheet for stronger chip borders and a select arrow ([5cda820](https://github.com/issamYahiaoui/agent-memory-ledger/commit/5cda8204992560dee0f891d265bb5887c377903b))
+
 # [0.4.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.3.0...v0.4.0) (2026-12-03)
 
 ### Features
