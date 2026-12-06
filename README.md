@@ -186,10 +186,11 @@ const { results } = await ledger.recall({ subjectId: 'ada', query: 'tea' });
 decision ledger as a timeline with every comparison, and a recall playground with weight sliders
 and one stacked score bar per result. It reads through the typed client with a server-side key.
 
-Both web UIs share one black and white stylesheet, `ink.css`, and its script, `ink.js`, with
+Both web UIs share one stylesheet, `ink.css`, and its script, `ink.js`, with
 their fonts (Outfit, DM Sans and JetBrains Mono, under the SIL Open Font License) served from the
 site itself. They are dark by default; the sun icon in the header switches to light (a moon
-switches back) and the choice is remembered in the browser. Records use the shared blocks: the
+switches back) and the choice is remembered in the browser. The pages are black and white, with one
+violet accent on the primary button, the current nav item and the focus ring. Records use the shared blocks: the
 memories are a sortable data table, a decision's recorded event and a recall response are folding
 JSON trees with a copy button, and an update shows the old and new statement as a diff. `ink.js`
 loads before the page body, so React renders that markup itself and only borrows the script's
