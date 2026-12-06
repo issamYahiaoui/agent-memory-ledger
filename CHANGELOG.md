@@ -1,3 +1,9 @@
+## [0.4.2](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.4.1...v0.4.2) (2026-12-06)
+
+### Bug Fixes
+
+* take the shared stylesheet with the violet accent ([dbf4a70](https://github.com/issamYahiaoui/agent-memory-ledger/commit/dbf4a70ea8ef7e0309d2b7aa872d2dc7c7d8a794))
+
 ## [0.4.1](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.4.0...v0.4.1) (2026-12-04)
 
 ### Bug Fixes
