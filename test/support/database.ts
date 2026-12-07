@@ -27,7 +27,7 @@ export function connectDatabase(): Database {
 export async function resetDatabase(database: Database): Promise<void> {
   await database.db.execute(
     sql.raw(
-      'TRUNCATE TABLE api_keys, policy_decisions, ledger_events, memories RESTART IDENTITY CASCADE',
+      'TRUNCATE TABLE api_keys, policy_decisions, ledger_events, memories, llm_spend RESTART IDENTITY CASCADE',
     ),
   );
 }

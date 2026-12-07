@@ -1,0 +1,46 @@
+import { envSchema } from './env.js';
+
+describe('envSchema', () => {
+  const base = { DATABASE_URL: 'postgresql://u:p@localhost:5432/db' };
+
+  it('rate limits every key by default', () => {
+    const env = envSchema.parse(base);
+    expect(env.RATE_LIMIT_REQUESTS).toBe(120);
+    expect(env.RATE_LIMIT_WINDOW_SECONDS).toBe(60);
+    expect(env.LLM_MONTHLY_BUDGET_USD).toBeUndefined();
+  });
+
+  it('refuses a monthly budget without prices, which would count every call as free', () => {
+    const result = envSchema.safeParse({ ...base, LLM_MONTHLY_BUDGET_USD: '5' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['LLM_MONTHLY_BUDGET_USD']);
+  });
+
+  it('refuses a monthly budget with an embedding model that has no price', () => {
+    const result = envSchema.safeParse({
+      ...base,
+      LLM_MONTHLY_BUDGET_USD: '5',
+      LLM_PRICE_INPUT: '0.15',
+      LLM_PRICE_OUTPUT: '0.6',
+      EMBEDDING_MODEL: 'text-embedding-3-small',
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['EMBEDDING_PRICE_INPUT']);
+  });
+
+  it('accepts a priced budget', () => {
+    const env = envSchema.parse({
+      ...base,
+      LLM_MONTHLY_BUDGET_USD: '5',
+      LLM_PRICE_INPUT: '0.15',
+      LLM_PRICE_OUTPUT: '0.6',
+      RATE_LIMIT_REQUESTS: '30',
+    });
+    expect(env.LLM_MONTHLY_BUDGET_USD).toBe(5);
+    expect(env.RATE_LIMIT_REQUESTS).toBe(30);
+  });
+
+  it('refuses a rate limit of zero', () => {
+    expect(envSchema.safeParse({ ...base, RATE_LIMIT_REQUESTS: '0' }).success).toBe(false);
+  });
+});

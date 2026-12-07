@@ -6,6 +6,7 @@ import {
   type NestInterceptor,
 } from '@nestjs/common';
 import { catchError, type Observable } from 'rxjs';
+import { LlmBudgetSpentError } from '../budget/domain/monthly-budget.js';
 import { KNOWN_ERRORS, statusFor, type KnownError } from '../memories/api/memory-error.filter.js';
 import { InvalidRecallSettingsError } from '../retrieval/domain/scoring.js';
 
@@ -25,6 +26,9 @@ export class McpErrorInterceptor implements NestInterceptor {
         }
         if (error instanceof InvalidRecallSettingsError) {
           throw new HttpException(error.message, 400, { cause: error });
+        }
+        if (error instanceof LlmBudgetSpentError) {
+          throw new HttpException(error.message, 503, { cause: error });
         }
         throw error;
       }),

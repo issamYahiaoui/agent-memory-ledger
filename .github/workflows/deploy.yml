@@ -6,6 +6,10 @@ name: Deploy
 # URL and fails loudly, noting the failure on the release. The playground needs only the Cloudflare
 # secrets; the API and the inspector also need the database and key secrets. Whatever is missing
 # is skipped with a notice. Nothing is ever deployed from a laptop.
+#
+# The API runs on the heuristic extractor and spends nothing unless a provider key is set
+# (DEMO_LLM_API_KEY secret). The key is passed only together with a monthly budget and a rate
+# limit (the DEMO_LLM_* and DEMO_RATE_LIMIT_REQUESTS variables); the Worker checks the same rule.
 on:
   workflow_run:
     workflows: [Release]
@@ -31,6 +35,13 @@ jobs:
       DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       LEDGER_DEMO_API_KEY: ${{ secrets.LEDGER_DEMO_API_KEY }}
       FORGET_CONFIRMATION_SECRET: ${{ secrets.FORGET_CONFIRMATION_SECRET }}
+      DEMO_LLM_API_KEY: ${{ secrets.DEMO_LLM_API_KEY }}
+      DEMO_LLM_BASE_URL: ${{ vars.DEMO_LLM_BASE_URL }}
+      DEMO_LLM_MODEL: ${{ vars.DEMO_LLM_MODEL }}
+      DEMO_LLM_PRICE_INPUT: ${{ vars.DEMO_LLM_PRICE_INPUT }}
+      DEMO_LLM_PRICE_OUTPUT: ${{ vars.DEMO_LLM_PRICE_OUTPUT }}
+      DEMO_LLM_MONTHLY_BUDGET_USD: ${{ vars.DEMO_LLM_MONTHLY_BUDGET_USD }}
+      DEMO_RATE_LIMIT_REQUESTS: ${{ vars.DEMO_RATE_LIMIT_REQUESTS }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check secrets
@@ -101,9 +112,29 @@ jobs:
         if: steps.secrets.outputs.skip != 'true' && steps.secrets.outputs.skip_api != 'true'
         working-directory: deploy/api
         run: |
-          printf '{"DATABASE_URL":"%s","BOOTSTRAP_API_KEY":"%s","FORGET_CONFIRMATION_SECRET":"%s"}' \
-            "$DATABASE_URL" "$LEDGER_DEMO_API_KEY" "$FORGET_CONFIRMATION_SECRET" > /tmp/api-secrets.json
-          pnpm exec wrangler deploy | tee /tmp/api-deploy.log
+          vars=()
+          [ -n "$DEMO_RATE_LIMIT_REQUESTS" ] && vars+=(--var "RATE_LIMIT_REQUESTS:$DEMO_RATE_LIMIT_REQUESTS")
+          # A provider key only with its model, prices, a monthly budget and a rate limit.
+          llm_key=""
+          if [ -n "$DEMO_LLM_API_KEY" ]; then
+            if [ -n "$DEMO_LLM_MODEL" ] && [ -n "$DEMO_LLM_PRICE_INPUT" ] \
+              && [ -n "$DEMO_LLM_PRICE_OUTPUT" ] && [ -n "$DEMO_LLM_MONTHLY_BUDGET_USD" ] \
+              && [ -n "$DEMO_RATE_LIMIT_REQUESTS" ]; then
+              llm_key="$DEMO_LLM_API_KEY"
+              vars+=(--var "LLM_MODEL:$DEMO_LLM_MODEL")
+              vars+=(--var "LLM_PRICE_INPUT:$DEMO_LLM_PRICE_INPUT")
+              vars+=(--var "LLM_PRICE_OUTPUT:$DEMO_LLM_PRICE_OUTPUT")
+              vars+=(--var "LLM_MONTHLY_BUDGET_USD:$DEMO_LLM_MONTHLY_BUDGET_USD")
+              [ -n "$DEMO_LLM_BASE_URL" ] && vars+=(--var "LLM_BASE_URL:$DEMO_LLM_BASE_URL")
+            else
+              echo "::notice title=Model key not passed::DEMO_LLM_API_KEY is set, but a real provider also needs DEMO_LLM_MODEL, DEMO_LLM_PRICE_INPUT, DEMO_LLM_PRICE_OUTPUT, DEMO_LLM_MONTHLY_BUDGET_USD and DEMO_RATE_LIMIT_REQUESTS. The API runs on the heuristic extractor."
+            fi
+          fi
+          jq -n --arg db "$DATABASE_URL" --arg key "$LEDGER_DEMO_API_KEY" \
+            --arg forget "$FORGET_CONFIRMATION_SECRET" --arg llm "$llm_key" \
+            '{DATABASE_URL: $db, BOOTSTRAP_API_KEY: $key, FORGET_CONFIRMATION_SECRET: $forget}
+              + (if $llm == "" then {} else {LLM_API_KEY: $llm} end)' > /tmp/api-secrets.json
+          pnpm exec wrangler deploy "${vars[@]}" | tee /tmp/api-deploy.log
           pnpm exec wrangler secret bulk /tmp/api-secrets.json
           rm /tmp/api-secrets.json
           echo "url=$(grep -o 'https://[^ ]*workers.dev' /tmp/api-deploy.log | head -1)" >> "$GITHUB_OUTPUT"
@@ -138,6 +169,10 @@ jobs:
           curl -fsS -X POST "$API_URL/recall" -H 'content-type: application/json' \
             -H "authorization: Bearer $LEDGER_DEMO_API_KEY" \
             -d '{"subjectId":"smoke","query":"tea"}' | grep -q '"embedder"'
+          curl -fsS -o /dev/null -D /tmp/api-headers.txt "$API_URL/memories?subjectId=smoke" \
+            -H "authorization: Bearer $LEDGER_DEMO_API_KEY"
+          grep -qi '^x-ratelimit-limit:' /tmp/api-headers.txt \
+            || { echo "::error::the API answered without its per-key rate limit"; exit 1; }
           status=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/memories?subjectId=smoke")
           [ "$status" = 401 ] || { echo "::error::expected 401 without a key, got $status"; exit 1; }
           curl -fsS "$WEB_URL/memories" | grep -q 'Ledger'

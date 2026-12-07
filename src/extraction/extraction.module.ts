@@ -1,6 +1,8 @@
 import { AiService } from '@nestjs/ai';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { LlmBudget } from '../budget/application/llm-budget.js';
+import { BudgetModule } from '../budget/budget.module.js';
 import type { Env } from '../config/env.js';
 import { MemoriesModule } from '../memories/memories.module.js';
 import { PolicyModule } from '../policy/policy.module.js';
@@ -12,17 +14,17 @@ import { FactExtractor } from './application/ports.js';
 
 /** Bounded context `extraction`: conversation turns into candidate facts, through an LLM port. */
 @Module({
-  imports: [MemoriesModule, PolicyModule],
+  imports: [MemoriesModule, PolicyModule, BudgetModule],
   controllers: [ConversationsController],
   providers: [
     IngestConversation,
     {
       provide: FactExtractor,
-      inject: [ConfigService, AiService],
-      useFactory: (config: ConfigService<Env, true>, ai: AiService): FactExtractor =>
+      inject: [ConfigService, AiService, LlmBudget],
+      useFactory: (config: ConfigService<Env, true>, ai: AiService, budget: LlmBudget) =>
         config.get('LLM_API_KEY', { infer: true }) === undefined
           ? new HeuristicFactExtractor()
-          : new AiFactExtractor(ai),
+          : new AiFactExtractor(ai, { budget, fallback: new HeuristicFactExtractor() }),
     },
   ],
 })
