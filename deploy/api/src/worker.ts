@@ -1,6 +1,7 @@
 import { Container, getContainer } from '@cloudflare/containers';
+import { llmEnvVars, type LlmSettings } from './llm-env.js';
 
-interface Env {
+interface Env extends LlmSettings {
   LEDGER_API: DurableObjectNamespace<LedgerApi>;
   /** Neon Postgres (with pgvector); set with `wrangler secret put` by the deploy job. */
   DATABASE_URL: string;
@@ -9,8 +10,9 @@ interface Env {
 }
 
 /**
- * The NestJS API in a container. No LLM key is passed, so the deployed demo runs on the heuristic
- * extractor and the hashing embedder and spends no tokens.
+ * The NestJS API in a container. By default no LLM key is set, so the deployed demo runs on the
+ * heuristic extractor and the hashing embedder and spends no tokens. A key is passed on only with
+ * a monthly budget and a rate limit (`llmEnvVars`).
  */
 export class LedgerApi extends Container<Env> {
   defaultPort = 3000;
@@ -24,6 +26,7 @@ export class LedgerApi extends Container<Env> {
       BOOTSTRAP_TENANT_ID: 'demo',
       BOOTSTRAP_API_KEY: env.BOOTSTRAP_API_KEY,
       FORGET_CONFIRMATION_SECRET: env.FORGET_CONFIRMATION_SECRET,
+      ...llmEnvVars(env),
     };
   }
 }
