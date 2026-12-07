@@ -16,6 +16,9 @@ export const envSchema = z
     LLM_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
     LLM_PRICE_OUTPUT: z.coerce.number().nonnegative().optional(),
     EMBEDDING_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
+    /** Requests each API key may make per window; over it, 429 with `Retry-After`. */
+    RATE_LIMIT_REQUESTS: z.coerce.number().int().positive().default(120),
+    RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
     POLICY_MIN_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
     /** How a candidate is related to stored memories: word overlap, or the configured embedder. */
     POLICY_COMPARATOR: z.enum(['lexical', 'embedding']).default('lexical'),
