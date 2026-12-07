@@ -1,3 +1,10 @@
+# [0.5.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.4.2...v0.5.0) (2026-12-07)
+
+### Features
+
+* **auth:** rate limit every API key, 429 with Retry-After over the window ([8d8fe3c](https://github.com/issamYahiaoui/agent-memory-ledger/commit/8d8fe3cad17fa51d52ffe8a181f208f4acce58b8))
+* **budget:** cap what model calls may cost per month ([229a4d0](https://github.com/issamYahiaoui/agent-memory-ledger/commit/229a4d09b62bd87df1061ef005aeefe3c88b1c96))
+
 ## [0.4.2](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.4.1...v0.4.2) (2026-12-06)
 
 ### Bug Fixes
