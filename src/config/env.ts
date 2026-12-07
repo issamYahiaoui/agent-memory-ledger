@@ -16,6 +16,11 @@ export const envSchema = z
     LLM_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
     LLM_PRICE_OUTPUT: z.coerce.number().nonnegative().optional(),
     EMBEDDING_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
+    /**
+     * Hard cap in USD on what model calls may cost per calendar month (UTC). Once it is spent,
+     * extraction falls back to the heuristic extractor and paid embeddings are refused (503).
+     */
+    LLM_MONTHLY_BUDGET_USD: z.coerce.number().nonnegative().optional(),
     /** Requests each API key may make per window; over it, 429 with `Retry-After`. */
     RATE_LIMIT_REQUESTS: z.coerce.number().int().positive().default(120),
     RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
@@ -47,6 +52,26 @@ export const envSchema = z
     error: 'LLM_MODEL is required when LLM_API_KEY is set',
     path: ['LLM_MODEL'],
   })
+  .refine(
+    (env) =>
+      env.LLM_MONTHLY_BUDGET_USD === undefined ||
+      (env.LLM_PRICE_INPUT !== undefined && env.LLM_PRICE_OUTPUT !== undefined),
+    {
+      // A model without a price costs nothing to the budget, which would make the cap meaningless.
+      error: 'LLM_PRICE_INPUT and LLM_PRICE_OUTPUT are required with LLM_MONTHLY_BUDGET_USD',
+      path: ['LLM_MONTHLY_BUDGET_USD'],
+    },
+  )
+  .refine(
+    (env) =>
+      env.LLM_MONTHLY_BUDGET_USD === undefined ||
+      env.EMBEDDING_MODEL === undefined ||
+      env.EMBEDDING_PRICE_INPUT !== undefined,
+    {
+      error: 'EMBEDDING_PRICE_INPUT is required with LLM_MONTHLY_BUDGET_USD and EMBEDDING_MODEL',
+      path: ['EMBEDDING_PRICE_INPUT'],
+    },
+  )
   .refine((env) => env.POLICY_RELATED_SIMILARITY < env.POLICY_DUPLICATE_SIMILARITY, {
     error: 'POLICY_RELATED_SIMILARITY must be below POLICY_DUPLICATE_SIMILARITY',
     path: ['POLICY_DUPLICATE_SIMILARITY'],

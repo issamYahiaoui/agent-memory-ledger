@@ -114,3 +114,10 @@ export const apiKeys = pgTable(
     index('api_keys_tenant_idx').on(t.tenantId),
   ],
 );
+
+/** What paid model calls cost per calendar month (UTC), for the monthly budget. */
+export const llmSpend = pgTable('llm_spend', {
+  /** `YYYY-MM`. */
+  month: text('month').primaryKey(),
+  costUsd: doublePrecision('cost_usd').notNull(),
+});

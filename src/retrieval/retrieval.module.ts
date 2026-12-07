@@ -1,6 +1,8 @@
 import { AiService } from '@nestjs/ai';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { LlmBudget } from '../budget/application/llm-budget.js';
+import { BudgetModule } from '../budget/budget.module.js';
 import type { Env } from '../config/env.js';
 import { MemoriesModule } from '../memories/memories.module.js';
 import { AiEmbedder } from './adapters/ai.embedder.js';
@@ -13,19 +15,19 @@ import { assertValidSettings, type ScoringSettings } from './domain/scoring.js';
 
 /** Bounded context `retrieval`: similarity, recency decay and importance, with a breakdown. */
 @Module({
-  imports: [MemoriesModule],
+  imports: [MemoriesModule, BudgetModule],
   controllers: [RecallController],
   providers: [
     Recall,
     { provide: RecallIndex, useClass: DrizzleRecallIndex },
     {
       provide: Embedder,
-      inject: [ConfigService, AiService],
-      useFactory: (config: ConfigService<Env, true>, ai: AiService): Embedder => {
+      inject: [ConfigService, AiService, LlmBudget],
+      useFactory: (config: ConfigService<Env, true>, ai: AiService, budget: LlmBudget) => {
         const model = config.get('EMBEDDING_MODEL', { infer: true });
         return config.get('LLM_API_KEY', { infer: true }) === undefined || model === undefined
           ? new HashingEmbedder()
-          : new AiEmbedder(ai, model);
+          : new AiEmbedder(ai, model, budget);
       },
     },
     {

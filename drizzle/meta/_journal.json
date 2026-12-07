@@ -22,6 +22,13 @@
       "when": 1796127639317,
       "tag": "0002_auth_and_embeddings",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796624718660,
+      "tag": "0003_llm_spend",
+      "breakpoints": true
     }
   ]
 }
