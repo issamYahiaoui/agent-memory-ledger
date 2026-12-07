@@ -73,11 +73,11 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 7.8 ms / 36.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 8.2 ms / 33.7 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 7,595 / 2,639 | scc: TypeScript 7220, CSS 364, JavaScript 11 |
-| Tests | 152 unit, 42 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 67.9% | Vitest v8 coverage of `src/` and the client |
-| Test suite wall time | 3.6 s unit, 12.2 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `40cf58e`, 2026-12-02 |
-| Direct runtime dependencies | 28 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
+| Lines of code (source / tests) | 7,840 / 2,969 | scc: TypeScript 7465, CSS 364, JavaScript 11 |
+| Tests | 179 unit, 46 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 68.3% | Vitest v8 coverage of `src/` and the client |
+| Test suite wall time | 12.6 s unit, 15.8 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `834c71d`, 2026-12-07 |
+| Direct runtime dependencies | 29 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
 <!-- STATS:END -->
@@ -146,6 +146,12 @@ A recall result (real output from the seeded demo, rounded):
 | `GET` | `/health` | Database reachability. No key needed. |
 
 Issue keys with `pnpm keys:create <tenant-id>`; the key is printed once.
+
+Each key may make `RATE_LIMIT_REQUESTS` requests per `RATE_LIMIT_WINDOW_SECONDS` (120 per 60 by
+default) across all routes; over that the API answers 429 with `Retry-After`. With a real
+provider, `LLM_MONTHLY_BUDGET_USD` caps what model calls may cost per calendar month (UTC): once it
+is spent, extraction falls back to the heuristic extractor and a paid embedder answers 503 until
+the month turns ([ADR 0013](docs/adr/0013-rate-limit-and-monthly-model-budget.md)).
 
 ### MCP
 
@@ -235,6 +241,9 @@ completions are not recorded by default ([ADR 0009](docs/adr/0009-observability-
   configured embedder). Measured latency is in the table above.
 - **Fakes first.** Every model call is behind a port with a deterministic fake (heuristic
   extractor, hashing embedder), so CI and the public demo spend no tokens.
+- **Limits before a real provider.** A rate limit per API key and a hard monthly budget, kept in
+  Postgres and enforced per call through `@nestjs/ai` budgets. The deploy job hands the demo a
+  provider key only when both are configured. The rate limit window is per instance.
 - **Neon reached directly, not through Hyperdrive.** The deployed API runs in a Cloudflare
   Container, which has no Worker bindings, and the stable runtime cannot route a container's
   Postgres TCP connections to Worker code. A per-query HTTP bridge would split the write
