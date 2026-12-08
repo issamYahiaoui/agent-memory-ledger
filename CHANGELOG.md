@@ -1,3 +1,11 @@
+# [0.6.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.5.0...v0.6.0) (2026-12-08)
+
+### Features
+
+* **auth:** issue, list and revoke keys over HTTP behind ADMIN_API_KEY ([56f08a2](https://github.com/issamYahiaoui/agent-memory-ledger/commit/56f08a233cb9a21e72fc8151750283090fe5f462))
+* **auth:** list and revoke tenant keys, and check a configured admin key ([70f3195](https://github.com/issamYahiaoui/agent-memory-ledger/commit/70f3195126b9d031af0149f234d2fdb9e719e630))
+* **client:** issueKey, listKeys and revokeKey for the admin routes ([ee44337](https://github.com/issamYahiaoui/agent-memory-ledger/commit/ee44337a79f9077ce0c53c52b496f325f2e1418a))
+
 # [0.5.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.4.2...v0.5.0) (2026-12-07)
 
 ### Features
