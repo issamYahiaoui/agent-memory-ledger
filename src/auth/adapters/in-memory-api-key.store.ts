@@ -6,7 +6,8 @@ export class InMemoryApiKeyStore extends ApiKeyStore {
   readonly records: ApiKeyRecord[] = [];
 
   findTenantByHash(hash: string): Promise<TenantId | null> {
-    return Promise.resolve(this.records.find((r) => r.hash === hash)?.tenantId ?? null);
+    const record = this.records.find((r) => r.hash === hash && r.revokedAt === null);
+    return Promise.resolve(record?.tenantId ?? null);
   }
 
   insert(record: ApiKeyRecord): Promise<void> {
@@ -14,6 +15,21 @@ export class InMemoryApiKeyStore extends ApiKeyStore {
       this.records.push(record);
     }
     return Promise.resolve();
+  }
+
+  list(tenantId?: TenantId): Promise<ApiKeyRecord[]> {
+    return Promise.resolve(
+      this.records.filter((r) => tenantId === undefined || r.tenantId === tenantId),
+    );
+  }
+
+  revoke(id: string, at: Date): Promise<ApiKeyRecord | null> {
+    const index = this.records.findIndex((r) => r.id === id);
+    const record = this.records[index];
+    if (record === undefined) return Promise.resolve(null);
+    const revoked = { ...record, revokedAt: record.revokedAt ?? at };
+    this.records[index] = revoked;
+    return Promise.resolve(revoked);
   }
 }
 

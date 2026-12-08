@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 /** A tenant's credential. Only its SHA-256 hash is stored; the plaintext is shown once. */
 export interface IssuedApiKey {
@@ -37,6 +37,13 @@ export function hashApiKey(plaintext: string): string {
     throw new MalformedApiKeyError();
   }
   return createHash('sha256').update(plaintext).digest('hex');
+}
+
+/** Compares two key hashes in constant time, so a response time does not leak a matching prefix. */
+export function sameKeyHash(a: string, b: string): boolean {
+  const left = Buffer.from(a, 'hex');
+  const right = Buffer.from(b, 'hex');
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 export function displayPrefix(plaintext: string): string {
