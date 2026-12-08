@@ -43,6 +43,14 @@ export const envSchema = z
       .optional(),
     BOOTSTRAP_TENANT_ID: z.string().min(1).default('demo'),
     /**
+     * Opens the `/admin/keys` routes (issue, list, revoke tenant keys). Belongs to no tenant and
+     * works on no other route. Without it, the admin routes refuse every request.
+     */
+    ADMIN_API_KEY: z
+      .string()
+      .regex(/^lk_[A-Za-z0-9_-]{43}$/, 'must be lk_ followed by 43 base64url characters')
+      .optional(),
+    /**
      * Signs forget confirmation tokens. Without it a random secret is drawn at startup: tokens
      * then do not survive a restart and are not shared between instances.
      */
@@ -72,6 +80,11 @@ export const envSchema = z
       path: ['EMBEDDING_PRICE_INPUT'],
     },
   )
+  .refine((env) => env.ADMIN_API_KEY === undefined || env.ADMIN_API_KEY !== env.BOOTSTRAP_API_KEY, {
+    // One key would then be both a tenant key and the admin key.
+    error: 'ADMIN_API_KEY must differ from BOOTSTRAP_API_KEY',
+    path: ['ADMIN_API_KEY'],
+  })
   .refine((env) => env.POLICY_RELATED_SIMILARITY < env.POLICY_DUPLICATE_SIMILARITY, {
     error: 'POLICY_RELATED_SIMILARITY must be below POLICY_DUPLICATE_SIMILARITY',
     path: ['POLICY_DUPLICATE_SIMILARITY'],

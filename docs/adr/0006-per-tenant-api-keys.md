@@ -24,6 +24,6 @@ auth is out of scope: callers are services (agents, the inspector), one or more 
 ## Consequences
 
 Tenant isolation now rests on the key, and is covered end to end in
-`test/tenant-isolation.e2e-spec.ts`. There is no HTTP endpoint to issue or revoke keys yet; that
-needs an admin credential and is in the backlog. The compose file carries a fixed local key that
+`test/tenant-isolation.e2e-spec.ts`. Issuing and revoking keys over HTTP came later, behind a
+separate admin key ([ADR 0014](0014-admin-key-for-key-management.md)). The compose file carries a fixed local key that
 must never be used for a deployment.

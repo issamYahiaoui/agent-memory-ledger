@@ -105,6 +105,19 @@ export const forgetResultSchema = z.discriminatedUnion('status', [
 ]);
 export type ForgetResult = z.infer<typeof forgetResultSchema>;
 
+export const apiKeySchema = z.object({
+  id: z.string(),
+  tenantId: z.string(),
+  name: z.string(),
+  prefix: z.string(),
+  createdAt: isoDate,
+  revokedAt: isoDate.nullable(),
+});
+export type ApiKey = z.infer<typeof apiKeySchema>;
+
+export const issuedApiKeySchema = apiKeySchema.extend({ apiKey: z.string() });
+export type IssuedApiKey = z.infer<typeof issuedApiKeySchema>;
+
 const errorBodySchema = z
   .object({
     message: z.union([z.string(), z.array(z.string())]).optional(),
@@ -126,7 +139,7 @@ export interface Turn {
 export interface LedgerClientOptions {
   /** e.g. `http://localhost:3000` */
   baseUrl: string;
-  /** A tenant API key (`lk_…`). */
+  /** A tenant API key (`lk_…`), or the admin key for the key management methods. */
   apiKey: string;
   /** Defaults to the global `fetch`. */
   fetch?: typeof fetch;
@@ -215,6 +228,22 @@ export class LedgerClient {
       reason,
       ...(confirmationToken === undefined ? {} : { confirmationToken }),
     });
+  }
+
+  /** Admin key only. Issues a key for a tenant; `apiKey` in the result is shown this once. */
+  issueKey(input: { tenantId: string; name?: string }): Promise<IssuedApiKey> {
+    return this.request('POST', '/admin/keys', issuedApiKeySchema, input);
+  }
+
+  /** Admin key only. Every key, or one tenant's, revoked ones included; never the key itself. */
+  listKeys(tenantId?: string): Promise<ApiKey[]> {
+    const query = tenantId === undefined ? '' : `?${new URLSearchParams({ tenantId }).toString()}`;
+    return this.request('GET', `/admin/keys${query}`, z.array(apiKeySchema));
+  }
+
+  /** Admin key only. The key gets 401 from its next request on. */
+  revokeKey(id: string): Promise<ApiKey> {
+    return this.request('POST', `/admin/keys/${encodeURIComponent(id)}/revoke`, apiKeySchema);
   }
 
   health(): Promise<{ status: 'ok' }> {

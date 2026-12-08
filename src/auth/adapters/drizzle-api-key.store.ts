@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { TenantId } from '../../memories/domain/value-objects.js';
 import { SqlDatabase } from '../../shared/database/sql-database.js';
 import { apiKeys } from '../../shared/database/schema.js';
@@ -31,9 +31,43 @@ export class DrizzleApiKeyStore extends ApiKeyStore {
         prefix: record.prefix,
         keyHash: record.hash,
         createdAt: record.createdAt,
+        revokedAt: record.revokedAt,
       })
       .onConflictDoNothing({ target: apiKeys.keyHash });
   }
+
+  async list(tenantId?: TenantId): Promise<ApiKeyRecord[]> {
+    const rows = await this.database.db
+      .select()
+      .from(apiKeys)
+      .where(tenantId === undefined ? undefined : eq(apiKeys.tenantId, tenantId))
+      .orderBy(asc(apiKeys.createdAt), asc(apiKeys.id));
+    return rows.map(toRecord);
+  }
+
+  async revoke(id: string, at: Date): Promise<ApiKeyRecord | null> {
+    // Only the first revocation sets the time; a second one reads the key back unchanged.
+    const [revoked] = await this.database.db
+      .update(apiKeys)
+      .set({ revokedAt: at })
+      .where(and(eq(apiKeys.id, id), isNull(apiKeys.revokedAt)))
+      .returning();
+    if (revoked !== undefined) return toRecord(revoked);
+    const [existing] = await this.database.db.select().from(apiKeys).where(eq(apiKeys.id, id));
+    return existing === undefined ? null : toRecord(existing);
+  }
+}
+
+function toRecord(row: typeof apiKeys.$inferSelect): ApiKeyRecord {
+  return {
+    id: row.id,
+    tenantId: TenantId(row.tenantId),
+    name: row.name,
+    prefix: row.prefix,
+    hash: row.keyHash,
+    createdAt: row.createdAt,
+    revokedAt: row.revokedAt,
+  };
 }
 
 @Injectable()

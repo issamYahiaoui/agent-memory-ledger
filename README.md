@@ -73,10 +73,10 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 7.8 ms / 36.1 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 8.2 ms / 33.7 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.10GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 7,840 / 2,969 | scc: TypeScript 7465, CSS 364, JavaScript 11 |
-| Tests | 179 unit, 46 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 68.3% | Vitest v8 coverage of `src/` and the client |
-| Test suite wall time | 12.6 s unit, 15.8 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `834c71d`, 2026-12-07 |
+| Lines of code (source / tests) | 8,125 / 3,224 | scc: TypeScript 7750, CSS 364, JavaScript 11 |
+| Tests | 188 unit, 53 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 67.3% | Vitest v8 coverage of `src/` and the client |
+| Test suite wall time | 10.6 s unit, 14.5 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `b56db84`, 2026-12-08 |
 | Direct runtime dependencies | 29 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
@@ -112,7 +112,8 @@ flowchart LR
   them, and every result carries each factor's value, weight and contribution. Memories are
   embedded lazily at recall time ([ADR 0007](docs/adr/0007-recall-scoring-and-lazy-embeddings.md)).
 - **Tenants by API key.** Every route except `/health` needs `Authorization: Bearer <key>`; the
-  key decides the tenant. Keys are stored as SHA-256 hashes ([ADR 0006](docs/adr/0006-per-tenant-api-keys.md)).
+  key decides the tenant. Keys are stored as SHA-256 hashes ([ADR 0006](docs/adr/0006-per-tenant-api-keys.md)),
+  and a separate admin key issues, lists and revokes them ([ADR 0014](docs/adr/0014-admin-key-for-key-management.md)).
 
 A recall result (real output from the seeded demo, rounded):
 
@@ -144,8 +145,22 @@ A recall result (real output from the seeded demo, rounded):
 | `GET` | `/decisions?subjectId=…` | The decision ledger for one subject: inputs, verdict, reason, memories touched. |
 | `GET` | `/subjects` | The tenant's subjects with memory counts. |
 | `GET` | `/health` | Database reachability. No key needed. |
+| `POST` | `/admin/keys` | Admin key only. Issue a key for `{ tenantId, name }`; the response is the only place it appears. |
+| `GET` | `/admin/keys?tenantId=…` | Admin key only. Keys with id, prefix, name and `revokedAt`; never the key or its hash. |
+| `POST` | `/admin/keys/:id/revoke` | Admin key only. The key gets 401 from its next request on. |
 
-Issue keys with `pnpm keys:create <tenant-id>`; the key is printed once.
+Set `ADMIN_API_KEY` (`lk_` and 43 base64url characters) to open the `/admin/keys` routes; without
+it they refuse every request. A tenant key there gets 403, and the admin key works on no tenant
+route ([ADR 0014](docs/adr/0014-admin-key-for-key-management.md)). To rotate a key, issue a new
+one, switch the caller, then revoke the old one:
+
+```bash
+curl -s localhost:3000/admin/keys -H "authorization: Bearer $ADMIN_API_KEY" \
+  -H 'content-type: application/json' -d '{"tenantId":"acme","name":"support agent"}'
+```
+
+Without the admin routes, `pnpm keys:create <tenant-id> [name]` issues a key from a shell next
+to the database; it prints the key once.
 
 Each key may make `RATE_LIMIT_REQUESTS` requests per `RATE_LIMIT_WINDOW_SECONDS` (120 per 60 by
 default) across all routes; over that the API answers 429 with `Retry-After`. With a real

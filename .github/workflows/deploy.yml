@@ -10,6 +10,7 @@ name: Deploy
 # The API runs on the heuristic extractor and spends nothing unless a provider key is set
 # (DEMO_LLM_API_KEY secret). The key is passed only together with a monthly budget and a rate
 # limit (the DEMO_LLM_* and DEMO_RATE_LIMIT_REQUESTS variables); the Worker checks the same rule.
+# The key management routes stay closed unless the optional LEDGER_ADMIN_API_KEY secret is set.
 on:
   workflow_run:
     workflows: [Release]
@@ -35,6 +36,7 @@ jobs:
       DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       LEDGER_DEMO_API_KEY: ${{ secrets.LEDGER_DEMO_API_KEY }}
       FORGET_CONFIRMATION_SECRET: ${{ secrets.FORGET_CONFIRMATION_SECRET }}
+      LEDGER_ADMIN_API_KEY: ${{ secrets.LEDGER_ADMIN_API_KEY }}
       DEMO_LLM_API_KEY: ${{ secrets.DEMO_LLM_API_KEY }}
       DEMO_LLM_BASE_URL: ${{ vars.DEMO_LLM_BASE_URL }}
       DEMO_LLM_MODEL: ${{ vars.DEMO_LLM_MODEL }}
@@ -132,8 +134,10 @@ jobs:
           fi
           jq -n --arg db "$DATABASE_URL" --arg key "$LEDGER_DEMO_API_KEY" \
             --arg forget "$FORGET_CONFIRMATION_SECRET" --arg llm "$llm_key" \
+            --arg admin "$LEDGER_ADMIN_API_KEY" \
             '{DATABASE_URL: $db, BOOTSTRAP_API_KEY: $key, FORGET_CONFIRMATION_SECRET: $forget}
-              + (if $llm == "" then {} else {LLM_API_KEY: $llm} end)' > /tmp/api-secrets.json
+              + (if $llm == "" then {} else {LLM_API_KEY: $llm} end)
+              + (if $admin == "" then {} else {ADMIN_API_KEY: $admin} end)' > /tmp/api-secrets.json
           pnpm exec wrangler deploy "${vars[@]}" | tee /tmp/api-deploy.log
           pnpm exec wrangler secret bulk /tmp/api-secrets.json
           rm /tmp/api-secrets.json
@@ -175,6 +179,9 @@ jobs:
             || { echo "::error::the API answered without its per-key rate limit"; exit 1; }
           status=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/memories?subjectId=smoke")
           [ "$status" = 401 ] || { echo "::error::expected 401 without a key, got $status"; exit 1; }
+          status=$(curl -s -o /dev/null -w '%{http_code}' "$API_URL/admin/keys" \
+            -H "authorization: Bearer $LEDGER_DEMO_API_KEY")
+          [ "$status" = 403 ] || { echo "::error::expected 403 for a tenant key on /admin/keys, got $status"; exit 1; }
           curl -fsS "$WEB_URL/memories" | grep -q 'Ledger'
           echo "- API: $API_URL" >> "$GITHUB_STEP_SUMMARY"
           echo "- Inspector: $WEB_URL" >> "$GITHUB_STEP_SUMMARY"

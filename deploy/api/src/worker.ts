@@ -7,6 +7,8 @@ interface Env extends LlmSettings {
   DATABASE_URL: string;
   BOOTSTRAP_API_KEY: string;
   FORGET_CONFIRMATION_SECRET: string;
+  /** Opens the key management routes; without it they refuse every request. */
+  ADMIN_API_KEY?: string;
 }
 
 /**
@@ -26,6 +28,7 @@ export class LedgerApi extends Container<Env> {
       BOOTSTRAP_TENANT_ID: 'demo',
       BOOTSTRAP_API_KEY: env.BOOTSTRAP_API_KEY,
       FORGET_CONFIRMATION_SECRET: env.FORGET_CONFIRMATION_SECRET,
+      ...(env.ADMIN_API_KEY === undefined ? {} : { ADMIN_API_KEY: env.ADMIN_API_KEY }),
       ...llmEnvVars(env),
     };
   }

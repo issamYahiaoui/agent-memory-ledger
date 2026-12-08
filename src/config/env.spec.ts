@@ -43,4 +43,12 @@ describe('envSchema', () => {
   it('refuses a rate limit of zero', () => {
     expect(envSchema.safeParse({ ...base, RATE_LIMIT_REQUESTS: '0' }).success).toBe(false);
   });
+
+  it('refuses an admin key equal to the bootstrap key, which would also be a tenant key', () => {
+    const key = `lk_${'a'.repeat(43)}`;
+    const result = envSchema.safeParse({ ...base, ADMIN_API_KEY: key, BOOTSTRAP_API_KEY: key });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['ADMIN_API_KEY']);
+    expect(envSchema.safeParse({ ...base, ADMIN_API_KEY: 'admin' }).success).toBe(false);
+  });
 });
