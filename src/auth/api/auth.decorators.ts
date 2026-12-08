@@ -6,6 +6,9 @@ import type { TenantId } from '../../memories/domain/value-objects.js';
 /** Marks a route that needs no API key (health checks). */
 export const Public = Reflector.createDecorator<boolean>({ transform: () => true });
 
+/** Marks a route that needs the admin key instead of a tenant key (key management). */
+export const AdminOnly = Reflector.createDecorator<boolean>({ transform: () => true });
+
 /** What the API key guard reads from a request, and the tenant it attaches once authenticated. */
 export interface AuthenticatedRequest {
   headers: Request['headers'];
