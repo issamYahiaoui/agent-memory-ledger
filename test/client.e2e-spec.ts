@@ -2,11 +2,12 @@ import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import type { AddressInfo } from 'node:net';
 import { LedgerApiError, LedgerClient } from '../packages/client/src/index.js';
-import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { Database } from '../src/shared/database/database.js';
 import { resetDatabase, testDatabaseUrl } from './support/database.js';
 import { TenantKeys } from './support/keys.js';
+
+const ADMIN_KEY = `lk_${'admin-key-for-the-client-test'.padEnd(43, '0')}`;
 
 /** Contract test: every client method against the real API; the client validates each response. */
 describe('typed client (e2e)', () => {
@@ -16,7 +17,10 @@ describe('typed client (e2e)', () => {
 
   beforeAll(async () => {
     process.env['DATABASE_URL'] = testDatabaseUrl();
+    process.env['ADMIN_API_KEY'] = ADMIN_KEY;
     delete process.env['LLM_API_KEY'];
+    // Imported after the environment is set: ConfigModule validates it when AppModule loads.
+    const { AppModule } = await import('../src/app.module.js');
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = configureApp(moduleRef.createNestApplication());
     await app.listen(0, '127.0.0.1');
@@ -31,6 +35,7 @@ describe('typed client (e2e)', () => {
   });
 
   afterAll(async () => {
+    delete process.env['ADMIN_API_KEY'];
     await app.close();
   });
 
@@ -73,6 +78,18 @@ describe('typed client (e2e)', () => {
         (m) => m.id === added.id,
       )?.status,
     ).toBe('forgotten');
+  });
+
+  it('manages tenant keys with the admin key', async () => {
+    const admin = new LedgerClient({ baseUrl, apiKey: ADMIN_KEY });
+    const issued = await admin.issueKey({ tenantId: 'globex', name: 'agent' });
+    const globex = new LedgerClient({ baseUrl, apiKey: issued.apiKey });
+    expect(await globex.subjects()).toEqual([]);
+    expect((await admin.listKeys('globex')).map((k) => k.id)).toEqual([issued.id]);
+    expect((await admin.listKeys()).map((k) => k.tenantId).sort()).toEqual(['acme', 'globex']);
+    expect((await admin.revokeKey(issued.id)).revokedAt).not.toBeNull();
+    await expect(globex.subjects()).rejects.toMatchObject({ status: 401 });
+    await expect(client().listKeys()).rejects.toMatchObject({ status: 403 });
   });
 
   it('raises LedgerApiError with the server code', async () => {

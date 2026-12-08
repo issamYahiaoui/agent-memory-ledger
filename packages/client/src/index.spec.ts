@@ -81,4 +81,40 @@ describe('LedgerClient', () => {
       confirmationToken: 'tok',
     });
   });
+
+  it('manages keys with the admin key', async () => {
+    const key = {
+      id: '00000000-0000-4000-8000-000000000002',
+      tenantId: 'acme',
+      name: 'agent',
+      prefix: 'lk_abcdef',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      revokedAt: null,
+    };
+    const f = fakeFetch(200, { ...key, apiKey: 'lk_secret' });
+    const client = new LedgerClient({
+      baseUrl: 'http://ledger',
+      apiKey: 'lk_admin',
+      fetch: f.fetch,
+    });
+    expect((await client.issueKey({ tenantId: 'acme', name: 'agent' })).apiKey).toBe('lk_secret');
+    expect(f.calls[0]?.url).toBe('http://ledger/admin/keys');
+    expect(f.body(0)).toEqual({ tenantId: 'acme', name: 'agent' });
+
+    const list = fakeFetch(200, [key]);
+    const lister = new LedgerClient({ baseUrl: 'http://ledger', apiKey: 'k', fetch: list.fetch });
+    expect(await lister.listKeys('acme')).toEqual([key]);
+    await lister.listKeys();
+    expect(list.calls.map((c) => c.url)).toEqual([
+      'http://ledger/admin/keys?tenantId=acme',
+      'http://ledger/admin/keys',
+    ]);
+
+    const revoked = { ...key, revokedAt: '2026-01-02T00:00:00.000Z' };
+    const rev = fakeFetch(200, revoked);
+    const revoker = new LedgerClient({ baseUrl: 'http://ledger', apiKey: 'k', fetch: rev.fetch });
+    expect((await revoker.revokeKey(key.id)).revokedAt).toBe(revoked.revokedAt);
+    expect(rev.calls[0]?.url).toBe(`http://ledger/admin/keys/${key.id}/revoke`);
+    expect(rev.calls[0]?.init?.method).toBe('POST');
+  });
 });
