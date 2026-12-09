@@ -1,3 +1,13 @@
+# [0.7.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.6.0...v0.7.0) (2026-12-09)
+
+### Features
+
+* **retrieval:** search large subjects through an HNSW index per embedder ([8987419](https://github.com/issamYahiaoui/agent-memory-ledger/commit/89874191dad44f72a829d2ac9b6354a443712210))
+
+### Performance Improvements
+
+* **retrieval:** index the lookup of memories that still need an embedding ([096fa66](https://github.com/issamYahiaoui/agent-memory-ledger/commit/096fa6658ec617c86177a34793fc968fac52cbfb))
+
 # [0.6.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.5.0...v0.6.0) (2026-12-08)
 
 ### Features
