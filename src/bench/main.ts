@@ -1,5 +1,5 @@
-// `make bench`: recall latency at 10k and 100k memories and the share of each write decision
-// for each comparator.
+// `make bench`: recall latency at 10k and 100k memories, how closely the HNSW index matches an
+// exact search there, and the share of each write decision for each comparator.
 // Needs DATABASE_URL (a migrated Postgres with pgvector). Writes bench/results.json.
 import 'reflect-metadata';
 import { execSync } from 'node:child_process';
@@ -9,11 +9,13 @@ import { cpus } from 'node:os';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 import { AppModule } from '../app.module.js';
 import { IngestConversation } from '../extraction/application/ingest-conversation.js';
 import { FactExtractor } from '../extraction/application/ports.js';
 import { Clock, IdGenerator, MemoryRepository } from '../memories/application/ports.js';
+import { SubjectId, TenantId } from '../memories/domain/value-objects.js';
 import { EmbeddingFactComparator } from '../policy/adapters/embedding-fact.comparator.js';
 import { LexicalFactComparator } from '../policy/adapters/lexical-fact.comparator.js';
 import { ApplyPolicy } from '../policy/application/apply-policy.js';
@@ -23,18 +25,22 @@ import {
   POLICY_SETTINGS,
   type PolicySettings,
 } from '../policy/application/ports.js';
+import { hnswIndexName } from '../retrieval/adapters/drizzle-hnsw.index.js';
+import { applyHnswSettings, nearestSearch } from '../retrieval/adapters/drizzle-recall.index.js';
 import { HashingEmbedder } from '../retrieval/adapters/hashing.embedder.js';
 import {
+  AnnIndex,
   RECALL_SETTINGS,
   RecallIndex,
   type ScoringSettings,
 } from '../retrieval/application/ports.js';
-import { Recall } from '../retrieval/application/recall.js';
+import { CANDIDATE_POOL_MIN, Recall } from '../retrieval/application/recall.js';
 import { Database } from '../shared/database/database.js';
 import { memories } from '../shared/database/schema.js';
 import { DelayedEmbedder } from './delayed.embedder.js';
+import { overlapAt, overlapQueries, type Neighbour } from './overlap.js';
 import { measure } from './timing.js';
-import { writeWorkload } from './workload.js';
+import { recallCorpus, writeWorkload } from './workload.js';
 
 const env = z
   .object({
@@ -44,6 +50,8 @@ const env = z
     BENCH_EMBED_DELAY_MS: z.coerce.number().int().min(0).default(10),
     BENCH_WRITES: z.coerce.number().int().min(1).default(500),
     BENCH_OUT: z.string().default('bench/results.json'),
+    /** `hnsw.ef_search` the service is configured with (`RECALL_HNSW_EF_SEARCH`). */
+    RECALL_HNSW_EF_SEARCH: z.coerce.number().int().min(1).default(150),
   })
   .parse(process.env);
 
@@ -62,9 +70,9 @@ const database = app.get(Database);
 const tenantId = `bench-${Date.now().toString()}`;
 const hashing = new HashingEmbedder();
 
-/** Inserts `size` active memories for one subject straight into the projection, embedded. */
+/** Inserts `size` distinct active memories for one subject straight into the projection, embedded. */
 async function seed(subjectId: string, size: number): Promise<void> {
-  const contents = writeWorkload(size, size);
+  const contents = recallCorpus(size, size);
   const now = new Date();
   for (let start = 0; start < size; start += 500) {
     const batch = contents.slice(start, start + 500);
@@ -87,7 +95,82 @@ async function seed(subjectId: string, size: number): Promise<void> {
       })),
     );
   }
-  await database.db.execute(sql`ANALYZE memories`);
+}
+
+const TOP_K = 10;
+
+async function countRows(): Promise<number> {
+  const { rows } = await database.pool.query<{ n: string }>('SELECT count(*) AS n FROM memories');
+  return Number(rows[0]?.n ?? 0);
+}
+
+/** The exact nearest memories: the uncast distance matches no HNSW index, so every row is read. */
+async function exactNearest(subjectId: string, vector: number[]): Promise<Neighbour[]> {
+  const { rows } = await database.pool.query<{ id: string; distance: string }>(
+    `SELECT id, embedding <=> $1::vector AS distance FROM memories
+     WHERE tenant_id = $2 AND subject_id = $3 AND status = 'active' AND embedding_model = $4
+     ORDER BY distance, id LIMIT $5`,
+    [`[${vector.join(',')}]`, tenantId, subjectId, hashing.model, TOP_K],
+  );
+  return rows.map((r) => ({ id: r.id, distance: Number(r.distance) }));
+}
+
+/** The index the service's recall query reads at this size, from Postgres's own plan. */
+async function plannedIndex(subjectId: string, vector: number[]): Promise<string> {
+  const query = {
+    tenantId: TenantId(tenantId),
+    subjectId: SubjectId(subjectId),
+    model: hashing.model,
+    vector,
+    limit: CANDIDATE_POOL_MIN,
+  };
+  const { sql: text, params } = nearestSearch(database.db, query).toSQL();
+  const client = await database.pool.connect();
+  let plan: unknown;
+  try {
+    await client.query('BEGIN');
+    await applyHnswSettings(drizzle({ client }), Math.max(env.RECALL_HNSW_EF_SEARCH, query.limit));
+    plan = (await client.query(`EXPLAIN (FORMAT JSON) ${text}`, params)).rows[0];
+    await client.query('COMMIT');
+  } finally {
+    client.release();
+  }
+  const names = [...JSON.stringify(plan).matchAll(/"Index Name":"([^"]+)"/g)].map((m) => m[1]);
+  if (names.includes(hnswIndexName(hashing.model, hashing.dimensions))) return 'hnsw';
+  return names.length > 0 ? `btree (${names.join(', ')})` : 'sequential scan';
+}
+
+/** How closely the service's approximate top-k matches the exact top-k, over every query. */
+async function measureOverlap(subjectId: string) {
+  const index = app.get(RecallIndex);
+  const queries = overlapQueries(QUERIES);
+  let ids = 0;
+  let within = 0;
+  for (const question of queries) {
+    const [vector = []] = await hashing.embed([question]);
+    const approximate = await index.nearest({
+      tenantId: TenantId(tenantId),
+      subjectId: SubjectId(subjectId),
+      model: hashing.model,
+      vector,
+      limit: CANDIDATE_POOL_MIN,
+    });
+    const overlap = overlapAt(
+      TOP_K,
+      approximate.map((c) => ({ id: c.item.id, distance: 1 - c.cosine })),
+      await exactNearest(subjectId, vector),
+    );
+    ids += overlap.ids;
+    within += overlap.withinExactDistance;
+  }
+  const [probe = []] = await hashing.embed([QUERIES[0] ?? 'tea']);
+  return {
+    queries: queries.length,
+    k: TOP_K,
+    idOverlap: ids / queries.length,
+    withinExactDistance: within / queries.length,
+    plan: await plannedIndex(subjectId, probe),
+  };
 }
 
 /** Each comparator the write policy can be configured with, on the bench's embedder. */
@@ -125,7 +208,14 @@ try {
   for (const size of env.BENCH_SIZES.split(',').map(Number)) {
     const subjectId = `bench-${size}`;
     console.log(`seeding ${size} memories…`);
+    // Loading first and building the graph afterwards is far faster than inserting into it.
+    const hnsw = hnswIndexName(hashing.model, hashing.dimensions);
+    await database.db.execute(sql.raw(`DROP INDEX IF EXISTS "${hnsw}"`));
     await seed(subjectId, size);
+    const buildStart = process.hrtime.bigint();
+    await app.get(AnnIndex).ensure(hashing.model, hashing.dimensions);
+    const indexBuildMs = Number(process.hrtime.bigint() - buildStart) / 1e6;
+    await database.db.execute(sql`ANALYZE memories`);
     const timing = await measure(
       (i) =>
         recall.execute({
@@ -137,8 +227,19 @@ try {
       env.BENCH_RUNS,
       env.BENCH_WARMUP,
     );
+    const ann = await measureOverlap(subjectId);
     recallResults.push({
       memories: size,
+      index: ann.plan,
+      efSearch: env.RECALL_HNSW_EF_SEARCH,
+      rowsInTable: await countRows(),
+      indexBuildMs,
+      overlap: {
+        queries: ann.queries,
+        k: ann.k,
+        ids: ann.idOverlap,
+        withinExactDistance: ann.withinExactDistance,
+      },
       limit: 10,
       embedDelayMs: env.BENCH_EMBED_DELAY_MS,
       totalP50Ms: timing.p50Ms,
@@ -150,7 +251,8 @@ try {
       samplesMs: timing.samplesMs,
     });
     console.log(
-      `recall @ ${size}: p50 ${timing.p50Ms.toFixed(1)} ms, p95 ${timing.p95Ms.toFixed(1)} ms`,
+      `recall @ ${size}: p50 ${timing.p50Ms.toFixed(1)} ms, p95 ${timing.p95Ms.toFixed(1)} ms, ` +
+        `${ann.plan}, top-${TOP_K.toString()} within exact distance ${(ann.withinExactDistance * 100).toFixed(1)}%`,
     );
   }
 
@@ -194,6 +296,9 @@ try {
   }
 
   const pgVersion = await database.db.execute<{ server_version: string }>(sql`SHOW server_version`);
+  const buildMemory = await database.db.execute<{ maintenance_work_mem: string }>(
+    sql`SHOW maintenance_work_mem`,
+  );
   const commit = (() => {
     try {
       return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
@@ -208,6 +313,7 @@ try {
       machine: `${cpus()[0]?.model ?? 'unknown cpu'} × ${cpus().length}`,
       node: process.version,
       postgres: pgVersion.rows[0]?.server_version ?? 'unknown',
+      maintenanceWorkMem: buildMemory.rows[0]?.maintenance_work_mem ?? 'unknown',
       embedder: `${hashing.model} + fixed ${env.BENCH_EMBED_DELAY_MS} ms delay`,
     },
     recall: recallResults,
