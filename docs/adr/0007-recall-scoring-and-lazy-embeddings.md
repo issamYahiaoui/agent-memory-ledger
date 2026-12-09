@@ -31,7 +31,7 @@ one. Embedding providers are optional (CI runs without keys) and change over tim
 ## Consequences
 
 The first recall after many writes pays for their embeddings. The vector column has no fixed
-dimension, so there is no HNSW index: search is an exact scan of one subject's memories after the
-btree filter on tenant, subject and status. That is fine for thousands of memories per subject;
-the latency at 10k and 100k is measured in the benchmark. A fixed-dimension column with an ANN
-index is a backlog item.
+dimension; search on a small subject is an exact scan after the btree filter on tenant, subject
+and status, and a large subject is searched through an HNSW index per embedder
+([ADR 0015](0015-hnsw-index-per-embedder.md)). The latency at 10k and 100k is measured in the
+benchmark.

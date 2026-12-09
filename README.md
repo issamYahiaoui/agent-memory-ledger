@@ -251,9 +251,11 @@ completions are not recorded by default ([ADR 0009](docs/adr/0009-observability-
   decision shares are in the table above ([ADR 0011](docs/adr/0011-embedding-fact-comparator.md)).
 - **Event sourcing for memories, an append-only table for decisions.** History is never lost, and
   a forget erases content while keeping the fact that something was forgotten, and why.
-- **Pure scoring, exact search.** The score formula is a pure function with a breakdown; search
-  is an exact pgvector scan per subject (no ANN index, because the vector dimension depends on the
-  configured embedder). Measured latency is in the table above.
+- **Pure scoring, indexed search.** The score formula is a pure function with a breakdown. The
+  vector column has no fixed dimension, so each embedder gets its own partial HNSW index on the
+  column cast to its dimension, created at startup. Postgres scans small subjects exactly and
+  searches large ones through the index; latency and how often the index finds the exact nearest
+  are in the table above ([ADR 0015](docs/adr/0015-hnsw-index-per-embedder.md)).
 - **Fakes first.** Every model call is behind a port with a deterministic fake (heuristic
   extractor, hashing embedder), so CI and the public demo spend no tokens.
 - **Limits before a real provider.** A rate limit per API key and a hard monthly budget, kept in
@@ -288,8 +290,9 @@ other projects are from their public READMEs at the time of writing and may be o
   it also flags a second value of a multi-valued fact ("likes jazz", then "likes rock").
 - You need semantic recall without configuring an embedding model: the hashing embedder is
   lexical, so "What does the user drink?" does not find "Likes green tea".
-- You have hundreds of thousands of memories per subject and need low-millisecond recall: search is
-  an exact scan.
+- You need exact nearest neighbours on large subjects: above a few thousand memories, recall goes
+  through an HNSW index and can miss a memory an exact scan would have found. It also needs
+  pgvector 0.8 or later, and `EMBEDDING_DIMENSIONS` for a real embedding model.
 - You need graph memory, multi-modal memory or end-user auth: out of scope.
 - Merged content is the two statements joined, not rewritten.
 
