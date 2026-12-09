@@ -9,12 +9,17 @@ import { Embedder } from '../application/ports.js';
  * back to another embedder would mix vector spaces.
  */
 export class AiEmbedder extends Embedder {
+  /** `EMBEDDING_DIMENSIONS`: the model's output size, which the provider does not report. */
+  readonly dimensions: number | undefined;
+
   constructor(
     private readonly ai: AiService,
     readonly model: string,
     private readonly budget?: LlmBudget,
+    dimensions?: number,
   ) {
     super();
+    this.dimensions = dimensions;
   }
 
   async embed(texts: readonly string[]): Promise<number[][]> {

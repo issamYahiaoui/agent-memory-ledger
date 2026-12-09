@@ -44,3 +44,18 @@ export function writeWorkload(count: number, seed = 42): string[] {
   }
   return turns;
 }
+
+/**
+ * `count` distinct facts for the recall benchmark: the write workload, with each repeat made
+ * unique by a numbered detail. The write policy never stores the same fact twice, so a real
+ * subject holds no exact duplicates; thousands of identical vectors would also be a pathological
+ * case for an HNSW graph rather than a realistic one.
+ */
+export function recallCorpus(count: number, seed = 42): string[] {
+  const seen = new Set<string>();
+  return writeWorkload(count, seed).map((turn, i) => {
+    const fact = seen.has(turn) ? `${turn.slice(0, -1)} (entry ${i.toString()}).` : turn;
+    seen.add(fact);
+    return fact;
+  });
+}

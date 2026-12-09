@@ -11,11 +11,12 @@ import { FixedClock, newMemory, SequentialIds, stamp } from '../../memories/test
 import { HashingEmbedder } from '../adapters/hashing.embedder.js';
 import { InMemoryRecallIndex } from '../adapters/in-memory-recall.index.js';
 import { Embedder } from './ports.js';
-import { Recall } from './recall.js';
+import { EmbeddingDimensionMismatchError, Recall } from './recall.js';
 
 class CountingEmbedder extends Embedder {
   readonly inner = new HashingEmbedder();
   readonly model = this.inner.model;
+  readonly dimensions = this.inner.dimensions;
   texts: string[] = [];
 
   embed(texts: readonly string[]): Promise<number[][]> {
@@ -123,5 +124,24 @@ describe('Recall', () => {
     const { recall, remember } = setup();
     for (const n of [1, 2, 3, 4, 5]) await remember(`Tea fact number ${n}`);
     expect((await ask(recall, 'tea')).results).toHaveLength(3);
+  });
+
+  it('refuses vectors of another length than the embedder states', async () => {
+    const { repo, remember } = setup();
+    await remember('Prefers green tea');
+    // Claims 1,536 dimensions, as a misconfigured EMBEDDING_DIMENSIONS would, but returns 256.
+    const misconfigured = new (class extends CountingEmbedder {
+      override readonly dimensions = 1536;
+    })();
+    const recall = new Recall(
+      new InMemoryRecallIndex(repo),
+      misconfigured,
+      new FixedClock(),
+      settings,
+    );
+    await expect(ask(recall, 'tea')).rejects.toThrow(EmbeddingDimensionMismatchError);
+    await expect(ask(recall, 'tea')).rejects.toThrow(
+      /returned 256 dimensions, configured for 1536/,
+    );
   });
 });

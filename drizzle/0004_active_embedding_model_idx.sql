@@ -1,0 +1,1 @@
+CREATE INDEX "memories_active_embedding_model_idx" ON "memories" USING btree ("tenant_id","subject_id","embedding_model") WHERE "memories"."status" = 'active';

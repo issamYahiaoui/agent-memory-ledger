@@ -188,6 +188,11 @@ interface Bench {
     runs: number;
     warmup: number;
     embedDelayMs: number;
+    index?: string;
+    efSearch?: number;
+    rowsInTable?: number;
+    indexBuildMs?: number;
+    overlap?: { queries: number; k: number; ids: number; withinExactDistance: number };
   }[];
   writes: {
     comparator: string;
@@ -234,7 +239,15 @@ function render(stats: Stats): string {
       rows.push([
         `Recall latency at ${r.memories.toLocaleString('en-US')} memories (p50 / p95)`,
         `${ms(r.totalP50Ms)} / ${ms(r.totalP95Ms)}, of which Ledger ${ms(r.overheadP50Ms)} / ${ms(r.overheadP95Ms)}`,
-        `${where}; fake embedder with a fixed ${r.embedDelayMs} ms delay, subtracted for Ledger's share`,
+        `${where}; fake embedder with a fixed ${r.embedDelayMs} ms delay, subtracted for Ledger's share${r.index === undefined ? '' : `; plan: ${r.index}`}`,
+      ]);
+    }
+    for (const r of bench.recall) {
+      if (r.overlap === undefined) continue;
+      rows.push([
+        `HNSW top-${r.overlap.k} against exact search at ${r.memories.toLocaleString('en-US')} memories`,
+        `${pct(r.overlap.withinExactDistance)} as close as the exact ${r.overlap.k}th (same ids: ${pct(r.overlap.ids)})`,
+        `\`make bench\`: ${r.overlap.queries} queries, \`ef_search\` ${r.efSearch ?? '?'}, ${(r.rowsInTable ?? 0).toLocaleString('en-US')} rows in the table; ties are common with the hashing embedder, so equal distances count as found`,
       ]);
     }
     for (const w of bench.writes) {

@@ -10,6 +10,18 @@ describe('envSchema', () => {
     expect(env.LLM_MONTHLY_BUDGET_USD).toBeUndefined();
   });
 
+  it('indexes vectors with HNSW by default and reads the embedding dimension', () => {
+    const env = envSchema.parse(base);
+    expect(env.RECALL_VECTOR_INDEX).toBe('hnsw');
+    expect(env.RECALL_HNSW_EF_SEARCH).toBe(150);
+    expect(env.EMBEDDING_DIMENSIONS).toBeUndefined();
+    expect(envSchema.parse({ ...base, EMBEDDING_DIMENSIONS: '1536' }).EMBEDDING_DIMENSIONS).toBe(
+      1536,
+    );
+    expect(envSchema.safeParse({ ...base, EMBEDDING_DIMENSIONS: '0' }).success).toBe(false);
+    expect(envSchema.safeParse({ ...base, RECALL_VECTOR_INDEX: 'ivfflat' }).success).toBe(false);
+  });
+
   it('refuses a monthly budget without prices, which would count every call as free', () => {
     const result = envSchema.safeParse({ ...base, LLM_MONTHLY_BUDGET_USD: '5' });
     expect(result.success).toBe(false);

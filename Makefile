@@ -54,9 +54,10 @@ eval: build eval-data
 obs:
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318 docker compose --profile obs up --build
 
-# Recall latency at 10k and 100k memories and decision shares; writes bench/results.json.
+# Recall latency at 10k and 100k memories, HNSW against exact search, and decision shares;
+# writes bench/results.json. The HNSW graph is built after loading, in 512 MB of memory.
 bench: build
-	pnpm bench
+	PGOPTIONS='-c maintenance_work_mem=512MB' pnpm bench
 
 # Regenerates stats/stats.json and the README "By the numbers" table (needs scc on PATH).
 stats:
