@@ -3,6 +3,7 @@
 // `ledger_events` is the source of truth: an append-only log of domain events, one stream per
 // memory. `memories` is a projection of those events kept in the same transaction so reads stay
 // cheap; it can always be rebuilt from the ledger.
+import { sql } from 'drizzle-orm';
 import {
   bigserial,
   customType,
@@ -48,7 +49,15 @@ export const memories = pgTable(
     /** The embedder that produced `embedding`; a different configured embedder re-embeds. */
     embeddingModel: text('embedding_model'),
   },
-  (t) => [index('memories_tenant_subject_status_idx').on(t.tenantId, t.subjectId, t.status)],
+  (t) => [
+    index('memories_tenant_subject_status_idx').on(t.tenantId, t.subjectId, t.status),
+    // Finds the memories recall has to embed without reading every row of a large subject.
+    index('memories_active_embedding_model_idx')
+      .on(t.tenantId, t.subjectId, t.embeddingModel)
+      .where(sql`${t.status} = 'active'`),
+    // HNSW indexes on `embedding`, one per embedder, are created at startup for the configured
+    // model (`DrizzleHnswIndex`): the dimension is only known then.
+  ],
 );
 
 export const ledgerEvents = pgTable(
