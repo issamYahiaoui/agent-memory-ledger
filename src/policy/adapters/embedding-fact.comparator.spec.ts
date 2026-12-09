@@ -19,6 +19,7 @@ const candidate = (content: string) => ({
 /** Stands in for a real model: fixed vectors, so a paraphrase can share no words at all. */
 class TableEmbedder extends Embedder {
   readonly model = 'table-3';
+  readonly dimensions = 3;
   calls: string[][] = [];
   constructor(private readonly table: Record<string, number[]>) {
     super();

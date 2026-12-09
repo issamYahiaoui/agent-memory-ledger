@@ -6,6 +6,11 @@ import type { Candidate, ScoringSettings } from '../domain/scoring.js';
 export abstract class Embedder {
   /** Identifies the vector space; vectors from different models are never compared. */
   abstract readonly model: string;
+  /**
+   * Length of every vector the model returns, when known. With it, the model's vectors get an
+   * approximate nearest-neighbour index; without it, recall scans the subject's vectors exactly.
+   */
+  abstract readonly dimensions: number | undefined;
   /** One vector per text, in input order. */
   abstract embed(texts: readonly string[]): Promise<number[][]>;
 }
@@ -44,6 +49,17 @@ export abstract class RecallIndex {
   /** The `limit` active memories closest to the vector, closest first, with their cosine. */
   abstract nearest(query: NearestQuery): Promise<Candidate<MemorySnapshot>[]>;
 }
+
+/**
+ * An approximate nearest-neighbour index over one embedder's vectors. Exact search stays correct
+ * without it; the index only makes large subjects fast.
+ */
+export abstract class AnnIndex {
+  /** Creates the index for `model` if it is missing or unusable. Safe to call on every start. */
+  abstract ensure(model: string, dimensions: number): Promise<AnnIndexOutcome>;
+}
+
+export type AnnIndexOutcome = 'created' | 'exists' | 'unsupported';
 
 export const RECALL_SETTINGS = Symbol('RECALL_SETTINGS');
 export type { ScoringSettings };

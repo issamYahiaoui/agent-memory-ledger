@@ -14,7 +14,7 @@ const STOPWORDS = new Set(
 export class HashingEmbedder extends Embedder {
   readonly model: string;
 
-  constructor(private readonly dimensions = 256) {
+  constructor(readonly dimensions = 256) {
     super();
     this.model = `hashing-${dimensions}`;
   }

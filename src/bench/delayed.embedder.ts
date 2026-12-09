@@ -7,6 +7,7 @@ import { Embedder } from '../retrieval/application/ports.js';
  */
 export class DelayedEmbedder extends Embedder {
   readonly model: string;
+  readonly dimensions: number | undefined;
 
   constructor(
     private readonly inner: Embedder,
@@ -14,6 +15,7 @@ export class DelayedEmbedder extends Embedder {
   ) {
     super();
     this.model = inner.model;
+    this.dimensions = inner.dimensions;
   }
 
   async embed(texts: readonly string[]): Promise<number[][]> {

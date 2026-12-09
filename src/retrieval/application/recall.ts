@@ -29,6 +29,17 @@ export const CANDIDATE_POOL_MIN = 50;
 const CANDIDATE_POOL_FACTOR = 5;
 const EMBED_BATCH = 100;
 
+/** The embedder returned vectors of another length than it states: a configuration error. */
+export class EmbeddingDimensionMismatchError extends Error {
+  readonly code = 'embedding_dimension_mismatch';
+
+  constructor(model: string, expected: number, actual: number) {
+    super(
+      `Embedder ${model} returned ${actual.toString()} dimensions, configured for ${expected.toString()} (EMBEDDING_DIMENSIONS)`,
+    );
+  }
+}
+
 /**
  * Recalls the memories that best answer a query, each with its score breakdown. Memories whose
  * embedding is missing or stale are embedded first, so writes never wait on an embedder.
@@ -52,6 +63,7 @@ export class Recall {
     if (vector === undefined) {
       throw new Error(`Embedder ${model} returned no vector for the query`);
     }
+    this.assertDimensions(vector);
     const candidates = await this.index.nearest({
       tenantId,
       subjectId,
@@ -72,11 +84,21 @@ export class Recall {
     for (let start = 0; start < stale.length; start += EMBED_BATCH) {
       const batch = stale.slice(start, start + EMBED_BATCH);
       const vectors = await this.embedder.embed(batch.map((m) => m.content));
+      vectors.forEach((v) => {
+        this.assertDimensions(v);
+      });
       await this.index.storeEmbeddings(
         tenantId,
         model,
         batch.map((m, i) => ({ ...m, vector: vectors[i] ?? [] })),
       );
+    }
+  }
+
+  private assertDimensions(vector: readonly number[]): void {
+    const expected = this.embedder.dimensions;
+    if (expected !== undefined && vector.length !== expected) {
+      throw new EmbeddingDimensionMismatchError(this.embedder.model, expected, vector.length);
     }
   }
 }

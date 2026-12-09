@@ -12,6 +12,11 @@ export const envSchema = z
     LLM_MODEL: z.string().min(1).optional(),
     /** Embeddings use the same endpoint and key; without both, the hashing embedder is used. */
     EMBEDDING_MODEL: z.string().min(1).optional(),
+    /**
+     * Length of the embedding model's vectors. With it, recall on large subjects uses an HNSW
+     * index for that model (up to 2,000 dimensions); without it, recall scans exactly.
+     */
+    EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().optional(),
     /** Optional prices in USD per million tokens, for the cost metric. */
     LLM_PRICE_INPUT: z.coerce.number().nonnegative().optional(),
     LLM_PRICE_OUTPUT: z.coerce.number().nonnegative().optional(),
@@ -34,6 +39,14 @@ export const envSchema = z
     RECALL_WEIGHT_SIMILARITY: z.coerce.number().min(0).max(1).default(0.6),
     RECALL_WEIGHT_RECENCY: z.coerce.number().min(0).max(1).default(0.2),
     RECALL_WEIGHT_IMPORTANCE: z.coerce.number().min(0).max(1).default(0.2),
+    /**
+     * `hnsw` creates an approximate nearest-neighbour index for the configured embedder at
+     * startup; `none` leaves index management to the operator. Small subjects are always scanned
+     * exactly: Postgres picks the index only where it is cheaper.
+     */
+    RECALL_VECTOR_INDEX: z.enum(['hnsw', 'none']).default('hnsw'),
+    /** Candidates HNSW keeps per search: higher finds more of the exact nearest, more slowly. */
+    RECALL_HNSW_EF_SEARCH: z.coerce.number().int().min(1).max(1000).default(150),
     /** Days after which a memory's recency factor has halved. */
     RECALL_HALF_LIFE_DAYS: z.coerce.number().positive().default(30),
     /** A key registered at startup for BOOTSTRAP_TENANT_ID (compose, demo deployments). */
