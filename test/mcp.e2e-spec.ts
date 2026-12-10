@@ -119,6 +119,27 @@ describe('MCP server (e2e)', () => {
     await client.close();
   });
 
+  it('remembers a fact with the time it was stated', async () => {
+    const client = await httpClient('acme');
+    const statedAt = '2026-01-15T08:30:00.000Z';
+    const { tools } = await client.listTools();
+    const remember = tools.find((t) => t.name === 'remember');
+    expect(remember?.inputSchema.properties).toHaveProperty('statedAt');
+
+    const added = json<{ decision: string }>(
+      await client.callTool({
+        name: 'remember',
+        arguments: { subjectId: 'user-1', content: 'Moved to Lyon', statedAt },
+      }),
+    );
+    expect(added.decision).toBe('add');
+    const recalled = json<{ results: { memory: { statedAt: string } }[] }>(
+      await client.callTool({ name: 'recall', arguments: { subjectId: 'user-1', query: 'Lyon' } }),
+    );
+    expect(recalled.results[0]?.memory.statedAt).toBe(statedAt);
+    await client.close();
+  });
+
   it('scopes tool calls to the key tenant', async () => {
     const acme = await httpClient('acme');
     await acme.callTool({

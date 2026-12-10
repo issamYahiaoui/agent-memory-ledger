@@ -14,6 +14,8 @@ export interface RememberFactCommand {
   readonly subjectId: string;
   readonly content: string;
   readonly importance: number;
+  /** When the fact was said, if the agent knows; defaults to now. */
+  readonly statedAt?: Date | undefined;
 }
 
 /**
@@ -35,6 +37,7 @@ export class RememberFact {
       candidate: {
         content: MemoryContent(command.content),
         importance: Importance(command.importance),
+        statedAt: command.statedAt,
       },
       source: { extractionId: this.ids.next(), turnIndex: null },
     });

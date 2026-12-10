@@ -3,11 +3,18 @@ import type { ForgetMemoryResult } from '../application/forget-memory.js';
 import type { MemorySnapshot } from '../domain/memory.js';
 import type { MemoryEvent } from '../domain/memory-events.js';
 
+/** An ISO 8601 date-time with a zone (`Z` or an offset), as a `Date`. */
+export const statedAtSchema = z.iso
+  .datetime({ offset: true })
+  .transform((value) => new Date(value));
+
 export const addMemoryBody = z.object({
   subjectId: z.string().min(1),
   content: z.string().min(1),
   importance: z.number().min(0).max(1).default(0.5),
   reason: z.string().min(1),
+  /** When the fact was said; recall measures recency from it. Defaults to now. */
+  statedAt: statedAtSchema.optional(),
 });
 export type AddMemoryBody = z.infer<typeof addMemoryBody>;
 
@@ -60,6 +67,7 @@ export interface MemoryResponse {
   version: number;
   createdAt: string;
   updatedAt: string;
+  statedAt: string;
 }
 
 export interface LedgerEventResponse {
@@ -83,6 +91,7 @@ export function toMemoryResponse(s: MemorySnapshot): MemoryResponse {
     version: s.version,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
+    statedAt: s.statedAt.toISOString(),
   };
 }
 

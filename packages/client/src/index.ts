@@ -18,6 +18,8 @@ export const memorySchema = z.object({
   version: z.number().int(),
   createdAt: isoDate,
   updatedAt: isoDate,
+  /** When the current content was said; recall's recency counts from here. */
+  statedAt: isoDate,
 });
 export type Memory = z.infer<typeof memorySchema>;
 
@@ -51,7 +53,12 @@ export const decisionSchema = z.object({
   targetMemoryId: z.string().nullable(),
   affectedMemoryIds: z.array(z.string()),
   inputs: z.object({
-    candidate: z.object({ content: z.string(), importance: z.number() }),
+    candidate: z.object({
+      content: z.string(),
+      importance: z.number(),
+      /** `null` when the fact came without a time and counts as said when written. */
+      statedAt: isoDate.nullable(),
+    }),
     source: z.object({ extractionId: z.string(), turnIndex: z.number().int().nullable() }),
     comparisons: z.array(
       z.object({
@@ -134,6 +141,8 @@ export interface RecallWeights {
 export interface Turn {
   role: 'user' | 'assistant';
   content: string;
+  /** When the turn was said, ISO 8601 with a zone; facts from it are dated with it. */
+  occurredAt?: string;
 }
 
 export interface LedgerClientOptions {
@@ -172,6 +181,8 @@ export class LedgerClient {
     content: string;
     reason: string;
     importance?: number;
+    /** When the fact was said, ISO 8601 with a zone; defaults to now. */
+    statedAt?: string;
   }): Promise<Memory> {
     return this.request('POST', '/memories', memorySchema, input);
   }

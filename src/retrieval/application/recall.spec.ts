@@ -120,6 +120,25 @@ describe('Recall', () => {
     expect(byImportance.results[0]?.breakdown.similarity.weight).toBe(0);
   });
 
+  it('measures recency from when each fact was stated, as of the given time', async () => {
+    const { ids, repo, recall } = setup();
+    const askedAt = new Date('2023-05-31T00:00:00.000Z');
+    const dated = async (content: string, statedAt: Date) => {
+      await repo.save(
+        Memory.add(newMemory(ids, { content: MemoryContent(content), statedAt }), stamp(ids)),
+      );
+    };
+    await dated('Lives in Paris', new Date('2023-05-01T00:00:00.000Z'));
+    await dated('Lives in Lyon', new Date('2023-05-31T00:00:00.000Z'));
+
+    const { results } = await ask(recall, 'Where does the user live?', { asOf: askedAt });
+    // Both were written today; only the time they were said tells them apart.
+    expect(results.map((r) => r.item.content)).toEqual(['Lives in Lyon', 'Lives in Paris']);
+    expect(results[0]?.breakdown.recency).toMatchObject({ ageDays: 0, value: 1 });
+    expect(results[1]?.breakdown.recency.ageDays).toBeCloseTo(30);
+    expect(results[1]?.breakdown.recency.value).toBeCloseTo(0.5);
+  });
+
   it('honours the limit', async () => {
     const { recall, remember } = setup();
     for (const n of [1, 2, 3, 4, 5]) await remember(`Tea fact number ${n}`);

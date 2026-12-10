@@ -4,6 +4,8 @@ import type { Importance, MemoryContent } from '../../memories/domain/value-obje
 export interface CandidateFact {
   readonly content: MemoryContent;
   readonly importance: Importance;
+  /** When the fact was said, if known (a dated conversation turn); else when it is written. */
+  readonly statedAt?: Date | undefined;
 }
 
 /** Where a candidate came from, so a decision can be traced back to the conversation. */

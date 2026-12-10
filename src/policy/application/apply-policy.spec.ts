@@ -85,6 +85,25 @@ describe('ApplyPolicy', () => {
     expect(absorbed?.snapshot).toMatchObject({ status: 'superseded', supersededBy: target });
   });
 
+  it('carries when the candidate was stated into the decision and the memories', async () => {
+    const may1 = new Date('2023-05-01T09:00:00.000Z');
+    const may2 = new Date('2023-05-02T09:00:00.000Z');
+    const added = await h.offer('Prefers green tea', 0.5, h.tenantId, may2);
+    expect(added.inputs.candidate.statedAt).toEqual(may2);
+    expect(await active()).toEqual([expect.objectContaining({ statedAt: may2 })]);
+
+    // An update takes the candidate's time.
+    await h.offer('Prefers green tea in the morning', 0.5, h.tenantId, may1);
+    expect(await active()).toEqual([expect.objectContaining({ statedAt: may1 })]);
+
+    // A merge was said when the later of its two statements was.
+    const dog = await h.offer('Has a dog named Rex', 0.6, h.tenantId, may2);
+    const merged = await h.offer('The dog Rex is a beagle', 0.4, h.tenantId, may1);
+    expect(merged.kind).toBe('merge');
+    const target = await h.memories.findById(h.tenantId, dog.affectedMemoryIds[0]!);
+    expect(target?.snapshot.statedAt).toEqual(may2);
+  });
+
   it('contradiction: adds the candidate and marks both memories', async () => {
     const first = await h.offer('Likes green tea');
     const decision = await h.offer('Hates green tea');

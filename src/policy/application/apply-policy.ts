@@ -87,7 +87,13 @@ export class ApplyPolicy {
         return [this.newMemory(ctx)];
       case 'update': {
         const target = await this.load(ctx.tenantId, verdict.targetId);
-        target.update(ctx.candidate.content, ctx.candidate.importance, ctx.provenance, ctx.stamp);
+        target.update(
+          ctx.candidate.content,
+          ctx.candidate.importance,
+          ctx.provenance,
+          ctx.stamp,
+          ctx.candidate.statedAt,
+        );
         return [target];
       }
       case 'merge': {
@@ -100,6 +106,7 @@ export class ApplyPolicy {
           Importance(importance),
           ctx.provenance,
           ctx.stamp,
+          mergedStatedAt(target.snapshot.statedAt, ctx.candidate.statedAt),
         );
         return [incoming, target];
       }
@@ -122,6 +129,7 @@ export class ApplyPolicy {
         content: ctx.candidate.content,
         importance: ctx.candidate.importance,
         provenance: ctx.provenance,
+        statedAt: ctx.candidate.statedAt,
       },
       ctx.stamp,
     );
@@ -135,6 +143,15 @@ export class ApplyPolicy {
     }
     return memory;
   }
+}
+
+/**
+ * A merge holds both statements, so it was said when the later one was. A candidate without a
+ * time is said now, which is the default for the merge event too.
+ */
+function mergedStatedAt(target: Date, candidate: Date | undefined): Date | undefined {
+  if (candidate === undefined) return undefined;
+  return candidate.getTime() >= target.getTime() ? candidate : target;
 }
 
 @Injectable()

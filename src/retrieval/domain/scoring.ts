@@ -1,6 +1,7 @@
 /**
  * Recall scoring. A memory's score is the weighted sum of three factors in [0, 1]:
- * similarity to the query, recency (exponential decay with a half-life) and importance.
+ * similarity to the query, recency (exponential decay with a half-life, from when the fact was
+ * said) and importance.
  * Each factor is reported with its weight and contribution, so a caller can see why a memory
  * ranked where it did.
  */
@@ -40,7 +41,8 @@ export interface Candidate<T> {
   /** Cosine similarity between the query and the memory embeddings, in [-1, 1]. */
   readonly cosine: number;
   readonly importance: number;
-  readonly updatedAt: Date;
+  /** When the fact was said; recency decays from here. */
+  readonly statedAt: Date;
 }
 
 const DAY_MS = 86_400_000;
@@ -69,8 +71,8 @@ export function assertValidSettings(settings: ScoringSettings): void {
 }
 
 /** Exponential decay: 1 now, 0.5 after one half-life. Future timestamps count as now. */
-export function recencyFactor(updatedAt: Date, now: Date, halfLifeDays: number): number {
-  const ageDays = Math.max(0, now.getTime() - updatedAt.getTime()) / DAY_MS;
+export function recencyFactor(statedAt: Date, now: Date, halfLifeDays: number): number {
+  const ageDays = Math.max(0, now.getTime() - statedAt.getTime()) / DAY_MS;
   return Math.pow(0.5, ageDays / halfLifeDays);
 }
 
@@ -85,7 +87,7 @@ export function scoreCandidate<T>(
   settings: ScoringSettings,
 ): ScoredCandidate<T> {
   const { weights, halfLifeDays } = settings;
-  const ageDays = Math.max(0, now.getTime() - candidate.updatedAt.getTime()) / DAY_MS;
+  const ageDays = Math.max(0, now.getTime() - candidate.statedAt.getTime()) / DAY_MS;
   const factor = (value: number, weight: number): FactorScore => ({
     value,
     weight,
@@ -97,7 +99,7 @@ export function scoreCandidate<T>(
       cosine: candidate.cosine,
     },
     recency: {
-      ...factor(recencyFactor(candidate.updatedAt, now, halfLifeDays), weights.recency),
+      ...factor(recencyFactor(candidate.statedAt, now, halfLifeDays), weights.recency),
       ageDays,
     },
     importance: factor(candidate.importance, weights.importance),

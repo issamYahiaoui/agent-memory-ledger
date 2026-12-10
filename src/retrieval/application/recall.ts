@@ -17,6 +17,11 @@ export interface RecallCommand {
   readonly limit: number;
   /** Overrides the configured weights for this call (the inspector's playground uses it). */
   readonly weights?: RecallWeights;
+  /**
+   * Measures recency at this time instead of now: a replayed or evaluated conversation is
+   * recalled as of the date its question was asked.
+   */
+  readonly asOf?: Date | undefined;
 }
 
 export interface RecallResult {
@@ -74,7 +79,7 @@ export class Recall {
     const settings = { ...this.settings, weights: command.weights ?? this.settings.weights };
     return {
       embedder: model,
-      results: rank(candidates, this.clock.now(), settings, command.limit),
+      results: rank(candidates, command.asOf ?? this.clock.now(), settings, command.limit),
     };
   }
 

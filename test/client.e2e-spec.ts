@@ -47,15 +47,22 @@ describe('typed client (e2e)', () => {
     expect(await ledger.health()).toEqual({ status: 'ok' });
 
     const ingest = await ledger.ingestConversation('user-1', [
-      { role: 'user', content: 'I like green tea in the morning.' },
+      {
+        role: 'user',
+        content: 'I like green tea in the morning.',
+        occurredAt: '2026-01-10T09:00:00.000Z',
+      },
     ]);
     expect(ingest.decisions.map((d) => d.kind)).toEqual(['add']);
+    expect(ingest.decisions[0]?.inputs.candidate.statedAt).toBe('2026-01-10T09:00:00.000Z');
     const added = await ledger.addMemory({
       subjectId: 'user-1',
       content: 'Works night shifts',
       importance: 0.4,
       reason: 'stated by the user',
+      statedAt: '2026-01-12T18:00:00.000Z',
     });
+    expect(added.statedAt).toBe('2026-01-12T18:00:00.000Z');
 
     expect((await ledger.listMemories('user-1')).map((m) => m.id)).toContain(added.id);
     expect((await ledger.getMemory(added.id)).content).toBe('Works night shifts');
