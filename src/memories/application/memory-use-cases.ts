@@ -28,6 +28,8 @@ export interface AddMemoryCommand {
   readonly content: string;
   readonly importance: number;
   readonly reason: string;
+  /** When the fact was said, if the caller knows; defaults to the time it is written. */
+  readonly statedAt?: Date | undefined;
 }
 
 export interface ListMemoriesQuery {
@@ -54,6 +56,7 @@ export class AddMemory {
         content: MemoryContent(command.content),
         importance: Importance(command.importance),
         provenance: Provenance('api', command.reason),
+        statedAt: command.statedAt,
       },
       stampFrom(this.clock, this.ids),
     );

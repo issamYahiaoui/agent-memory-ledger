@@ -8,7 +8,7 @@ import {
 } from '../../memories/domain/value-objects.js';
 import { ApplyPolicy } from '../../policy/application/apply-policy.js';
 import type { PolicyDecision } from '../../policy/domain/decision.js';
-import type { ConversationTurn } from '../domain/conversation.js';
+import { statedAtOf, type ConversationTurn } from '../domain/conversation.js';
 import { FactExtractor } from './ports.js';
 
 export interface IngestConversationCommand {
@@ -50,6 +50,7 @@ export class IngestConversation {
           candidate: {
             content: MemoryContent(fact.content),
             importance: Importance(fact.importance),
+            statedAt: statedAtOf(command.turns, fact.turnIndex),
           },
           source: { extractionId, turnIndex: fact.turnIndex },
         }),

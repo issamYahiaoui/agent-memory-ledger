@@ -106,11 +106,57 @@ describe('conversations and decisions API (e2e)', () => {
     expect(await decisions('globex').expect(200)).toHaveProperty('body.length', 1);
   });
 
-  it('validates the conversation body', async () => {
-    await request(app.getHttpServer())
+  it('dates facts with the time of their turn, and recall counts age from it', async () => {
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    const res = await request(app.getHttpServer())
       .post('/conversations')
       .set(keys.as('acme'))
-      .send({ subjectId: 'user-1', turns: [{ role: 'system', content: 'x' }] })
-      .expect(400);
+      .send({
+        subjectId: 'user-1',
+        turns: [
+          { role: 'user', content: 'I live in Paris.', occurredAt: thirtyDaysAgo },
+          { role: 'user', content: 'I have a dog named Rex.' },
+        ],
+      })
+      .expect(201);
+    type Candidate = { content: string; statedAt: string | null };
+    const candidates = (res.body.decisions as { inputs: { candidate: Candidate } }[]).map(
+      (d) => d.inputs.candidate,
+    );
+    expect(candidates).toEqual([
+      { content: 'I live in Paris', importance: 0.5, statedAt: thirtyDaysAgo },
+      { content: 'I have a dog named Rex', importance: 0.5, statedAt: null },
+    ]);
+    // The decision ledger reads the time back from the database.
+    const ledger = await decisions('acme').expect(200);
+    expect(ledger.body[0]).toMatchObject({ inputs: { candidate: { statedAt: thirtyDaysAgo } } });
+
+    const recalled = await request(app.getHttpServer())
+      .post('/recall')
+      .set(keys.as('acme'))
+      .send({ subjectId: 'user-1', query: 'Where do I live? Paris', limit: 2 })
+      .expect(200);
+    type Recalled = {
+      memory: { content: string; statedAt: string };
+      breakdown: { recency: { ageDays: number } };
+    };
+    const paris = (recalled.body.results as Recalled[]).find(
+      (r) => r.memory.content === 'I live in Paris',
+    );
+    expect(paris?.memory.statedAt).toBe(thirtyDaysAgo);
+    expect(paris?.breakdown.recency.ageDays).toBeCloseTo(30, 1);
+  });
+
+  it('validates the conversation body', async () => {
+    const send = (turns: unknown) =>
+      request(app.getHttpServer())
+        .post('/conversations')
+        .set(keys.as('acme'))
+        .send({ subjectId: 'user-1', turns });
+    await send([{ role: 'system', content: 'x' }]).expect(400);
+    await send([{ role: 'user', content: 'I like tea.', occurredAt: 'yesterday' }]).expect(400);
+    // A turn cannot be said after it is written.
+    const nextYear = new Date(Date.now() + 365 * 86_400_000).toISOString();
+    await send([{ role: 'user', content: 'I like tea.', occurredAt: nextYear }]).expect(400);
   });
 });

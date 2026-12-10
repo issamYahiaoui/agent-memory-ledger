@@ -32,6 +32,12 @@ export const rememberInput = z.object({
     .max(1)
     .default(0.5)
     .describe('0 = trivia, 1 = critical (an allergy, a hard constraint)'),
+  statedAt: z.iso
+    .datetime({ offset: true })
+    .optional()
+    .describe(
+      'When the fact was said, as an ISO 8601 date-time with a zone; leave out for now. Recall recency counts from it',
+    ),
 });
 
 export const recallInput = z.object({
@@ -73,9 +79,11 @@ export class LedgerTools {
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
   })
   async remember(input: z.infer<typeof rememberInput>, ctx: Ctx): Promise<RememberOutput> {
+    const { statedAt, ...fact } = input;
     const decision = await this.rememberFact.execute({
       tenantId: mcpTenant(ctx.request),
-      ...input,
+      ...fact,
+      statedAt: statedAt === undefined ? undefined : new Date(statedAt),
     });
     return {
       decisionId: decision.decisionId,

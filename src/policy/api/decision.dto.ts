@@ -13,7 +13,8 @@ export interface DecisionResponse {
   targetMemoryId: string | null;
   affectedMemoryIds: string[];
   inputs: {
-    candidate: { content: string; importance: number };
+    /** `statedAt` is `null` when the fact came without a time and counts as said when written. */
+    candidate: { content: string; importance: number; statedAt: string | null };
     source: { extractionId: string; turnIndex: number | null };
     comparisons: { memoryId: string; content: string; similarity: number; relation: string }[];
   };
@@ -29,7 +30,11 @@ export function toDecisionResponse(d: PolicyDecision): DecisionResponse {
     targetMemoryId: d.targetMemoryId,
     affectedMemoryIds: [...d.affectedMemoryIds],
     inputs: {
-      candidate: { ...d.inputs.candidate },
+      candidate: {
+        content: d.inputs.candidate.content,
+        importance: d.inputs.candidate.importance,
+        statedAt: d.inputs.candidate.statedAt?.toISOString() ?? null,
+      },
       source: { ...d.inputs.source },
       comparisons: d.inputs.comparisons.map((c) => ({ ...c })),
     },

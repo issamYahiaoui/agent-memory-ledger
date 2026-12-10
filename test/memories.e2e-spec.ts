@@ -43,6 +43,8 @@ describe('memories API (e2e)', () => {
       status: 'active',
       version: 1,
     });
+    // Without a time, the fact counts as stated when it was written.
+    expect(created.body.statedAt).toBe(created.body.createdAt);
 
     const list = await request(app.getHttpServer())
       .get('/memories')
@@ -113,6 +115,27 @@ describe('memories API (e2e)', () => {
       'MemoryAdded',
       'MemoryForgotten',
     ]);
+  });
+
+  it('records when a fact was stated, if the caller gives it', async () => {
+    const statedAt = '2026-01-15T08:30:00.000Z';
+    const created = await request(app.getHttpServer())
+      .post('/memories')
+      .set(keys.as('acme'))
+      .send({ subjectId: 'user-1', content: 'Moved to Lyon', reason: 'imported', statedAt })
+      .expect(201);
+    expect(created.body).toMatchObject({ statedAt });
+    const events = await request(app.getHttpServer())
+      .get(`/memories/${(created.body as { id: string }).id}/events`)
+      .set(keys.as('acme'))
+      .expect(200);
+    expect(events.body[0]).toMatchObject({ data: { statedAt } });
+
+    await request(app.getHttpServer())
+      .post('/memories')
+      .set(keys.as('acme'))
+      .send({ subjectId: 'user-1', content: 'x', reason: 'r', statedAt: '15/01/2026' })
+      .expect(400);
   });
 
   it('rejects invalid input with 400', async () => {

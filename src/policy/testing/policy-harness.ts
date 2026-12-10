@@ -27,11 +27,16 @@ export function policyHarness() {
   );
   const tenantId = TenantId('tenant-a');
   const subjectId = SubjectId('user-1');
-  const offer = (content: string, importance = 0.5, tenant = tenantId): Promise<PolicyDecision> =>
+  const offer = (
+    content: string,
+    importance = 0.5,
+    tenant = tenantId,
+    statedAt?: Date,
+  ): Promise<PolicyDecision> =>
     policy.execute({
       tenantId: tenant,
       subjectId,
-      candidate: { content: MemoryContent(content), importance: Importance(importance) },
+      candidate: { content: MemoryContent(content), importance: Importance(importance), statedAt },
       source: { extractionId: 'extraction-1', turnIndex: 0 },
     });
   return { memories, ledger, ids, policy, tenantId, subjectId, offer };

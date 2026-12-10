@@ -22,7 +22,11 @@ type DecisionRow = typeof policyDecisions.$inferSelect;
 
 /** Shape of the `inputs` column, checked on the way out of the database. */
 const storedInputs = z.object({
-  candidate: z.object({ content: z.string(), importance: z.number() }),
+  candidate: z.object({
+    content: z.string(),
+    importance: z.number(),
+    statedAt: z.iso.datetime({ offset: true }).optional(),
+  }),
   source: z.object({ extractionId: z.string(), turnIndex: z.number().int().nullable() }),
   comparisons: z.array(
     z.object({
@@ -83,6 +87,9 @@ function toDecision(row: DecisionRow): PolicyDecision {
       candidate: {
         content: MemoryContent(inputs.candidate.content),
         importance: Importance(inputs.candidate.importance),
+        ...(inputs.candidate.statedAt === undefined
+          ? {}
+          : { statedAt: new Date(inputs.candidate.statedAt) }),
       },
       source: inputs.source,
       comparisons: inputs.comparisons.map((c) => ({ ...c, memoryId: MemoryId(c.memoryId) })),
