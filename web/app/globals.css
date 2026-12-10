@@ -203,6 +203,12 @@
     border-radius: 4px;
   }
 
+  /* A date in a table cell stays on one line. */
+  .data time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
   /* 404. */
   .gone {
     display: grid;

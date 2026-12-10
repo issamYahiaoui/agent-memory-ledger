@@ -12,8 +12,22 @@ const COLUMNS: readonly Column[] = [
   { key: 'status', label: 'Status' },
   { key: 'importance', label: 'Importance', num: true },
   { key: 'event', label: 'Last event' },
+  { key: 'stated', label: 'Stated' },
   { key: 'updated', label: 'Updated' },
 ];
+
+/** Sorts by the minute; shows the day, with the minute on hover, so the content keeps its room. */
+const when = (iso: string) => {
+  const minute = new Date(iso).toISOString().slice(0, 16).replace('T', ' ');
+  return {
+    value: minute,
+    node: (
+      <time dateTime={iso} title={`${minute} UTC`}>
+        {minute.slice(0, 10)}
+      </time>
+    ),
+  };
+};
 
 /** Memories per subject, every status, with the ledger events behind each one. */
 export default async function MemoriesPage({
@@ -64,9 +78,9 @@ export default async function MemoriesPage({
             </span>
           ),
         },
-        updated: {
-          value: new Date(m.updatedAt).toISOString().slice(0, 16).replace('T', ' '),
-        },
+        // When the fact was said; recall's recency counts from here, not from the last write.
+        stated: when(m.statedAt),
+        updated: when(m.updatedAt),
       },
     };
   });
@@ -75,7 +89,7 @@ export default async function MemoriesPage({
     <SubjectView subjects={subjects} selected={selected} basePath="/memories">
       <PageHead
         title={`Memories ${selected === undefined ? '' : `about ${selected}`}`}
-        intro={`${active} active of ${memories.length}, every status included. The last event says why each one looks the way it does.`}
+        intro={`${active} active of ${memories.length}, every status included. The last event says why each one looks the way it does; recency counts from when a fact was stated.`}
       />
       <DataTable title="memories" columns={COLUMNS} rows={rows} filter="Filter memories" />
     </SubjectView>
