@@ -52,8 +52,10 @@ committed in [`eval/results/longmemeval.json`](eval/results/longmemeval.json); t
 report, with the evidence sessions and the top sessions recalled for each question, is
 [`eval/results/longmemeval.md`](eval/results/longmemeval.md). Read it with its limits: only user
 turns are stored, so questions about what the assistant said (`single-session-assistant`) find no
-evidence, and recency is the write time, not the session date, so temporal questions get no help
-from it. The paper's published retrieval numbers use different retrievers (BM25, Contriever, Stella,
+evidence. Each turn is dated with its session's date and recalled as of the question's date
+([ADR 0016](docs/adr/0016-recency-from-when-a-fact-was-said.md)); against the previous run, which
+used the write time, that moved recall_any@5 from 58.3% to 63.3%, left recall_all@5 at 46.7%, and
+lowered recall_any@10 from 71.7% to 68.3%, with the default weights unchanged. The paper's published retrieval numbers use different retrievers (BM25, Contriever, Stella,
 GTE), so compare like with like: the hashing embedder is a lexical baseline, not a semantic
 retriever.
 
@@ -66,7 +68,7 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 
 | Metric | Value | How it was measured |
 |---|---|---|
-| LongMemEval_S session recall_all@5 / recall_any@5 | 46.7% / 58.3% | `make eval`: 60 questions (10 per type, no abstention), `hashing-256`, commit `4e34a80`, 2026-12-01 |
+| LongMemEval_S session recall_all@5 / recall_any@5 | 46.7% / 63.3% | `make eval`: 60 questions (10 per type, no abstention), `hashing-256`, commit `f2bdbfc`, 2026-12-10 |
 | Recall latency at 10,000 memories (p50 / p95) | 13.3 ms / 15.1 ms, of which Ledger 3.3 ms / 5.1 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.30GHz × 4, Postgres 16.16, commit `82b009a`, 2026-12-09; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share; plan: hnsw |
 | Recall latency at 100,000 memories (p50 / p95) | 14.4 ms / 16.5 ms, of which Ledger 4.4 ms / 6.5 ms | `make bench`: 30 runs after 5 warm-up, Intel(R) Xeon(R) Processor @ 2.30GHz × 4, Postgres 16.16, commit `82b009a`, 2026-12-09; fake embedder with a fixed 10 ms delay, subtracted for Ledger's share; plan: hnsw |
 | HNSW top-10 against exact search at 10,000 memories | 100.0% as close as the exact 10th (same ids: 100.0%) | `make bench`: 20 queries, `ef_search` 150, 10,000 rows in the table; ties are common with the hashing embedder, so equal distances count as found |
@@ -75,10 +77,10 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 3.0 ms / 5.4 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 3.4 ms / 5.8 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 8,452 / 3,424 | scc: TypeScript 8077, CSS 364, JavaScript 11 |
-| Tests | 199 unit, 57 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 65.1% | Vitest v8 coverage of `src/` and the client |
-| Test suite wall time | 9.4 s unit, 14.6 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.30GHz × 4, commit `82b009a`, 2026-12-09 |
+| Lines of code (source / tests) | 8,591 / 3,687 | scc: TypeScript 8212, CSS 368, JavaScript 11 |
+| Tests | 213 unit, 60 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 65.5% | Vitest v8 coverage of `src/` and the client |
+| Test suite wall time | 13.4 s unit, 23 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `f2bdbfc`, 2026-12-10 |
 | Direct runtime dependencies | 29 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
