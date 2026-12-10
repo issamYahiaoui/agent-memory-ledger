@@ -13,7 +13,8 @@ one. Embedding providers are optional (CI runs without keys) and change over tim
 
 - **Scoring is a pure domain function** (`src/retrieval/domain/scoring.ts`):
   `score = wₛ·similarity + wᵣ·recency + wᵢ·importance`, where similarity is the cosine clamped to
-  [0, 1], recency is `0.5^(age / half-life)` on the memory's last change and importance is the
+  [0, 1], recency is `0.5^(age / half-life)` on the memory's last change (since ADR 0016: on when
+  its content was said) and importance is the
   stored value. The response carries each factor's value, weight and contribution; they add up to
   the score. Weights default to 0.6 / 0.2 / 0.2 with a 30-day half-life, are configurable, and can
   be overridden per call.

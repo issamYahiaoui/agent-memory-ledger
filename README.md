@@ -113,6 +113,10 @@ flowchart LR
   default; recency halves every 30 days. pgvector picks the nearest candidates, the domain re-ranks
   them, and every result carries each factor's value, weight and contribution. Memories are
   embedded lazily at recall time ([ADR 0007](docs/adr/0007-recall-scoring-and-lazy-embeddings.md)).
+- **Recency from when a fact was said.** A turn may carry `occurredAt`, and a directly recorded
+  memory `statedAt`; recency counts from that time, not from when Ledger wrote the memory, so an
+  imported conversation keeps its own dates. Without a time, a fact counts as said when written
+  ([ADR 0016](docs/adr/0016-recency-from-when-a-fact-was-said.md)).
 - **Tenants by API key.** Every route except `/health` needs `Authorization: Bearer <key>`; the
   key decides the tenant. Keys are stored as SHA-256 hashes ([ADR 0006](docs/adr/0006-per-tenant-api-keys.md)),
   and a separate admin key issues, lists and revokes them ([ADR 0014](docs/adr/0014-admin-key-for-key-management.md)).
@@ -138,9 +142,9 @@ A recall result (real output from the seeded demo, rounded):
 
 | Method | Path | What it does |
 |---|---|---|
-| `POST` | `/conversations` | Extract facts from conversation turns and run each through the write policy. Returns one decision per fact. |
+| `POST` | `/conversations` | Extract facts from conversation turns and run each through the write policy. Returns one decision per fact. Each turn may carry `occurredAt` (ISO 8601 with a zone); its facts are dated with it. |
 | `POST` | `/recall` | The memories that best answer a query, each with its score and breakdown. Optional per-call `weights`. |
-| `POST` | `/memories` | Record a memory directly with the reason for writing it (bypasses the policy). |
+| `POST` | `/memories` | Record a memory directly with the reason for writing it (bypasses the policy). Optional `statedAt`, when the fact was said. |
 | `GET` | `/memories?subjectId=…&includeInactive=false` | Memories about one subject, newest first. |
 | `GET` | `/memories/:id` and `/memories/:id/events` | One memory, and its ledger entries oldest first. |
 | `POST` | `/memories/:id/forget` | Without `confirmationToken`: a preview and a token. With it: erase the content, keep the event and the reason. |
@@ -173,7 +177,8 @@ the month turns ([ADR 0013](docs/adr/0013-rate-limit-and-monthly-model-budget.md
 ### MCP
 
 `/mcp` serves `remember`, `recall` and `forget` over Streamable HTTP, on the same use cases and
-behind the same API key. `remember` returns the policy decision and its reason; `forget` is
+behind the same API key. `remember` takes an optional `statedAt` and returns the policy decision
+and its reason; `forget` is
 destructive and takes two calls, the first returning a confirmation token bound to that memory
 version ([ADR 0008](docs/adr/0008-mcp-tools-and-confirmed-forget.md)). Any MCP client that speaks
 Streamable HTTP and sends a header works:
