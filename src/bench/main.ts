@@ -90,6 +90,7 @@ async function seed(subjectId: string, size: number): Promise<void> {
         version: 1,
         createdAt: now,
         updatedAt: now,
+        statedAt: now,
         embedding: vectors[i] ?? [],
         embeddingModel: hashing.model,
       })),

@@ -136,7 +136,7 @@ export class DrizzleRecallIndex extends RecallIndex {
           item: snapshot,
           cosine: cos,
           importance: snapshot.importance,
-          updatedAt: snapshot.updatedAt,
+          statedAt: snapshot.statedAt,
         };
       })
       .sort((a, b) => b.cosine - a.cosine || a.item.id.localeCompare(b.item.id));

@@ -89,6 +89,7 @@ describe('DrizzleRecallIndex with an HNSW index', () => {
         version: 1,
         createdAt: now,
         updatedAt: now,
+        statedAt: now,
         embedding: vectors[i] ?? [],
         embeddingModel: embedder.model,
       })),

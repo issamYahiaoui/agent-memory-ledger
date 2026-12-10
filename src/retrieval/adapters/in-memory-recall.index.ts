@@ -58,7 +58,7 @@ export class InMemoryRecallIndex extends RecallIndex {
                 item: m,
                 cosine: cosine(stored.vector, query.vector),
                 importance: m.importance,
-                updatedAt: m.updatedAt,
+                statedAt: m.statedAt,
               },
             ];
       })
