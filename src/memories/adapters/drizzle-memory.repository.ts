@@ -121,6 +121,7 @@ async function writeProjection(tx: Tx, memory: Memory): Promise<void> {
     contradicts: [...s.contradicts],
     version: s.version,
     updatedAt: s.updatedAt,
+    statedAt: s.statedAt,
   };
   if (expectedVersion === 0) {
     await tx.insert(memories).values({
@@ -213,5 +214,6 @@ export function toSnapshot(row: MemoryRow): MemorySnapshot {
     version: row.version,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
+    statedAt: row.statedAt,
   };
 }

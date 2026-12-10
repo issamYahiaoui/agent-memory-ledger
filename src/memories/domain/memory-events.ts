@@ -10,6 +10,10 @@ import type {
 /**
  * The facts the ledger records. Each event is immutable once appended and carries the
  * provenance (actor and reason) of the decision that produced it.
+ *
+ * `statedAt` is when the fact was said (an ISO 8601 timestamp), recorded when the caller knew
+ * it, for example from a dated conversation. Without it the fact counts as said when the event
+ * was written. It is a string so the event reads back from JSON exactly as it was written.
  */
 export interface MemoryEventDataByType {
   MemoryAdded: {
@@ -17,12 +21,14 @@ export interface MemoryEventDataByType {
     content: MemoryContent;
     importance: Importance;
     provenance: Provenance;
+    statedAt?: string;
   };
   MemoryUpdated: {
     previousContent: MemoryContent;
     content: MemoryContent;
     importance: Importance;
     provenance: Provenance;
+    statedAt?: string;
   };
   /** Recorded on the surviving memory when it absorbs another one. */
   MemoryMerged: {
@@ -31,6 +37,7 @@ export interface MemoryEventDataByType {
     content: MemoryContent;
     importance: Importance;
     provenance: Provenance;
+    statedAt?: string;
   };
   /** Recorded on the absorbed memory; it stops taking part in recall. */
   MemorySuperseded: {

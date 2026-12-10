@@ -2,10 +2,11 @@ import { FixedClock, newMemory, SequentialIds } from '../testing/fixtures.js';
 import {
   CrossTenantOperationError,
   InvalidEventStreamError,
+  InvalidMemoryValueError,
   MemoryNotActiveError,
   SelfReferenceError,
 } from './errors.js';
-import { Memory, type EventStamp } from './memory.js';
+import { Memory, STATED_AT_MAX_SKEW_MS, type EventStamp } from './memory.js';
 import type { MemoryEvent } from './memory-events.js';
 import { Importance, MemoryContent, Provenance, TenantId } from './value-objects.js';
 
@@ -162,5 +163,76 @@ describe('Memory aggregate', () => {
 
     expect(memory.uncommittedEvents).toHaveLength(0);
     expect(memory.version).toBe(1);
+  });
+
+  describe('when a fact was stated', () => {
+    const said = new Date('2023-05-20T02:21:00.000Z');
+
+    it('counts as stated when written when no time is given, and records no time', () => {
+      const memory = added();
+
+      expect(memory.snapshot.statedAt).toEqual(memory.snapshot.createdAt);
+      expect(memory.uncommittedEvents[0]?.data).not.toHaveProperty('statedAt');
+    });
+
+    it('records the given time in the event and the snapshot, and replays it', () => {
+      const memory = added({ statedAt: said });
+
+      expect(memory.snapshot.statedAt).toEqual(said);
+      expect(memory.snapshot.createdAt).not.toEqual(said);
+      expect(memory.uncommittedEvents[0]?.data).toMatchObject({
+        statedAt: '2023-05-20T02:21:00.000Z',
+      });
+      // The ledger stores event data as JSON; the replayed memory keeps the same time.
+      const fromJson = JSON.parse(JSON.stringify(memory.uncommittedEvents)) as MemoryEvent[];
+      const replayed = Memory.rehydrate(
+        fromJson.map((e) => ({ ...e, occurredAt: new Date(e.occurredAt) })),
+      );
+      expect(replayed.snapshot).toEqual(memory.snapshot);
+    });
+
+    it('takes the time of the latest statement on update and merge', () => {
+      const later = new Date('2023-06-01T00:00:00.000Z');
+      const memory = added({ statedAt: said });
+      memory.update(MemoryContent('Prefers oolong tea'), Importance(0.5), why, at(), later);
+      expect(memory.snapshot.statedAt).toEqual(later);
+
+      const other = added({ content: MemoryContent('Drinks tea every morning') });
+      memory.absorb(
+        other,
+        MemoryContent('Prefers oolong tea, every morning'),
+        Importance(0.5),
+        why,
+        at(),
+      );
+      expect(memory.snapshot.statedAt).toEqual(memory.snapshot.updatedAt);
+    });
+
+    it('keeps the stated time when a contradiction is marked or the memory is forgotten', () => {
+      const memory = added({ statedAt: said });
+      const other = added();
+      memory.markContradiction(other, why, at());
+      memory.forget(why, at());
+
+      expect(memory.snapshot.statedAt).toEqual(said);
+      expect(memory.snapshot.updatedAt).not.toEqual(said);
+    });
+
+    it('refuses a time after the write, beyond clock skew, and an invalid date', () => {
+      const writtenAt = new Date('2026-01-01T00:00:00.000Z');
+      const stampAt = (): EventStamp => ({ occurredAt: writtenAt, nextEventId: () => ids.next() });
+      const inFuture = new Date(writtenAt.getTime() + STATED_AT_MAX_SKEW_MS + 1);
+      const withinSkew = new Date(writtenAt.getTime() + STATED_AT_MAX_SKEW_MS);
+
+      expect(() => Memory.add(newMemory(ids, { statedAt: inFuture }), stampAt())).toThrow(
+        InvalidMemoryValueError,
+      );
+      expect(() => Memory.add(newMemory(ids, { statedAt: new Date('nope') }), stampAt())).toThrow(
+        InvalidMemoryValueError,
+      );
+      expect(
+        Memory.add(newMemory(ids, { statedAt: withinSkew }), stampAt()).snapshot.statedAt,
+      ).toEqual(withinSkew);
+    });
   });
 });

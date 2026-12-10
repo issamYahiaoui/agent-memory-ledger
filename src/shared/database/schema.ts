@@ -44,6 +44,8 @@ export const memories = pgTable(
     version: integer('version').notNull(),
     createdAt: timestamptz('created_at').notNull(),
     updatedAt: timestamptz('updated_at').notNull(),
+    /** When the current content was said; recall measures recency from here. */
+    statedAt: timestamptz('stated_at').notNull(),
     /** Embedding of `content`, cleared whenever the content changes; filled lazily by recall. */
     embedding: vector('embedding'),
     /** The embedder that produced `embedding`; a different configured embedder re-embeds. */

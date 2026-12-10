@@ -1,6 +1,7 @@
 import {
   CrossTenantOperationError,
   InvalidEventStreamError,
+  InvalidMemoryValueError,
   MemoryNotActiveError,
   SelfReferenceError,
 } from './errors.js';
@@ -29,6 +30,11 @@ export interface MemorySnapshot {
   readonly version: number;
   readonly createdAt: Date;
   readonly updatedAt: Date;
+  /**
+   * When the current content was said: the time the caller gave with it, or else when it was
+   * written. Recall measures recency from here, so an imported conversation keeps its own dates.
+   */
+  readonly statedAt: Date;
 }
 
 /** When an event happens and where its id comes from; supplied by the application layer. */
@@ -44,7 +50,32 @@ export interface NewMemory {
   readonly content: MemoryContent;
   readonly importance: Importance;
   readonly provenance: Provenance;
+  /** When the fact was said, if the caller knows; defaults to the time it is written. */
+  readonly statedAt?: Date | undefined;
 }
+
+/** How far ahead of the write a statement time may be, to allow for clock skew between hosts. */
+export const STATED_AT_MAX_SKEW_MS = 5 * 60_000;
+
+/**
+ * The `statedAt` field of an event, or nothing when the caller gave no time. A fact cannot be
+ * said after it is written, beyond a little clock skew.
+ */
+function statedAtField(statedAt: Date | undefined, stamp: EventStamp): { statedAt?: string } {
+  if (statedAt === undefined) return {};
+  if (Number.isNaN(statedAt.getTime())) {
+    throw new InvalidMemoryValueError('The time a fact was stated must be a valid date');
+  }
+  if (statedAt.getTime() > stamp.occurredAt.getTime() + STATED_AT_MAX_SKEW_MS) {
+    throw new InvalidMemoryValueError(
+      'The time a fact was stated cannot be later than the time it is written',
+    );
+  }
+  return { statedAt: statedAt.toISOString() };
+}
+
+const statedAtOf = (data: { statedAt?: string }, occurredAt: Date): Date =>
+  data.statedAt === undefined ? occurredAt : new Date(data.statedAt);
 
 /**
  * Aggregate root for one remembered fact. State changes only by applying events, so the same
@@ -66,6 +97,7 @@ export class Memory {
       content: input.content,
       importance: input.importance,
       provenance: input.provenance,
+      ...statedAtField(input.statedAt, stamp),
     });
     return memory;
   }
@@ -108,6 +140,7 @@ export class Memory {
     importance: Importance,
     provenance: Provenance,
     stamp: EventStamp,
+    statedAt?: Date,
   ): void {
     const current = this.requireActive();
     this.record('MemoryUpdated', stamp, {
@@ -115,6 +148,7 @@ export class Memory {
       content,
       importance,
       provenance,
+      ...statedAtField(statedAt, stamp),
     });
   }
 
@@ -125,6 +159,7 @@ export class Memory {
     importance: Importance,
     provenance: Provenance,
     stamp: EventStamp,
+    statedAt?: Date,
   ): void {
     this.assertCombinable(other, 'absorb');
     const current = this.requireActive();
@@ -135,6 +170,7 @@ export class Memory {
       content,
       importance,
       provenance,
+      ...statedAtField(statedAt, stamp),
     });
     other.record('MemorySuperseded', stamp, { supersededBy: this.id, provenance });
   }
@@ -204,6 +240,7 @@ export class Memory {
         supersededBy: null,
         contradicts: [],
         createdAt: event.occurredAt,
+        statedAt: statedAtOf(event.data, event.occurredAt),
         ...at,
       };
       return;
@@ -216,6 +253,7 @@ export class Memory {
           ...current,
           content: event.data.content,
           importance: event.data.importance,
+          statedAt: statedAtOf(event.data, event.occurredAt),
           ...at,
         };
         return;
