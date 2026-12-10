@@ -1,7 +1,7 @@
 import { AddMemory } from '../../memories/application/memory-use-cases.js';
 import { CONTENT_MAX_LENGTH } from '../../memories/domain/value-objects.js';
 import { Recall } from '../../retrieval/application/recall.js';
-import { corpusOf, isEvidence, type Question } from './dataset.js';
+import { corpusOf, isEvidence, parseLongMemEvalDate, type Question } from './dataset.js';
 import {
   evaluateRetrieval,
   evaluateTurnsAsSessions,
@@ -46,8 +46,9 @@ export function percentile(values: readonly number[], p: number): number {
 const asContent = (text: string) => text.trim().slice(0, CONTENT_MAX_LENGTH);
 
 /**
- * Stores every user turn of a question's haystack as a memory of its own subject, recalls with
- * the question, and scores the ranking with the official metrics.
+ * Stores every user turn of a question's haystack as a memory of its own subject, dated with its
+ * session's date, recalls with the question as of the question's date, and scores the ranking
+ * with the official metrics. Turns or questions without a readable date fall back to now.
  */
 export async function evaluateQuestion(
   question: Question,
@@ -65,6 +66,7 @@ export async function evaluateQuestion(
       content: asContent(turn.content),
       importance: 0.5,
       reason: `LongMemEval ${turn.id}`,
+      statedAt: turn.occurredAt,
     });
     turnByMemory.set(memory.id, turn.id);
   }
@@ -75,6 +77,7 @@ export async function evaluateQuestion(
     subjectId,
     query: asContent(question.question),
     limit: RECALL_DEPTH,
+    asOf: parseLongMemEvalDate(question.question_date),
   });
   const recallMs = performance.now() - started;
 
