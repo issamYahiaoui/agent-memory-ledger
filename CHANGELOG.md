@@ -1,3 +1,14 @@
+# [0.8.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.7.0...v0.8.0) (2026-12-10)
+
+### Features
+
+* **api:** accept occurredAt per turn, and statedAt on memories and remember ([461e098](https://github.com/issamYahiaoui/agent-memory-ledger/commit/461e09864b215f696aece8e1720cc40460bb1b14))
+* **client:** send turn and statement times, and read statedAt back ([9163ef3](https://github.com/issamYahiaoui/agent-memory-ledger/commit/9163ef387682d57412422d5cd2384e0367dfc16e))
+* **eval:** date LongMemEval turns by session and recall as of the question date ([3af14df](https://github.com/issamYahiaoui/agent-memory-ledger/commit/3af14df91da96497c89631d677850f1e48329499))
+* **inspector:** show when each memory was stated beside when it was updated ([5278240](https://github.com/issamYahiaoui/agent-memory-ledger/commit/52782403e70929b565d29013876968dbefcd804d))
+* **memories:** record when a fact was stated, in the ledger and the projection ([16153c2](https://github.com/issamYahiaoui/agent-memory-ledger/commit/16153c21958cc989f7b5f64284c530a12b1e4099))
+* **retrieval:** decay recency from when a fact was stated, as of a given time ([942f6e3](https://github.com/issamYahiaoui/agent-memory-ledger/commit/942f6e3f1ac848be7ebcb0e0253eaf76d9d0b5cc))
+
 # [0.7.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.6.0...v0.7.0) (2026-12-09)
 
 ### Features
