@@ -38,4 +38,5 @@ explained afterwards.
 Every branch is unit-testable without a database or a model, and a decision can be replayed
 from its recorded inputs. The lexical comparator misses paraphrases and value changes with few
 shared words ("lives in Paris" against "lives in Lyon" reads as unrelated and is added); the
-README states this. Merged content is a plain join of the two statements, not a rewrite.
+README states this. Merged content is a plain join of the two statements, not a rewrite; ADR 0017
+moves the merged statement behind a `FactMerger` port, with a rewriting adapter.
