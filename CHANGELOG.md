@@ -1,3 +1,11 @@
+# [0.9.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.8.0...v0.9.0) (2026-12-11)
+
+### Features
+
+* **api:** return the merged statement and its merger with each decision ([c2a8cf3](https://github.com/issamYahiaoui/agent-memory-ledger/commit/c2a8cf3804e2ab40bcf3aa3606fa47b19e6c22e7))
+* **inspector:** show a merge as a diff titled with the merger that wrote it ([8097b27](https://github.com/issamYahiaoui/agent-memory-ledger/commit/8097b27d30862dffe4d0983c63e92df5bdb5f38c))
+* **policy:** write merged statements through a FactMerger port and record them ([bfb4706](https://github.com/issamYahiaoui/agent-memory-ledger/commit/bfb47061b89aaf080d92b8920c9b71bc48996e52))
+
 # [0.8.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.7.0...v0.8.0) (2026-12-10)
 
 ### Features
