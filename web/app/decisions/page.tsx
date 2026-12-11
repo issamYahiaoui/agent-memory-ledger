@@ -13,15 +13,24 @@ const COLUMNS: readonly Column[] = [
   { key: 'content', label: 'Content' },
 ];
 
-/** An update replaces what the memory said: shown as the line removed and the line added. */
-function updateDiff(d: Decision): string | null {
-  if (d.kind !== 'update') return null;
-  const before = d.inputs.comparisons.find((c) => c.memoryId === d.targetMemoryId);
-  return before === undefined ? null : `- ${before.content}\n+ ${d.inputs.candidate.content}`;
+/**
+ * An update or a merge rewrites what the target memory said: shown as the line removed and the
+ * line added, with the merger that wrote a merged statement.
+ */
+function contentChange(d: Decision): { title: string; diff: string } | null {
+  const before = d.inputs.comparisons.find((c) => c.memoryId === d.targetMemoryId)?.content;
+  if (before === undefined) return null;
+  if (d.kind === 'update') {
+    return { title: 'memory content', diff: `- ${before}\n+ ${d.inputs.candidate.content}` };
+  }
+  if (d.kind === 'merge' && d.merge !== null) {
+    return { title: `merged by ${d.merge.merger}`, diff: `- ${before}\n+ ${d.merge.content}` };
+  }
+  return null;
 }
 
 function DecisionItem({ d }: { d: Decision }) {
-  const diff = updateDiff(d);
+  const change = contentChange(d);
   const count = d.inputs.comparisons.length;
   const changed = d.affectedMemoryIds.length;
   return (
@@ -39,7 +48,7 @@ function DecisionItem({ d }: { d: Decision }) {
         {d.inputs.source.turnIndex !== null && ` · turn ${d.inputs.source.turnIndex}`}
         {changed > 0 && ` · changed ${changed} ${changed === 1 ? 'memory' : 'memories'}`}
       </p>
-      {diff !== null && <CodeBlock title="memory content" lang="diff" source={diff} />}
+      {change !== null && <CodeBlock title={change.title} lang="diff" source={change.diff} />}
       {count > 0 && (
         <details className="fold">
           <summary className="meta">
