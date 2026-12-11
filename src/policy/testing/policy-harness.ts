@@ -7,19 +7,25 @@ import {
   TenantId,
 } from '../../memories/domain/value-objects.js';
 import { InMemoryDecisionLedger } from '../adapters/in-memory-decision.ledger.js';
+import { JoinFactMerger } from '../adapters/join-fact.merger.js';
 import { LexicalFactComparator } from '../adapters/lexical-fact.comparator.js';
 import { ApplyPolicy } from '../application/apply-policy.js';
+import type { FactMerger } from '../application/ports.js';
 import type { PolicyDecision } from '../domain/decision.js';
 import { DEFAULT_POLICY_SETTINGS } from '../domain/policy.js';
 
-/** ApplyPolicy wired to deterministic fakes, plus a shorthand to offer it one fact. */
-export function policyHarness() {
+/**
+ * ApplyPolicy wired to deterministic fakes, plus a shorthand to offer it one fact. Merges join the
+ * two statements unless another merger is given.
+ */
+export function policyHarness(merger: FactMerger = new JoinFactMerger()) {
   const memories = new InMemoryMemoryRepository();
   const ledger = new InMemoryDecisionLedger(memories);
   const ids = new SequentialIds();
   const policy = new ApplyPolicy(
     memories,
     new LexicalFactComparator(),
+    merger,
     ledger,
     new FixedClock(),
     ids,

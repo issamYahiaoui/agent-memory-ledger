@@ -77,9 +77,9 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 3.0 ms / 5.4 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 3.4 ms / 5.8 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 8,591 / 3,687 | scc: TypeScript 8212, CSS 368, JavaScript 11 |
-| Tests | 213 unit, 60 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 65.5% | Vitest v8 coverage of `src/` and the client |
+| Lines of code (source / tests) | 8,754 / 3,822 | scc: TypeScript 8375, CSS 368, JavaScript 11 |
+| Tests | 223 unit, 60 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 66.1% | Vitest v8 coverage of `src/` and the client |
 | Test suite wall time | 13.4 s unit, 23 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `f2bdbfc`, 2026-12-10 |
 | Direct runtime dependencies | 29 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
@@ -111,6 +111,11 @@ flowchart LR
   both memories are marked, anything else is added. Each decision is stored with everything it saw
   (candidate, source turn, every comparison) and the reason, in the same transaction as the events
   it caused ([ADR 0005](docs/adr/0005-write-policy-and-decision-ledger.md)).
+- **Merges written by a swappable merger.** A `FactMerger` writes the merged statement: by default
+  it joins the two (`Has a dog named Rex; The dog Rex is a beagle`); with `POLICY_MERGER=llm` the
+  configured model rewrites them as one (`Has a beagle named Rex`). The decision records the
+  statement and the merger that wrote it, in its `merge` field, and a statement too long for one
+  memory turns the merge into an add ([ADR 0017](docs/adr/0017-fact-merger-port.md)).
 - **Recall with a score breakdown.** `score = 0.6·similarity + 0.2·recency + 0.2·importance` by
   default; recency halves every 30 days. pgvector picks the nearest candidates, the domain re-ranks
   them, and every result carries each factor's value, weight and contribution. Memories are
@@ -150,7 +155,7 @@ A recall result (real output from the seeded demo, rounded):
 | `GET` | `/memories?subjectId=…&includeInactive=false` | Memories about one subject, newest first. |
 | `GET` | `/memories/:id` and `/memories/:id/events` | One memory, and its ledger entries oldest first. |
 | `POST` | `/memories/:id/forget` | Without `confirmationToken`: a preview and a token. With it: erase the content, keep the event and the reason. |
-| `GET` | `/decisions?subjectId=…` | The decision ledger for one subject: inputs, verdict, reason, memories touched. |
+| `GET` | `/decisions?subjectId=…` | The decision ledger for one subject: inputs, verdict, reason, the merged statement and its merger, memories touched. |
 | `GET` | `/subjects` | The tenant's subjects with memory counts. |
 | `GET` | `/health` | Database reachability. No key needed. |
 | `POST` | `/admin/keys` | Admin key only. Issue a key for `{ tenantId, name }`; the response is the only place it appears. |
@@ -303,7 +308,8 @@ other projects are from their public READMEs at the time of writing and may be o
   through an HNSW index and can miss a memory an exact scan would have found. It also needs
   pgvector 0.8 or later, and `EMBEDDING_DIMENSIONS` for a real embedding model.
 - You need graph memory, multi-modal memory or end-user auth: out of scope.
-- Merged content is the two statements joined, not rewritten.
+- You want merges rewritten into one sentence without a model: the default merger joins the two
+  statements; `POLICY_MERGER=llm` rewrites them, at one model call per merge.
 
 > [!WARNING]
 > The compose file and the demo use a fixed, public API key. Never deploy with it; the Deploy

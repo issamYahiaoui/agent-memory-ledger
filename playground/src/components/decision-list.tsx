@@ -20,11 +20,20 @@ const COLUMNS: readonly Column[] = [
 
 const short = (id: string) => id.slice(0, 8);
 
-/** An update replaces what the memory said: shown as the line removed and the line added. */
-function updateDiff(d: PolicyDecision): string | null {
-  if (d.kind !== 'update') return null;
-  const before = d.inputs.comparisons.find((c) => c.memoryId === d.targetMemoryId);
-  return before === undefined ? null : `- ${before.content}\n+ ${d.inputs.candidate.content}`;
+/**
+ * An update or a merge rewrites what the target memory said: shown as the line removed and the
+ * line added, with the merger that wrote a merged statement.
+ */
+function contentChange(d: PolicyDecision): { title: string; diff: string } | null {
+  const before = d.inputs.comparisons.find((c) => c.memoryId === d.targetMemoryId)?.content;
+  if (before === undefined) return null;
+  if (d.kind === 'update') {
+    return { title: 'memory content', diff: `- ${before}\n+ ${d.inputs.candidate.content}` };
+  }
+  if (d.kind === 'merge' && d.merge !== null) {
+    return { title: `merged by ${d.merge.merger}`, diff: `- ${before}\n+ ${d.merge.content}` };
+  }
+  return null;
 }
 
 /** The decision ledger as a timeline, newest first: what the policy saw, decided, and why. */
@@ -35,7 +44,7 @@ export function DecisionList({ decisions }: { decisions: readonly PolicyDecision
   return (
     <ol className="items" data-testid="decisions">
       {[...decisions].reverse().map((d) => {
-        const diff = updateDiff(d);
+        const change = contentChange(d);
         const count = d.inputs.comparisons.length;
         return (
           <li key={d.decisionId} className="item">
@@ -49,7 +58,7 @@ export function DecisionList({ decisions }: { decisions: readonly PolicyDecision
             <p className="muted">
               {d.reason.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, (id) => short(id))}
             </p>
-            {diff !== null && <CodeBlock title="memory content" lang="diff" source={diff} />}
+            {change !== null && <CodeBlock title={change.title} lang="diff" source={change.diff} />}
             {count > 0 && (
               <details className="fold">
                 <summary className="meta">

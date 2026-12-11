@@ -99,6 +99,8 @@ export const policyDecisions = pgTable(
     affectedMemoryIds: uuid('affected_memory_ids').array().notNull(),
     /** The candidate, its source and every comparison the policy saw. */
     inputs: jsonb('inputs').notNull(),
+    /** The merger's statement and name for a complement; null for every other decision. */
+    merge: jsonb('merge'),
     occurredAt: timestamptz('occurred_at').notNull(),
   },
   (t) => [

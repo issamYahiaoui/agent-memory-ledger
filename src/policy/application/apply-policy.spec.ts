@@ -1,5 +1,6 @@
 import { Memory } from '../../memories/domain/memory.js';
-import { TenantId } from '../../memories/domain/value-objects.js';
+import { CONTENT_MAX_LENGTH, TenantId } from '../../memories/domain/value-objects.js';
+import { FixedFactMerger } from '../testing/fixed-fact.merger.js';
 import { policyHarness } from '../testing/policy-harness.js';
 
 describe('ApplyPolicy', () => {
@@ -75,14 +76,68 @@ describe('ApplyPolicy', () => {
     expect(decision.kind).toBe('merge');
     expect(target).toBe(first.affectedMemoryIds[0]);
     expect(await active()).toEqual([
-      expect.objectContaining({
-        id: target,
-        content: 'Has a dog named Rex; The dog Rex is a beagle',
-        importance: 0.6,
-      }),
+      expect.objectContaining({ id: target, content: decision.merge?.content, importance: 0.6 }),
     ]);
     const absorbed = await h.memories.findById(h.tenantId, incoming!);
     expect(absorbed?.snapshot).toMatchObject({ status: 'superseded', supersededBy: target });
+  });
+
+  describe('merge statement', () => {
+    it('joins the two statements by default and records the join in the ledger', async () => {
+      await h.offer('Has a dog named Rex', 0.6);
+      const decision = await h.offer('The dog Rex is a beagle', 0.4);
+
+      const merge = { content: 'Has a dog named Rex; The dog Rex is a beagle', merger: 'join' };
+      expect(decision.merge).toEqual(merge);
+      expect(await active()).toEqual([expect.objectContaining({ content: merge.content })]);
+      expect((await h.ledger.list(h.tenantId, h.subjectId)).at(-1)?.merge).toEqual(merge);
+    });
+
+    it('takes the statement a rewriting merger writes and records it in the ledger', async () => {
+      const merger = new FixedFactMerger('Has a beagle named Rex', 'llm');
+      h = policyHarness(merger);
+      await h.offer('Has a dog named Rex', 0.6);
+      const decision = await h.offer('The dog Rex is a beagle', 0.4);
+
+      expect(merger.calls).toEqual([
+        { stored: 'Has a dog named Rex', candidate: 'The dog Rex is a beagle' },
+      ]);
+      expect(decision).toMatchObject({
+        kind: 'merge',
+        merge: { content: 'Has a beagle named Rex', merger: 'llm' },
+      });
+      expect(await active()).toEqual([
+        expect.objectContaining({ content: 'Has a beagle named Rex' }),
+      ]);
+      const [, target] = decision.affectedMemoryIds;
+      const events = await h.memories.history(h.tenantId, target!);
+      expect(events.at(-1)).toMatchObject({
+        type: 'MemoryMerged',
+        data: { content: 'Has a beagle named Rex' },
+      });
+    });
+
+    it('adds the candidate when the merged statement is too long, and records why', async () => {
+      const tooLong = 'x'.repeat(CONTENT_MAX_LENGTH + 1);
+      h = policyHarness(new FixedFactMerger(tooLong));
+      await h.offer('Has a dog named Rex', 0.6);
+      const decision = await h.offer('The dog Rex is a beagle', 0.4);
+
+      expect(decision.kind).toBe('add');
+      expect(decision.reason).toMatch(/but the merge would be too long$/);
+      expect(decision.merge).toEqual({ content: tooLong, merger: 'fixed' });
+      expect(await active()).toHaveLength(2);
+    });
+
+    it('is not asked for any decision other than a merge', async () => {
+      const merger = new FixedFactMerger('unused');
+      h = policyHarness(merger);
+      const added = await h.offer('Likes green tea');
+      const contradiction = await h.offer('Hates green tea');
+
+      expect(merger.calls).toEqual([]);
+      expect([added.merge, contradiction.merge]).toEqual([null, null]);
+    });
   });
 
   it('carries when the candidate was stated into the decision and the memories', async () => {

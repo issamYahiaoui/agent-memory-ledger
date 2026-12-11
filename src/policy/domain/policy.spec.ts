@@ -6,7 +6,7 @@ import {
 } from '../../memories/domain/value-objects.js';
 import type { CandidateFact } from './candidate-fact.js';
 import type { Comparison, Relation } from './comparison.js';
-import { decide, mergeContent } from './policy.js';
+import { decide, mergeContent, settleMerge } from './policy.js';
 
 const ID_A = MemoryId('00000000-0000-4000-8000-00000000000a');
 const ID_B = MemoryId('00000000-0000-4000-8000-00000000000b');
@@ -65,20 +65,31 @@ describe('write policy (decide)', () => {
     });
   });
 
-  it('merges a complement into the stored memory, stored wording first', () => {
+  it('merges a complement into the stored memory', () => {
     expect(decide(candidate('Drinks it without sugar'), [compared('complement', 0.3)])).toEqual({
       kind: 'merge',
       targetId: ID_A,
-      mergedContent: 'Prefers green tea; Drinks it without sugar',
       reason: `complements memory ${ID_A} (similarity 0.30)`,
     });
   });
 
-  it('adds instead of merging when the merged content would be too long', () => {
-    const long = candidate('y'.repeat(CONTENT_MAX_LENGTH - 5));
-    const verdict = decide(long, [compared('complement')]);
-    expect(verdict.kind).toBe('add');
-    expect(verdict.reason).toMatch(/too long/);
+  describe('settleMerge', () => {
+    const merge = {
+      kind: 'merge',
+      targetId: ID_A,
+      reason: `complements memory ${ID_A} (similarity 0.30)`,
+    } as const;
+
+    it('keeps a merge whose statement fits in one memory', () => {
+      expect(settleMerge(merge, 'x'.repeat(CONTENT_MAX_LENGTH))).toBe(merge);
+    });
+
+    it('adds the candidate instead when the merged statement would be too long', () => {
+      expect(settleMerge(merge, 'x'.repeat(CONTENT_MAX_LENGTH + 1))).toEqual({
+        kind: 'add',
+        reason: `complements memory ${ID_A} (similarity 0.30), but the merge would be too long`,
+      });
+    });
   });
 
   it('marks a contradiction', () => {
@@ -104,6 +115,12 @@ describe('write policy (decide)', () => {
       compared('contradiction', 0.9, ID_B),
     ]);
     expect(verdict).toMatchObject({ kind: 'reject', targetId: ID_A });
+  });
+
+  it('mergeContent joins the two statements, stored wording first', () => {
+    expect(mergeContent('Prefers green tea', 'Drinks it without sugar')).toBe(
+      'Prefers green tea; Drinks it without sugar',
+    );
   });
 
   it('mergeContent trims trailing punctuation from the stored statement', () => {

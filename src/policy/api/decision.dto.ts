@@ -10,6 +10,8 @@ export interface DecisionResponse {
   occurredAt: string;
   kind: string;
   reason: string;
+  /** The merger's statement and name for a complement (`join` or `llm`); otherwise `null`. */
+  merge: { content: string; merger: string } | null;
   targetMemoryId: string | null;
   affectedMemoryIds: string[];
   inputs: {
@@ -27,6 +29,7 @@ export function toDecisionResponse(d: PolicyDecision): DecisionResponse {
     occurredAt: d.occurredAt.toISOString(),
     kind: d.kind,
     reason: d.reason,
+    merge: d.merge === null ? null : { ...d.merge },
     targetMemoryId: d.targetMemoryId,
     affectedMemoryIds: [...d.affectedMemoryIds],
     inputs: {

@@ -2,7 +2,7 @@ import type { Memory, MemorySnapshot } from '../../memories/domain/memory.js';
 import type { SubjectId, TenantId } from '../../memories/domain/value-objects.js';
 import type { CandidateFact } from '../domain/candidate-fact.js';
 import type { Comparison } from '../domain/comparison.js';
-import type { PolicyDecision } from '../domain/decision.js';
+import type { MergeOutput, PolicyDecision } from '../domain/decision.js';
 import type { PolicySettings } from '../domain/policy.js';
 
 /**
@@ -14,6 +14,14 @@ export abstract class FactComparator {
     candidate: CandidateFact,
     memories: readonly MemorySnapshot[],
   ): Promise<Comparison[]>;
+}
+
+/**
+ * Writes one statement out of a stored memory and a candidate that complements it. Swappable:
+ * a deterministic join by default, a language model when configured.
+ */
+export abstract class FactMerger {
+  abstract merge(stored: string, candidate: string): Promise<MergeOutput>;
 }
 
 /** The append-only decision ledger. */
