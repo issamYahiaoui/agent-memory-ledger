@@ -38,6 +38,9 @@ const storedInputs = z.object({
   ),
 });
 
+/** Shape of the `merge` column: null for every decision without a merger's statement. */
+const storedMerge = z.object({ content: z.string(), merger: z.string() }).nullable();
+
 /** Postgres adapter: decisions and the memory events they cause commit in one transaction. */
 @Injectable()
 export class DrizzleDecisionLedger extends DecisionLedger {
@@ -72,6 +75,7 @@ function toRow(d: PolicyDecision): typeof policyDecisions.$inferInsert {
     targetMemoryId: d.targetMemoryId,
     affectedMemoryIds: [...d.affectedMemoryIds],
     inputs: d.inputs,
+    merge: d.merge,
     occurredAt: d.occurredAt,
   };
 }
@@ -96,6 +100,7 @@ function toDecision(row: DecisionRow): PolicyDecision {
     },
     kind: z.enum(DECISION_KINDS).parse(row.kind),
     reason: row.reason,
+    merge: storedMerge.parse(row.merge),
     targetMemoryId: row.targetMemoryId === null ? null : MemoryId(row.targetMemoryId),
     affectedMemoryIds: row.affectedMemoryIds.map(MemoryId),
   };

@@ -9,12 +9,7 @@ export type DecisionKind = (typeof DECISION_KINDS)[number];
 export type Verdict =
   | { readonly kind: 'add'; readonly reason: string }
   | { readonly kind: 'update'; readonly targetId: MemoryId; readonly reason: string }
-  | {
-      readonly kind: 'merge';
-      readonly targetId: MemoryId;
-      readonly mergedContent: string;
-      readonly reason: string;
-    }
+  | { readonly kind: 'merge'; readonly targetId: MemoryId; readonly reason: string }
   | { readonly kind: 'reject'; readonly targetId: MemoryId | null; readonly reason: string }
   | { readonly kind: 'contradiction'; readonly targetId: MemoryId; readonly reason: string };
 
@@ -33,6 +28,9 @@ export const DEFAULT_POLICY_SETTINGS: PolicySettings = { minImportance: 0.2 };
  *    memory listed first. With no related memory the candidate is added.
  * 3. That memory's relation picks the verdict: duplicate rejects, refinement updates, complement
  *    merges, contradiction adds the candidate and marks both as contradicting.
+ *
+ * A merge names its target only: the merged statement comes from a `FactMerger`, and
+ * `settleMerge` decides whether it fits.
  */
 export function decide(
   candidate: CandidateFact,
@@ -58,18 +56,8 @@ export function decide(
       return { kind: 'update', targetId: match.memoryId, reason: `refines ${about}` };
     case 'contradiction':
       return { kind: 'contradiction', targetId: match.memoryId, reason: `contradicts ${about}` };
-    case 'complement': {
-      const mergedContent = mergeContent(match.content, candidate.content);
-      if (mergedContent.length > CONTENT_MAX_LENGTH) {
-        return { kind: 'add', reason: `complements ${about}, but the merge would be too long` };
-      }
-      return {
-        kind: 'merge',
-        targetId: match.memoryId,
-        mergedContent,
-        reason: `complements ${about}`,
-      };
-    }
+    case 'complement':
+      return { kind: 'merge', targetId: match.memoryId, reason: `complements ${about}` };
     case 'unrelated':
       return { kind: 'add', reason: 'no stored memory is related to this fact' };
   }
@@ -82,6 +70,20 @@ function closestRelated(comparisons: readonly Comparison[]): Comparison | null {
     if (best === null || comparison.similarity > best.similarity) best = comparison;
   }
   return best;
+}
+
+/**
+ * A merge verdict once its statement is known: kept when the statement fits in one memory,
+ * otherwise turned into an add of the candidate, with the reason saying why.
+ */
+export function settleMerge(
+  verdict: Extract<Verdict, { kind: 'merge' }>,
+  mergedContent: string,
+): Verdict {
+  if (mergedContent.trim().length > CONTENT_MAX_LENGTH) {
+    return { kind: 'add', reason: `${verdict.reason}, but the merge would be too long` };
+  }
+  return verdict;
 }
 
 /** Joins two statements of one topic, keeping the stored wording first. */

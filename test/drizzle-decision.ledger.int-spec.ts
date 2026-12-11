@@ -12,6 +12,7 @@ import {
 import { FixedClock, SequentialIds } from '../src/memories/testing/fixtures.js';
 import { DrizzleDecisionLedger } from '../src/policy/adapters/drizzle-decision.ledger.js';
 import { LexicalFactComparator } from '../src/policy/adapters/lexical-fact.comparator.js';
+import { JoinFactMerger } from '../src/policy/adapters/join-fact.merger.js';
 import { ApplyPolicy } from '../src/policy/application/apply-policy.js';
 import type { PolicyDecision } from '../src/policy/domain/decision.js';
 import { DEFAULT_POLICY_SETTINGS } from '../src/policy/domain/policy.js';
@@ -43,6 +44,7 @@ describe('DrizzleDecisionLedger', () => {
     policy = new ApplyPolicy(
       memories,
       new LexicalFactComparator(),
+      new JoinFactMerger(),
       ledger,
       new FixedClock(),
       new SequentialIds(),
@@ -78,6 +80,15 @@ describe('DrizzleDecisionLedger', () => {
       'reject',
     ]);
     expect(await ledger.list(tenantId, subjectId)).toEqual(written);
+    expect(written.map((d) => d.merge)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      { content: 'Has a dog named Rex; The dog Rex is a beagle', merger: 'join' },
+      null,
+      null,
+    ]);
     expect(await ledger.list(TenantId('tenant-b'), subjectId)).toEqual([]);
   });
 

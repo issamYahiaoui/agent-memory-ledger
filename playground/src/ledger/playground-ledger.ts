@@ -15,6 +15,7 @@ import type { Clock } from '../../../src/memories/application/ports.js';
 import { SubjectId, TenantId } from '../../../src/memories/domain/value-objects.js';
 import { DrizzleDecisionLedger } from '../../../src/policy/adapters/drizzle-decision.ledger.js';
 import { EmbeddingFactComparator } from '../../../src/policy/adapters/embedding-fact.comparator.js';
+import { JoinFactMerger } from '../../../src/policy/adapters/join-fact.merger.js';
 import { LexicalFactComparator } from '../../../src/policy/adapters/lexical-fact.comparator.js';
 import { ApplyPolicy, ListDecisions } from '../../../src/policy/application/apply-policy.js';
 import type { FactComparator } from '../../../src/policy/application/ports.js';
@@ -67,6 +68,7 @@ export async function createPlaygroundLedger(options: PlaygroundLedgerOptions = 
   const policy = new ApplyPolicy(
     memories,
     comparator,
+    new JoinFactMerger(),
     new DrizzleDecisionLedger(database),
     clock,
     ids,

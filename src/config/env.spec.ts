@@ -22,6 +22,14 @@ describe('envSchema', () => {
     expect(envSchema.safeParse({ ...base, RECALL_VECTOR_INDEX: 'ivfflat' }).success).toBe(false);
   });
 
+  it('joins merged statements by default and rewrites them only with a model key', () => {
+    expect(envSchema.parse(base).POLICY_MERGER).toBe('join');
+    const withoutKey = envSchema.safeParse({ ...base, POLICY_MERGER: 'llm' });
+    expect(withoutKey.error?.issues[0]?.path).toEqual(['POLICY_MERGER']);
+    const withKey = { ...base, POLICY_MERGER: 'llm', LLM_API_KEY: 'k', LLM_MODEL: 'm' };
+    expect(envSchema.parse(withKey).POLICY_MERGER).toBe('llm');
+  });
+
   it('refuses a monthly budget without prices, which would count every call as free', () => {
     const result = envSchema.safeParse({ ...base, LLM_MONTHLY_BUDGET_USD: '5' });
     expect(result.success).toBe(false);

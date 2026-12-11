@@ -16,9 +16,10 @@ import {
   type TenantId,
 } from '../../memories/domain/value-objects.js';
 import type { CandidateFact, CandidateSource } from '../domain/candidate-fact.js';
-import type { PolicyDecision } from '../domain/decision.js';
-import { decide, type PolicySettings, type Verdict } from '../domain/policy.js';
-import { DecisionLedger, FactComparator, POLICY_SETTINGS } from './ports.js';
+import type { Comparison } from '../domain/comparison.js';
+import type { MergeOutput, PolicyDecision } from '../domain/decision.js';
+import { decide, settleMerge, type PolicySettings, type Verdict } from '../domain/policy.js';
+import { DecisionLedger, FactComparator, FactMerger, POLICY_SETTINGS } from './ports.js';
 
 export interface ApplyPolicyCommand {
   readonly tenantId: TenantId;
@@ -32,16 +33,27 @@ interface Context extends ApplyPolicyCommand {
   readonly stamp: EventStamp;
 }
 
+/** A verdict ready to apply: a merge carries the statement its target takes. */
+type FinalVerdict =
+  | Exclude<Verdict, { kind: 'merge' }>
+  | (Extract<Verdict, { kind: 'merge' }> & { readonly mergedContent: string });
+
+interface Settled {
+  readonly verdict: FinalVerdict;
+  readonly merge: MergeOutput | null;
+}
+
 /**
  * Runs one candidate fact through the write policy: compares it with the subject's active
- * memories, decides, applies the verdict to the memory aggregates and records the decision
- * together with the events it caused.
+ * memories, decides, asks the merger for the statement when the verdict is a merge, applies the
+ * verdict to the memory aggregates and records the decision together with the events it caused.
  */
 @Injectable()
 export class ApplyPolicy {
   constructor(
     private readonly memories: MemoryRepository,
     private readonly comparator: FactComparator,
+    private readonly merger: FactMerger,
     private readonly ledger: DecisionLedger,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
@@ -52,7 +64,11 @@ export class ApplyPolicy {
     const { tenantId, subjectId, candidate } = command;
     const active = await this.memories.list({ tenantId, subjectId, statuses: ['active'] });
     const comparisons = await this.comparator.compare(candidate, active);
-    const verdict = decide(candidate, comparisons, this.settings);
+    const { verdict, merge } = await this.settle(
+      decide(candidate, comparisons, this.settings),
+      candidate.content,
+      comparisons,
+    );
 
     const decisionId = this.ids.next();
     const stamp = stampFrom(this.clock, this.ids);
@@ -71,6 +87,7 @@ export class ApplyPolicy {
       inputs: { candidate, source: command.source, comparisons },
       kind: verdict.kind,
       reason: verdict.reason,
+      merge,
       targetMemoryId: verdict.kind === 'add' ? null : verdict.targetId,
       affectedMemoryIds: touched.map((m) => m.snapshot.id),
     };
@@ -78,8 +95,25 @@ export class ApplyPolicy {
     return decision;
   }
 
+  /** A merge needs its statement before it is final: one that does not fit becomes an add. */
+  private async settle(
+    verdict: Verdict,
+    candidate: string,
+    comparisons: readonly Comparison[],
+  ): Promise<Settled> {
+    if (verdict.kind !== 'merge') return { verdict, merge: null };
+    const stored = comparisons.find((c) => c.memoryId === verdict.targetId);
+    if (stored === undefined) throw new ConcurrentWriteError(verdict.targetId);
+    const merge = await this.merger.merge(stored.content, candidate);
+    const settled = settleMerge(verdict, merge.content);
+    return {
+      verdict: settled.kind === 'merge' ? { ...settled, mergedContent: merge.content } : settled,
+      merge,
+    };
+  }
+
   /** Applies the verdict to the aggregates and returns every memory it changed. */
-  private async applyVerdict(verdict: Verdict, ctx: Context): Promise<Memory[]> {
+  private async applyVerdict(verdict: FinalVerdict, ctx: Context): Promise<Memory[]> {
     switch (verdict.kind) {
       case 'reject':
         return [];

@@ -22,6 +22,7 @@ import { ApplyPolicy } from '../policy/application/apply-policy.js';
 import {
   DecisionLedger,
   FactComparator,
+  FactMerger,
   POLICY_SETTINGS,
   type PolicySettings,
 } from '../policy/application/ports.js';
@@ -188,6 +189,7 @@ function ingestWith(comparator: FactComparator): IngestConversation {
   const policy = new ApplyPolicy(
     app.get(MemoryRepository),
     comparator,
+    app.get(FactMerger),
     app.get(DecisionLedger),
     app.get(Clock),
     ids,

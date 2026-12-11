@@ -35,6 +35,11 @@ export const envSchema = z
     /** Embedding comparator: cosine below this is unrelated, at or above the next a duplicate. */
     POLICY_RELATED_SIMILARITY: z.coerce.number().min(0).max(1).default(0.5),
     POLICY_DUPLICATE_SIMILARITY: z.coerce.number().min(0).max(1).default(0.85),
+    /**
+     * How a merge writes its statement: `join` puts the two side by side, `llm` rewrites them as
+     * one through the configured model (needs `LLM_API_KEY`; joins once the budget is spent).
+     */
+    POLICY_MERGER: z.enum(['join', 'llm']).default('join'),
     /** Recall score = similarity, recency and importance, each times its weight. */
     RECALL_WEIGHT_SIMILARITY: z.coerce.number().min(0).max(1).default(0.6),
     RECALL_WEIGHT_RECENCY: z.coerce.number().min(0).max(1).default(0.2),
@@ -97,6 +102,10 @@ export const envSchema = z
     // One key would then be both a tenant key and the admin key.
     error: 'ADMIN_API_KEY must differ from BOOTSTRAP_API_KEY',
     path: ['ADMIN_API_KEY'],
+  })
+  .refine((env) => env.POLICY_MERGER === 'join' || env.LLM_API_KEY !== undefined, {
+    error: 'POLICY_MERGER=llm needs LLM_API_KEY',
+    path: ['POLICY_MERGER'],
   })
   .refine((env) => env.POLICY_RELATED_SIMILARITY < env.POLICY_DUPLICATE_SIMILARITY, {
     error: 'POLICY_RELATED_SIMILARITY must be below POLICY_DUPLICATE_SIMILARITY',
