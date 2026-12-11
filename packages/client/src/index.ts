@@ -50,6 +50,8 @@ export const decisionSchema = z.object({
   occurredAt: isoDate,
   kind: decisionKindSchema,
   reason: z.string(),
+  /** The merger's statement and name (`join` or `llm`) for a complement; `null` otherwise. */
+  merge: z.object({ content: z.string(), merger: z.string() }).nullable().default(null),
   targetMemoryId: z.string().nullable(),
   affectedMemoryIds: z.array(z.string()),
   inputs: z.object({
