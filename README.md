@@ -77,9 +77,9 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 3.0 ms / 5.4 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 3.4 ms / 5.8 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 8,754 / 3,822 | scc: TypeScript 8375, CSS 368, JavaScript 11 |
-| Tests | 223 unit, 60 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 66.1% | Vitest v8 coverage of `src/` and the client |
+| Lines of code (source / tests) | 8,943 / 4,077 | scc: TypeScript 8564, CSS 368, JavaScript 11 |
+| Tests | 234 unit, 63 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 66.2% | Vitest v8 coverage of `src/` and the client |
 | Test suite wall time | 13.4 s unit, 23 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `f2bdbfc`, 2026-12-10 |
 | Direct runtime dependencies | 29 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
@@ -105,6 +105,7 @@ flowchart LR
   in `ledger_events`, carrying who decided it and why; Postgres rejects updates and deletes on that
   table. `memories` is a projection written in the same transaction, and replaying a memory's
   events rebuilds it exactly ([ADR 0001](docs/adr/0001-event-sourced-memory-ledger.md)).
+  `pnpm ledger:verify` checks that on a live database.
 - **A write policy with a decision ledger.** `POST /conversations` (or the MCP `remember` tool)
   extracts candidate facts, compares each with the subject's active memories, and decides: a
   duplicate is rejected, a refinement updates, a complement merges, a contradiction is added and
@@ -180,6 +181,24 @@ default) across all routes; over that the API answers 429 with `Retry-After`. Wi
 provider, `LLM_MONTHLY_BUDGET_USD` caps what model calls may cost per calendar month (UTC): once it
 is spent, extraction falls back to the heuristic extractor and a paid embedder answers 503 until
 the month turns ([ADR 0013](docs/adr/0013-rate-limit-and-monthly-model-budget.md)).
+
+### Verifying the ledger
+
+`pnpm ledger:verify` (after `pnpm build`) rebuilds every memory of every tenant from
+`ledger_events` and compares it field by field with its row in `memories`. It only reads, 500
+memories per round trip, and repairs nothing. It exits 0 when every projection matches, 1 with one
+line per memory that does not, and 2 when it cannot run. After one row was edited and one inserted by hand:
+
+```text
+$ pnpm ledger:verify
+DRIFT 0b7c…e41a tenant=acme: projection differs from replay in content, status
+DRIFT 5f21…9d03 tenant=acme: projection row has no ledger events
+FAIL 1204 memories, 3311 events replayed; 2 projections drifted from the ledger
+```
+
+In the compose stack: `docker compose exec api node dist/memories/cli/verify.js`. A drift means
+something wrote `memories` outside the service (a manual `UPDATE`, a restored backup of one
+table); the ledger stays the source of truth.
 
 ### MCP
 
@@ -321,6 +340,7 @@ other projects are from their public READMEs at the time of writing and may be o
 pnpm install && pnpm build:client
 make lint typecheck test-unit   # no database needed
 make db migrate test-e2e        # Postgres in Docker, then integration and end-to-end tests
+make ledger-verify              # replay the ledger and diff it with the memories projection
 make bench stats                # regenerate the numbers above (stats needs scc)
 make demo                       # regenerate the GIF and the walkthrough from the running stack
 pnpm --filter @agent-memory-ledger/playground dev   # the browser playground on :3003

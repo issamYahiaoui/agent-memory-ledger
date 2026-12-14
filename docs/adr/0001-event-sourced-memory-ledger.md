@@ -29,7 +29,10 @@ reason.
 ## Consequences
 
 - Rebuilding state from the ledger is a function call, tested at the domain level and against
-  Postgres.
+  Postgres. `pnpm ledger:verify` makes the same check on a live database: it replays every
+  stream, compares the result with `memories` field by field, and lists the memory ids that
+  differ. Nothing in Postgres stops a direct `UPDATE` of the projection, so this is how an
+  operator finds one.
 - Merges touch two aggregates; both are saved in one transaction.
 - `forget` clears the content in the projection, but earlier events still hold the original
   text. True erasure (for example, crypto-shredding the payloads) has to be designed together
