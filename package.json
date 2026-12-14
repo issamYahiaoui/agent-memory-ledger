@@ -22,6 +22,7 @@
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
     "db:generate": "drizzle-kit generate",
     "keys:create": "node --env-file-if-exists=.env dist/auth/cli.js",
+    "ledger:verify": "node --env-file-if-exists=.env dist/memories/cli/verify.js",
     "build:client": "pnpm --filter @agent-memory-ledger/client build",
     "build:web": "pnpm --filter @agent-memory-ledger/inspector build",
     "eval:longmemeval": "node --env-file-if-exists=.env --import ./dist/telemetry/instrument.js dist/eval/longmemeval/main.js",

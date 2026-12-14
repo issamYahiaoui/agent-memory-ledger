@@ -1,4 +1,4 @@
-.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate up down eval-data eval obs bench stats stats-check stats-render demo demo-seed
+.PHONY: install dev build test test-unit test-e2e lint typecheck db migrate ledger-verify up down eval-data eval obs bench stats stats-check stats-render demo demo-seed
 
 install:
 	pnpm install
@@ -30,6 +30,10 @@ db:
 
 migrate: build
 	pnpm db:migrate
+
+# Rebuilds every memory from ledger_events and diffs it with the memories projection.
+ledger-verify: build
+	pnpm ledger:verify
 
 up:
 	docker compose up --build
