@@ -30,6 +30,19 @@ export abstract class MemoryRepository {
   abstract save(...memories: Memory[]): Promise<void>;
 }
 
+/** One stored memory as the verifier sees it: its projection row and its ledger stream. */
+export interface StoredMemory {
+  readonly projection: MemorySnapshot;
+  /** The memory's events in sequence order; empty if the row has none. */
+  readonly events: readonly MemoryEvent[];
+}
+
+/** Reads the projection and the ledger side by side, across every tenant, ordered by memory id. */
+export abstract class LedgerAudit {
+  /** Up to `limit` memories whose id sorts after `after` (from the start when null). */
+  abstract page(after: MemoryId | null, limit: number): Promise<StoredMemory[]>;
+}
+
 export abstract class Clock {
   abstract now(): Date;
 }
