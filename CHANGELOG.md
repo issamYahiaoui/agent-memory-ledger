@@ -1,3 +1,10 @@
+# [0.10.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.9.0...v0.10.0) (2026-12-14)
+
+### Features
+
+* **cli:** add pnpm ledger:verify to diff the projection with the ledger ([a3a7682](https://github.com/issamYahiaoui/agent-memory-ledger/commit/a3a76820d103aa193a5a7df4b8abe66a2fdc45e3))
+* **memories:** replay every ledger stream and report projection drift ([508feb8](https://github.com/issamYahiaoui/agent-memory-ledger/commit/508feb8cdb93a7f5096766aa754ae761bf0fd9b0))
+
 # [0.9.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.8.0...v0.9.0) (2026-12-11)
 
 ### Features
