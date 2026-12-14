@@ -1,18 +1,18 @@
 {
   "loc": {
-    "source": 8754,
-    "tests": 3822,
+    "source": 8943,
+    "tests": 4077,
     "languages": {
-      "TypeScript": 8375,
+      "TypeScript": 8564,
       "CSS": 368,
       "JavaScript": 11
     }
   },
   "tests": {
-    "unit": 223,
-    "integration": 60
+    "unit": 234,
+    "integration": 63
   },
-  "coveragePct": 66.14,
+  "coveragePct": 66.16,
   "wallSeconds": {
     "unit": 13.4,
     "integration": 23
