@@ -134,3 +134,17 @@ export const llmSpend = pgTable('llm_spend', {
   month: text('month').primaryKey(),
   costUsd: doublePrecision('cost_usd').notNull(),
 });
+
+/**
+ * Countersign token ids that confirmed a forget, so each token works once. Same table, columns
+ * and index as the stores in `agent-tool-confirm`, so a service using that library can share it.
+ */
+export const countersignSpentTokens = pgTable(
+  'countersign_spent_tokens',
+  {
+    jti: text('jti').primaryKey(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    spentAt: timestamp('spent_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('countersign_spent_tokens_expires_at_idx').on(t.expiresAt)],
+);

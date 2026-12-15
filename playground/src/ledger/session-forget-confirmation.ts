@@ -9,18 +9,18 @@ import { ForgetConfirmation, type ForgetIntent } from '../../../src/memories/app
 export class SessionForgetConfirmation extends ForgetConfirmation {
   private readonly issued = new Map<string, { key: string; expiresAt: number }>();
 
-  issue(intent: ForgetIntent, expiresAt: Date): string {
+  issue(intent: ForgetIntent, _issuedAt: Date, expiresAt: Date): string {
     const token = globalThis.crypto.randomUUID();
     this.issued.set(token, { key: intentKey(intent), expiresAt: expiresAt.getTime() });
     return token;
   }
 
-  verify(token: string, intent: ForgetIntent, now: Date): boolean {
+  redeem(token: string, intent: ForgetIntent, now: Date): Promise<boolean> {
     const entry = this.issued.get(token);
-    if (entry === undefined || entry.expiresAt <= now.getTime()) return false;
-    if (entry.key !== intentKey(intent)) return false;
+    if (entry === undefined || entry.expiresAt <= now.getTime()) return Promise.resolve(false);
+    if (entry.key !== intentKey(intent)) return Promise.resolve(false);
     this.issued.delete(token);
-    return true;
+    return Promise.resolve(true);
   }
 }
 

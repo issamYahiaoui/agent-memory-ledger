@@ -32,3 +32,6 @@ agent can call it by mistake or be talked into it. The series has a library for 
 
 Without `FORGET_CONFIRMATION_SECRET` the secret is random per process: tokens do not survive a
 restart and are not valid on another instance. Set it when running more than one instance.
+
+`FORGET_CONFIRMATION=countersign` swaps in single-use Countersign tokens
+([ADR 0018](0018-countersign-forget-tokens.md)).

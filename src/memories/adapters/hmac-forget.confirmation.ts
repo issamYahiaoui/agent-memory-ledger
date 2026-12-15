@@ -11,12 +11,16 @@ export class HmacForgetConfirmation extends ForgetConfirmation {
     super();
   }
 
-  issue(intent: ForgetIntent, expiresAt: Date): string {
+  issue(intent: ForgetIntent, _issuedAt: Date, expiresAt: Date): string {
     const expiry = expiresAt.getTime().toString();
     return `${expiry}.${this.sign(intent, expiry)}`;
   }
 
-  verify(token: string, intent: ForgetIntent, now: Date): boolean {
+  redeem(token: string, intent: ForgetIntent, now: Date): Promise<boolean> {
+    return Promise.resolve(this.verify(token, intent, now));
+  }
+
+  private verify(token: string, intent: ForgetIntent, now: Date): boolean {
     const [expiry, signature, ...rest] = token.split('.');
     if (expiry === undefined || signature === undefined || rest.length > 0) return false;
     if (!/^\d{1,15}$/.test(expiry) || Number(expiry) <= now.getTime()) return false;

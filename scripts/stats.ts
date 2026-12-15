@@ -55,11 +55,12 @@ function linesOfCode(): Stats['loc'] {
       '--by-file',
       '--format',
       'json',
-      // The shared stylesheet and its fonts are copied in unchanged; they are not this project's code.
+      // The shared stylesheet, its fonts and Countersign's test vectors are copied in unchanged;
+      // they are not this project's code.
       '--exclude-dir',
       'node_modules,dist,.next,coverage,meta,fonts',
       '--not-match',
-      '(^|/)ink\\.css$',
+      '(^|/)(ink\\.css|countersign-vectors\\.json)$',
       'src',
       'packages/client/src',
       'web/app',

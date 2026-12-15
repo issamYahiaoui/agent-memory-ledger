@@ -77,10 +77,10 @@ date. Raw results: [`bench/results.json`](bench/results.json), [`stats/stats.jso
 | Share of each write decision, embedding comparator | add 1.6%, update 0.4%, merge 19.6%, reject 26.2%, contradiction 52.2% | `make bench`: 500 decisions on the synthetic workload in `src/bench/workload.ts`, hashing embedder |
 | Write latency per conversation turn, lexical comparator (p50 / p95) | 3.0 ms / 5.4 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
 | Write latency per conversation turn, embedding comparator (p50 / p95) | 3.4 ms / 5.8 ms | `make bench`: the 500 writes above, Intel(R) Xeon(R) Processor @ 2.30GHz × 4; extraction, policy and ledger commit |
-| Lines of code (source / tests) | 8,943 / 4,077 | scc: TypeScript 8564, CSS 368, JavaScript 11 |
-| Tests | 234 unit, 63 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
-| Line coverage (unit tests) | 66.2% | Vitest v8 coverage of `src/` and the client |
-| Test suite wall time | 13.4 s unit, 23 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `f2bdbfc`, 2026-12-10 |
+| Lines of code (source / tests) | 9,294 / 4,499 | scc: TypeScript 8915, CSS 368, JavaScript 11 |
+| Tests | 284 unit, 66 integration and end-to-end | Vitest, `make test` (integration needs Postgres) |
+| Line coverage (unit tests) | 68.0% | Vitest v8 coverage of `src/` and the client |
+| Test suite wall time | 12.3 s unit, 19.4 s integration | `make stats` on Intel(R) Xeon(R) Processor @ 2.10GHz × 4, commit `805af5b`, 2026-12-15 |
 | Direct runtime dependencies | 29 service, 1 client, 6 inspector, 5 playground | `dependencies` in each package.json |
 | Docker image (API) | not measured yet | runtime target, `docker image inspect` in CI |
 
@@ -222,6 +222,25 @@ Streamable HTTP and sends a header works:
 ```
 
 `test/mcp.e2e-spec.ts` drives the tools with the official MCP TypeScript client.
+
+#### Countersign tokens for forget
+
+Set `FORGET_CONFIRMATION=countersign` and the forget token becomes a
+[Countersign](https://github.com/issamYahiaoui/agent-tool-confirm) token: the signed call
+`forget { tenantId, memoryId, version }`, valid five minutes, spent once in Postgres. An agent
+stack that already approves destructive tools with Countersign can show and verify it with the
+same keys. The key ring is the same JSON that library reads:
+
+```bash
+FORGET_CONFIRMATION=countersign
+COUNTERSIGN_KEYS='[{"kid":"2026-12","alg":"HS256","secret":"<32+ bytes, base64url>","active":true}]'
+```
+
+A token for another memory, version or tool, an altered or expired one, or one used before is
+refused with `403 invalid_confirmation`. Spent token ids go in `countersign_spent_tokens`, the
+same table the library's Postgres store uses. Off by default; without it, nothing changes
+([ADR 0018](docs/adr/0018-countersign-forget-tokens.md)). `test/mcp-countersign.e2e-spec.ts`
+forgets over MCP with a Countersign token and refuses an altered and a replayed one.
 
 ### Typed client and inspector
 
