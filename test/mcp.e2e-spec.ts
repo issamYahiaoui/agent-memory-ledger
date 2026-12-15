@@ -97,6 +97,8 @@ describe('MCP server (e2e)', () => {
       await call('forget', { memoryId, reason: 'user asked' }),
     );
     expect(preview.status).toBe('confirmation_required');
+    // Without FORGET_CONFIRMATION=countersign the default HMAC token is used.
+    expect(preview.confirmationToken).toMatch(/^\d+\.[\w-]+$/);
     const bad = (await call('forget', {
       memoryId,
       reason: 'user asked',

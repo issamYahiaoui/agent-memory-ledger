@@ -71,4 +71,16 @@ describe('envSchema', () => {
     expect(result.error?.issues[0]?.path).toEqual(['ADMIN_API_KEY']);
     expect(envSchema.safeParse({ ...base, ADMIN_API_KEY: 'admin' }).success).toBe(false);
   });
+
+  it('keeps HMAC forget tokens by default and needs a key ring for Countersign', () => {
+    expect(envSchema.parse(base).FORGET_CONFIRMATION).toBe('hmac');
+    const withoutKeys = envSchema.safeParse({ ...base, FORGET_CONFIRMATION: 'countersign' });
+    expect(withoutKeys.error?.issues[0]?.path).toEqual(['COUNTERSIGN_KEYS']);
+    const keys = '[{"kid":"k1","alg":"HS256","secret":"x","active":true}]';
+    expect(
+      envSchema.parse({ ...base, FORGET_CONFIRMATION: 'countersign', COUNTERSIGN_KEYS: keys })
+        .FORGET_CONFIRMATION,
+    ).toBe('countersign');
+    expect(envSchema.safeParse({ ...base, FORGET_CONFIRMATION: 'jwt' }).success).toBe(false);
+  });
 });

@@ -73,6 +73,16 @@ export const envSchema = z
      * then do not survive a restart and are not shared between instances.
      */
     FORGET_CONFIRMATION_SECRET: z.string().min(32).optional(),
+    /**
+     * How forget tokens are made: `hmac` (stateless, the default) or `countersign` (tokens in the
+     * `agent-tool-confirm` format, signed with COUNTERSIGN_KEYS and spent once in Postgres).
+     */
+    FORGET_CONFIRMATION: z.enum(['hmac', 'countersign']).default('hmac'),
+    /**
+     * Countersign key ring, as JSON: `[{ "kid", "alg": "HS256", "secret", "active": true }]`
+     * (or `"alg": "EdDSA"` with a `seed` or `publicKey`). Checked in full at startup.
+     */
+    COUNTERSIGN_KEYS: z.string().min(1).optional(),
   })
   .refine((env) => env.LLM_API_KEY === undefined || env.LLM_MODEL !== undefined, {
     error: 'LLM_MODEL is required when LLM_API_KEY is set',
@@ -106,6 +116,10 @@ export const envSchema = z
   .refine((env) => env.POLICY_MERGER === 'join' || env.LLM_API_KEY !== undefined, {
     error: 'POLICY_MERGER=llm needs LLM_API_KEY',
     path: ['POLICY_MERGER'],
+  })
+  .refine((env) => env.FORGET_CONFIRMATION === 'hmac' || env.COUNTERSIGN_KEYS !== undefined, {
+    error: 'FORGET_CONFIRMATION=countersign needs COUNTERSIGN_KEYS',
+    path: ['COUNTERSIGN_KEYS'],
   })
   .refine((env) => env.POLICY_RELATED_SIMILARITY < env.POLICY_DUPLICATE_SIMILARITY, {
     error: 'POLICY_RELATED_SIMILARITY must be below POLICY_DUPLICATE_SIMILARITY',
