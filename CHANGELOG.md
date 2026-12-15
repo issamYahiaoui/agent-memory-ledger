@@ -1,3 +1,9 @@
+# [0.11.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.10.0...v0.11.0) (2026-12-15)
+
+### Features
+
+* **memories:** confirm forget with single-use Countersign tokens ([856d5c1](https://github.com/issamYahiaoui/agent-memory-ledger/commit/856d5c11308479a836e80ebd985e9c1d4818342c))
+
 # [0.10.0](https://github.com/issamYahiaoui/agent-memory-ledger/compare/v0.9.0...v0.10.0) (2026-12-14)
 
 ### Features
