@@ -33,7 +33,10 @@ interface Vectors {
 }
 
 const vectors = JSON.parse(
-  readFileSync(new URL('../../../../test/fixtures/countersign-vectors.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('../../../../test/fixtures/countersign-vectors.json', import.meta.url),
+    'utf8',
+  ),
 ) as Vectors;
 
 const { hmac, ed25519 } = vectors.keys;
