@@ -1,7 +1,7 @@
 {
   "loc": {
     "source": 9294,
-    "tests": 4496,
+    "tests": 4499,
     "languages": {
       "TypeScript": 8915,
       "CSS": 368,
@@ -10,12 +10,12 @@
   },
   "tests": {
     "unit": 284,
-    "integration": 63
+    "integration": 66
   },
   "coveragePct": 67.97,
   "wallSeconds": {
-    "unit": 13.4,
-    "integration": 23
+    "unit": 12.3,
+    "integration": 19.4
   },
   "dependencies": {
     "service": 29,
@@ -26,7 +26,7 @@
   "imageMb": null,
   "measuredOn": {
     "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz × 4",
-    "commit": "f2bdbfc",
-    "date": "2026-12-10"
+    "commit": "805af5b",
+    "date": "2026-12-15"
   }
 }
