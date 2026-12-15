@@ -77,13 +77,15 @@ export interface ForgetIntent {
 }
 
 /**
- * Issues and checks the token that confirms a destructive forget. A token only confirms the
+ * Issues and redeems the token that confirms a destructive forget. A token only confirms the
  * exact memory version it was issued for, so a memory that changed after the preview cannot be
- * forgotten with it. Swappable: HMAC by default, `agent-tool-confirm` as an optional adapter.
+ * forgotten with it. Swappable: HMAC by default, Countersign (`agent-tool-confirm` tokens, single
+ * use) as an optional adapter.
  */
 export abstract class ForgetConfirmation {
-  abstract issue(intent: ForgetIntent, expiresAt: Date): string;
-  abstract verify(token: string, intent: ForgetIntent, now: Date): boolean;
+  abstract issue(intent: ForgetIntent, issuedAt: Date, expiresAt: Date): string;
+  /** True when the token confirms this intent now. An adapter may spend the token here. */
+  abstract redeem(token: string, intent: ForgetIntent, now: Date): Promise<boolean>;
 }
 
 export class InvalidConfirmationError extends Error {

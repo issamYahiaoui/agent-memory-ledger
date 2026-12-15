@@ -10,34 +10,36 @@ describe('HmacForgetConfirmation', () => {
   };
   const now = new Date('2026-01-01T00:00:00Z');
   const later = new Date(now.getTime() + 60_000);
-  const token = confirmation.issue(intent, later);
+  const token = confirmation.issue(intent, now, later);
 
-  it('accepts its own token for the same intent before expiry', () => {
-    expect(confirmation.verify(token, intent, now)).toBe(true);
+  it('accepts its own token for the same intent before expiry', async () => {
+    await expect(confirmation.redeem(token, intent, now)).resolves.toBe(true);
   });
 
-  it('rejects the token for another version, memory or tenant', () => {
-    expect(confirmation.verify(token, { ...intent, version: 3 }, now)).toBe(false);
-    expect(
-      confirmation.verify(
+  it('rejects the token for another version, memory or tenant', async () => {
+    await expect(confirmation.redeem(token, { ...intent, version: 3 }, now)).resolves.toBe(false);
+    await expect(
+      confirmation.redeem(
         token,
         { ...intent, memoryId: MemoryId('00000000-0000-4000-8000-000000000002') },
         now,
       ),
-    ).toBe(false);
-    expect(confirmation.verify(token, { ...intent, tenantId: TenantId('globex') }, now)).toBe(
-      false,
-    );
+    ).resolves.toBe(false);
+    await expect(
+      confirmation.redeem(token, { ...intent, tenantId: TenantId('globex') }, now),
+    ).resolves.toBe(false);
   });
 
-  it('rejects expired, tampered, foreign and malformed tokens', () => {
-    expect(confirmation.verify(token, intent, later)).toBe(false);
+  it('rejects expired, tampered, foreign and malformed tokens', async () => {
+    await expect(confirmation.redeem(token, intent, later)).resolves.toBe(false);
     const [, signature] = token.split('.');
-    expect(confirmation.verify(`${later.getTime() + 1}.${signature}`, intent, now)).toBe(false);
-    const other = new HmacForgetConfirmation(Buffer.alloc(32, 2)).issue(intent, later);
-    expect(confirmation.verify(other, intent, now)).toBe(false);
+    await expect(
+      confirmation.redeem(`${later.getTime() + 1}.${signature}`, intent, now),
+    ).resolves.toBe(false);
+    const other = new HmacForgetConfirmation(Buffer.alloc(32, 2)).issue(intent, now, later);
+    await expect(confirmation.redeem(other, intent, now)).resolves.toBe(false);
     for (const bad of ['', 'abc', '1.2.3', `x.${signature}`]) {
-      expect(confirmation.verify(bad, intent, now)).toBe(false);
+      await expect(confirmation.redeem(bad, intent, now)).resolves.toBe(false);
     }
   });
 });

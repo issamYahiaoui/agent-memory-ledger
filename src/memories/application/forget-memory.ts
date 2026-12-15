@@ -56,15 +56,18 @@ export class ForgetMemory {
     const now = this.clock.now();
 
     if (command.confirmationToken === undefined) {
-      const expiresAt = new Date(now.getTime() + FORGET_CONFIRMATION_TTL_MS);
+      // Whole seconds, so every adapter's token expires at exactly the time the preview shows.
+      const expiresAt = new Date(
+        Math.floor((now.getTime() + FORGET_CONFIRMATION_TTL_MS) / 1000) * 1000,
+      );
       return {
         status: 'confirmation_required',
         memory: memory.snapshot,
-        confirmationToken: this.confirmation.issue(intent, expiresAt),
+        confirmationToken: this.confirmation.issue(intent, now, expiresAt),
         expiresAt,
       };
     }
-    if (!this.confirmation.verify(command.confirmationToken, intent, now)) {
+    if (!(await this.confirmation.redeem(command.confirmationToken, intent, now))) {
       throw new InvalidConfirmationError();
     }
     memory.forget(provenance, stampFrom(this.clock, this.ids));
